@@ -47,6 +47,22 @@ public class UpdateTests(ITestOutputHelper output)
         File.Delete(f);
     }
 
+    /// <summary>End to end against the real GitHub release: an older app sees the update and the download verifies.</summary>
+    [Fact]
+    [Trait("Category", "RealMachine")]
+    public async Task Real_update_downloads_and_verifies_sha256()
+    {
+        using var http = new HttpClient();
+        var svc = new UpdateService(http);
+        var u = await svc.CheckAsync(new Version(2, 73, 2));
+        u.Should().NotBeNull("the latest release must carry setup + .sha256");
+        output.WriteLine($"offered {u!.Tag}: {u.SetupName} ({u.SetupSize / 1048576.0:0.0} MB)");
+        var path = await svc.DownloadAsync(u, null);
+        output.WriteLine($"verified {path}");
+        File.Exists(path).Should().BeTrue();
+        File.Delete(path);
+    }
+
     [Fact]
     [Trait("Category", "RealMachine")]
     public async Task Real_github_check_does_not_offer_older_version()
