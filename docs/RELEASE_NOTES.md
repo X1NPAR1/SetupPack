@@ -1,14 +1,18 @@
-## SetupPack v2.74.0
+## SetupPack v2.75.0
 
 **Yenilikler**
-- ⚡ **Anında açılış:** son tarama önbellekten yüklenir, sistem arka planda yeniden taranır ("Son tarama" + Yeniden tara)
-- ⏯️ **İndirme kontrolü:** duraklat / devam et, tek tek veya tümünü iptal et, **Öne al** (sıradakinden önce), **Hemen başlat** (mevcut indirmeyi duraklatıp önce bunu kurar)
-- ⏱️ **Gerçekçi kalan süre:** başlangıçtan beri ortalama hıza göre hesaplanır, yumuşatılır; ilk saniyelerde "hesaplanıyor…", duraklatınca donar (artık 24 saat gibi uçuk değerler yok)
-- 🔧 **Optimizasyon geri bildirimi:** Uygula'ya basınca canlı durum kartı (geri yükleme noktası, her ayar için ✓/✗); hatalar artık sessizce yutulmuyor
-- 🔄 **Otomatik güncelleme:** GitHub Releases'tan yeni sürüm denetlenir, SHA256 ile doğrulanır, onayla sessizce kurulur ve uygulama yeniden başlar
-- 🏷️ Sürümler artık GitHub Actions ile otomatik oluşturuluyor (setup + .sha256)
+- 🔄 **Uygulama güncellemeleri:** kurulu programların yeni sürümleri (winget upgrade) listelenir, seçilenler tek tıkla güncellenir — İndirilenler sayfasında duraklat / iptal / öne al ile
+- 🗑️ **Kaldır:** kurulu uygulamalar kartlarından kaldırılabilir
+- 🚀 **Başlangıç uygulamaları:** Windows ile başlayan programları aç/kapat (Görev Yöneticisi ile aynı mekanizma, geri alınabilir)
+- 🖥️ **Ekran Hz "Düzelt":** monitör düşük Hz'de kaldıysa uyarıdaki **Düzelt** butonu en yüksek Hz'i seçer (geri alınabilir); diğer uyarılarda da tek tık düzeltme
+- 📊 **Önce / sonra FPS karşılaştırması:** iki oyun oturumunu seç, ortalama FPS, %1 / %0.1 low, kare süresi ve takılma farkını yüzde olarak gör
+- 📦 **Profil dışa / içe aktar (.sppack):** seçili uygulamalar, ayarlar, oyun profilleri ve kurulum konumu başka bilgisayara taşınır
+- 🧱 **Tek örnek:** program ikinci kez açılınca açık pencere öne gelir (tekrar UAC sormaz)
+- 📝 **Günlük (log) ve hata yakalama:** beklenmeyen hatalar gösterilir ve kaydedilir; Ayarlar'dan klasör açılır
+- 🧹 FPS oturumları için saklama süresi (varsayılan 30 gün)
+- ✅ Bu sürüm, yayınlanmadan önce **temiz bir Windows sanal makinesinde yönetici olarak** uçtan uca test edildi: tüm sistem ayarları uygulandı → doğrulandı → geri alındı (fark yok), winget kurulum/kaldırma, önceki sürümden **sessiz otomatik güncelleme** ve kalıntısız kaldırma.
 
 **What's new**
-- Instant start from the last scan with background rescan · pause / resume / cancel / move-up / start-now in the download queue · realistic, smoothed ETA · live feedback when applying optimizations · SHA256-verified auto-update from GitHub Releases · automated releases.
+- App updates (winget upgrade) and uninstall through the download queue · startup apps manager · one-click "Fix" for low refresh rate and other warnings · before/after FPS comparison · .sppack profile export/import · single instance · logging and crash handling · FPS session retention · releases are now gated by an admin end-to-end test on a clean Windows VM.
 
-**Kurulum / Install:** `SetupPack-Setup-2.74.0.exe` (imzasız / unsigned — SmartScreen: Ek bilgi → Yine de çalıştır / More info → Run anyway).
+**Kurulum / Install:** `SetupPack-Setup-2.75.0.exe` — SetupPack 2.74.0 kullanıyorsanız güncelleme otomatik olarak teklif edilir. / If you run 2.74.0, the update is offered automatically.

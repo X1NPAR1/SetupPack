@@ -15,7 +15,7 @@
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows">
   <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-82%20passing-brightgreen">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-118%20passing-brightgreen">
 </p>
 
 ---
@@ -37,6 +37,14 @@ SetupPack is a DriverPack-style "install everything at once" tool, but broader i
 | 🖥️ **Drivers** | Detects the GPU (NVIDIA / AMD / Intel) and **pre-selects the vendor's official driver tool**. Lists devices without working drivers and **scans/installs Microsoft-signed drivers from Windows Update** |
 | 🪄 **I just reinstalled Windows** | Fresh-PC wizard: essentials + GPU driver tool + Windows Update drivers + recommended tweaks are pre-selected, then a "You might also want" step lets you pick Steam, Discord, browsers and more from logo tiles |
 | 🎮 **Game / app profiles** | Add a program from running apps or by choosing an EXE; per-app **high-performance GPU**, **fullscreen optimizations off**, **persistent high CPU/I-O priority**, **network priority (QoS DSCP 46)**, Defender exclusion, run as admin, DPI override. All revertible |
+| ⏯️ **Download control** | Pause / resume, cancel one or all, **Move up**, **Start now**; realistic, smoothed ETA |
+| 🔄 **App updates and uninstall** | Newer versions of installed programs (winget upgrade) are listed and updated in one click; uninstall from the app tile |
+| 🚀 **Startup apps** | Turn programs that start with Windows on/off (same mechanism as Task Manager, revertible) |
+| 🛠️ **One-click fixes** | Set a display left at low Hz to its maximum, fix Game DVR, clean disk, … straight from the warning |
+| 📊 **Before / after comparison** | Compare two FPS sessions: average FPS, 1% / 0.1% low, frame time, stutters per minute (%) |
+| 📦 **Profile transfer (.sppack)** | Selected apps, tweaks, game profiles and install location move to another PC |
+| 🔄 **Auto-update** | Checks GitHub Releases, verifies SHA256, installs silently with your consent and restarts |
+| ⚡ **Instant start** | Opens from the last scan and rescans in the background; single instance |
 | ⚙️ **Settings** | Start with Windows, minimize to tray, notifications, default profile, install location, confirm before start, scan drivers at start-up, history length, auto FPS monitoring |
 | 📊 **Bottom progress bar** | A full-width bar at the bottom of the window that fills left to right: **%**, downloaded/total MB, **speed (MB/s)**, **estimated time remaining**, current step and item |
 | 🚀 **CPU boost** | Ultimate/High Performance power plan, core parking off, minimum processor state, foreground priority, MMCSS game priority |
@@ -74,7 +82,7 @@ SetupPack is a DriverPack-style "install everything at once" tool, but broader i
 
 ## 📥 Installation
 
-1. Download **`SetupPack-Setup-2.74.0.exe`** from [Releases](https://github.com/X1NPAR1/SetupPack/releases/latest).
+1. Download **`SetupPack-Setup-2.75.0.exe`** from [Releases](https://github.com/X1NPAR1/SetupPack/releases/latest).
 2. Run the installer. SetupPack only runs when installed this way; there is no portable build.
 3. Start SetupPack. It asks for administrator permission (UAC) to change the system.
 
@@ -120,7 +128,7 @@ Details: [ARCHITECTURE](docs/ARCHITECTURE.md) · [ADR](docs/ADR) · [TWEAKS](doc
 ```powershell
 git clone https://github.com/X1NPAR1/SetupPack
 cd SetupPack
-dotnet test                 # 82 tests
+dotnet test                 # 118 tests
 ./build.ps1                 # artifacts\SetupPack-Setup-1.0.0.exe
 ```
 

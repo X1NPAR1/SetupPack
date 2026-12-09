@@ -15,7 +15,7 @@
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows">
   <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet">
   <img alt="Lisans MIT" src="https://img.shields.io/badge/lisans-MIT-green">
-  <img alt="Testler" src="https://img.shields.io/badge/test-82%20geçti-brightgreen">
+  <img alt="Testler" src="https://img.shields.io/badge/test-118%20geçti-brightgreen">
 </p>
 
 ---
@@ -37,6 +37,14 @@ SetupPack, DriverPack tarzı bir "her şeyi tek seferde kur" aracı. Ondan fark�
 | 🖥️ **Sürücüler** | Ekran kartı (NVIDIA / AMD / Intel) algılanır, **üreticinin resmi sürücü aracı otomatik seçilir**. Sürücüsü olmayan / hatalı aygıtlar listelenir, **Windows Update üzerinden Microsoft imzalı sürücüler** taranır ve kurulur |
 | 🪄 **Windows'u yeniden kurdum** | Sıfır bilgisayar sihirbazı: temel bileşenler + ekran kartı sürücüsü + Windows Update sürücüleri + önerilen ayarlar otomatik seçilir, ardından "Bunları da kurabilirsiniz" adımında Steam, Discord, tarayıcılar vb. logolu kartlarla seçilir |
 | 🎮 **Oyun / uygulama profilleri** | Açık uygulamalardan veya EXE seçerek program ekleyin; ona özel **yüksek performanslı GPU**, **tam ekran optimizasyonu kapalı**, **kalıcı yüksek CPU/G-Ç önceliği**, **ağ önceliği (QoS DSCP 46)**, Defender istisnası, yönetici olarak çalıştır, DPI ayarı. Hepsi geri alınabilir |
+| ⏯️ **İndirme kontrolü** | Duraklat / devam et, tek tek veya tümünü iptal et, **Öne al**, **Hemen başlat**; gerçekçi ve yumuşatılmış kalan süre |
+| 🔄 **Uygulama güncellemeleri ve kaldırma** | Kurulu programların yeni sürümleri (winget upgrade) listelenir ve tek tıkla güncellenir; kurulu uygulamalar kartından kaldırılır |
+| 🚀 **Başlangıç uygulamaları** | Windows ile başlayan programları aç/kapat (Görev Yöneticisi ile aynı mekanizma, geri alınabilir) |
+| 🛠️ **Tek tıkla düzelt** | Monitör düşük Hz'de kaldıysa en yüksek Hz'e al, Game DVR, disk temizliği gibi uyarıları tek tıkla düzelt |
+| 📊 **Önce / sonra karşılaştırma** | İki FPS oturumunu karşılaştır: ortalama FPS, %1 / %0.1 low, kare süresi, takılma/dk (%) |
+| 📦 **Profil taşıma (.sppack)** | Seçili uygulamalar, ayarlar, oyun profilleri ve kurulum konumu başka bilgisayara aktarılır |
+| 🔄 **Otomatik güncelleme** | GitHub Releases'tan yeni sürüm denetlenir, SHA256 ile doğrulanır, onayla sessizce kurulur ve uygulama yeniden başlar |
+| ⚡ **Anında açılış** | Son tarama önbellekten yüklenir, sistem arka planda taranır; tek örnek çalışır |
 | ⚙️ **Ayarlar** | Windows ile başlat, tepsiye küçült, bildirimler, varsayılan profil, kurulum konumu, başlamadan onay, açılışta sürücü tarama, geçmiş süresi, otomatik FPS izleme |
 | 📊 **Alt ilerleme çubuğu** | Pencerenin en altında soldan sağa dolan çubuk: **%**, indirilen/toplam MB, **hız (MB/s)**, **tahmini kalan süre**, adım ve kurulan öğe |
 | 🚀 **CPU hızlandırma** | Nihai/Yüksek Performans güç planı, çekirdek park etme kapalı, minimum işlemci durumu, ön plan önceliği, MMCSS oyun önceliği |
@@ -74,7 +82,7 @@ SetupPack, DriverPack tarzı bir "her şeyi tek seferde kur" aracı. Ondan fark�
 
 ## 📥 Kurulum
 
-1. [Releases](https://github.com/X1NPAR1/SetupPack/releases/latest) sayfasından **`SetupPack-Setup-2.74.0.exe`** dosyasını indirin.
+1. [Releases](https://github.com/X1NPAR1/SetupPack/releases/latest) sayfasından **`SetupPack-Setup-2.75.0.exe`** dosyasını indirin.
 2. Kurulumu çalıştırın. Program yalnızca kurulum ile çalışır, taşınabilir (portable) sürüm yoktur.
 3. SetupPack'i başlatın. Sistem değişiklikleri için yönetici izni (UAC) ister.
 
@@ -120,7 +128,7 @@ Ayrıntılar: [ARCHITECTURE](docs/ARCHITECTURE.md) · [ADR](docs/ADR) · [TWEAKS
 ```powershell
 git clone https://github.com/X1NPAR1/SetupPack
 cd SetupPack
-dotnet test                 # 82 test
+dotnet test                 # 118 test
 ./build.ps1                 # artifacts\SetupPack-Setup-1.0.0.exe
 ```
 
