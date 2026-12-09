@@ -71,8 +71,18 @@ public partial class MainWindow : Window
     {
         Directory.CreateDirectory(dir);
         var lang = Loc.I.Language;
-        _vm.Sessions.Insert(0, new SessionViewModel(DemoSession()));
+        var demoBefore = DemoSession();
+        var demoAfter = demoBefore with
+        {
+            Start = demoBefore.Start.AddDays(1),
+            End = demoBefore.End.AddDays(1),
+            Stats = demoBefore.Stats with { AvgFps = demoBefore.Stats.AvgFps * 1.11, Low1Fps = demoBefore.Stats.Low1Fps * 1.34, Low01Fps = demoBefore.Stats.Low01Fps * 1.3, Stutters = demoBefore.Stats.Stutters / 3 },
+        };
+        _vm.Sessions.Insert(0, new SessionViewModel(demoBefore));
+        _vm.Sessions.Insert(0, new SessionViewModel(demoAfter));
         _vm.SelectedSession = _vm.Sessions[0];
+        _vm.CompareBefore = _vm.Sessions[1];
+        _vm.CompareAfter = _vm.Sessions[0];
 
         var demoApp = _vm.RunningApps.FirstOrDefault(r => r.Name.Contains("steam", StringComparison.OrdinalIgnoreCase)) ?? _vm.RunningApps.FirstOrDefault();
         if (demoApp is not null)
