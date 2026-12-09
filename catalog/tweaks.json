@@ -198,7 +198,7 @@
       "name": { "tr": "Ağ kartı güç tasarrufunu kapat", "en": "Disable network adapter power saving" },
       "description": { "tr": "Ağ kartının güç tasarrufu için kapanmasını engeller; bağlantı kopmaları ve ani ping artışları azalır.", "en": "Prevents the NIC from powering down, reducing dropouts and ping spikes." },
       "actions": [ { "type": "Command",
-        "apply": "Get-NetAdapter -Physical | Disable-NetAdapterPowerManagement -NoRestart -EA SilentlyContinue",
+        "apply": "Get-NetAdapter -Physical | Disable-NetAdapterPowerManagement -NoRestart -EA SilentlyContinue; if (@(Get-NetAdapter -Physical | Get-NetAdapterPowerManagement -EA SilentlyContinue | ? { $_.AllowComputerToTurnOffDevice -eq 'Enabled' }).Count -gt 0) { 'SETUPPACK_UNSUPPORTED' }",
         "revert": "Get-NetAdapter -Physical | Enable-NetAdapterPowerManagement -NoRestart -EA SilentlyContinue",
         "verify": "@(Get-NetAdapter -Physical | Get-NetAdapterPowerManagement -EA SilentlyContinue | ? { $_.AllowComputerToTurnOffDevice -eq 'Enabled' }).Count -eq 0" } ]
     },

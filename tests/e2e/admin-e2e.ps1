@@ -55,12 +55,14 @@ if ($code -ne 0) { Fail "RealSystem tests exit code $code" }
 
 # 2) setup install / silent update / uninstall
 L '--- 2) setup install -> silent update -> uninstall ---'
-$p = Start-Process $OldSetup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+$p = Start-Process $OldSetup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru
+$p.WaitForExit()
 $k = Get-ItemProperty HKLM:\SOFTWARE\SetupPack -EA SilentlyContinue
 L "install old: exit=$($p.ExitCode) InstallPath=$($k.InstallPath) Version=$($k.Version)"
 if ($p.ExitCode -ne 0 -or -not (Test-Path "$env:ProgramFiles\SetupPack\SetupPack.exe")) { Fail 'old setup did not install' }
 
-$p = Start-Process $NewSetup -ArgumentList '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS' -Wait -PassThru
+$p = Start-Process $NewSetup -ArgumentList '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS' -PassThru
+$p.WaitForExit()
 Start-Sleep 8
 $k = Get-ItemProperty HKLM:\SOFTWARE\SetupPack -EA SilentlyContinue
 $fv = (Get-Item "$env:ProgramFiles\SetupPack\SetupPack.exe" -EA SilentlyContinue).VersionInfo.ProductVersion
@@ -72,8 +74,11 @@ if (-not $relaunched) { Fail 'app was not relaunched after silent update' }
 $relaunched | Stop-Process -Force -EA SilentlyContinue
 Start-Sleep 2
 
-$p = Start-Process "$env:ProgramFiles\SetupPack\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
-Start-Sleep 5
+$p = Start-Process "$env:ProgramFiles\SetupPack\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru
+$p.WaitForExit()
+# the Inno uninstaller re-launches itself from %TEMP%: wait until the files are gone
+for ($i = 0; $i -lt 90 -and (Test-Path "$env:ProgramFiles\SetupPack"); $i++) { Start-Sleep 1 }
+Start-Sleep 2
 $res = [ordered]@{
     ProgramFiles = Test-Path "$env:ProgramFiles\SetupPack"
     HklmKey      = Test-Path HKLM:\SOFTWARE\SetupPack

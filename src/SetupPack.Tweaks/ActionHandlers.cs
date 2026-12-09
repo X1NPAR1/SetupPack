@@ -294,10 +294,24 @@ public sealed class CommandHandler(IProcessRunner runner) : IActionHandler
 
     public bool CanRevert(TweakAction a) => a.Revert is not null;
 
-    public async Task<string> CaptureAsync(TweakAction a) =>
-        a.Verify is null ? string.Empty : (await PsAsync(a.Verify).ConfigureAwait(false)).Trim();
+    public async Task<string> CaptureAsync(TweakAction a)
+    {
+        if (a.Check is not null && !(await PsAsync(a.Check).ConfigureAwait(false)).Trim().Equals("True", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new NotSupportedException("Not available on this hardware");
+        }
 
-    public async Task ApplyAsync(TweakAction a) => await PsAsync(a.Apply!).ConfigureAwait(false);
+        return a.Verify is null ? string.Empty : (await PsAsync(a.Verify).ConfigureAwait(false)).Trim();
+    }
+
+    /// <summary>A script may print SETUPPACK_UNSUPPORTED when the hardware ignored the change.</summary>
+    public async Task ApplyAsync(TweakAction a)
+    {
+        if ((await PsAsync(a.Apply!).ConfigureAwait(false)).Contains("SETUPPACK_UNSUPPORTED", StringComparison.Ordinal))
+        {
+            throw new NotSupportedException("Not supported by this hardware");
+        }
+    }
 
     public async Task<bool> VerifyAsync(TweakAction a) =>
         a.Verify is null || (await PsAsync(a.Verify).ConfigureAwait(false)).Trim().Equals("True", StringComparison.OrdinalIgnoreCase);
@@ -370,21 +384,28 @@ public sealed class DnsHandler(IProcessRunner runner) : IActionHandler
 
     public string Target(TweakAction a) => "DNS (IPv4)";
 
-    public async Task<string> CaptureAsync(TweakAction a) => (await PsAsync(
-        "Get-NetAdapter -Physical | ? Status -eq 'Up' | % { $s = Get-DnsClientServerAddress -InterfaceIndex $_.ifIndex -AddressFamily IPv4; " +
-        "$dhcp = (Get-NetIPInterface -InterfaceIndex $_.ifIndex -AddressFamily IPv4).Dhcp; " +
-        "$key = 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\' + $_.InterfaceGuid; " +
-        "$static = (Get-ItemProperty $key -Name NameServer -EA SilentlyContinue).NameServer; " +
-        "\"$($_.ifIndex)=$static\" }").ConfigureAwait(false)).Trim().Replace("\r\n", "|", StringComparison.Ordinal);
+    /// <summary>Connected physical adapters that actually have an IPv4 DNS client (VPN/virtual NICs without one are skipped).</summary>
+    private const string Adapters =
+        "Get-NetAdapter -Physical | ? Status -eq 'Up' | ? { Get-DnsClientServerAddress -InterfaceIndex $_.ifIndex -AddressFamily IPv4 -EA SilentlyContinue }";
+
+    public async Task<string> CaptureAsync(TweakAction a)
+    {
+        var state = (await PsAsync(
+            Adapters + " | % { " +
+            "$key = 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\' + $_.InterfaceGuid; " +
+            "$static = (Get-ItemProperty $key -Name NameServer -EA SilentlyContinue).NameServer; " +
+            "\"$($_.ifIndex)=$static\" }").ConfigureAwait(false)).Trim().Replace("\r\n", "|", StringComparison.Ordinal);
+        return state.Length == 0 ? throw new NotSupportedException("No network adapter with IPv4 DNS") : state;
+    }
 
     public async Task ApplyAsync(TweakAction a) => await PsAsync(
-        $"Get-NetAdapter -Physical | ? Status -eq 'Up' | % {{ Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ServerAddresses ('{ResolveServers(a.Servers!).Replace(",", "','", StringComparison.Ordinal)}') }}").ConfigureAwait(false);
+        $"{Adapters} | % {{ Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ServerAddresses ('{ResolveServers(a.Servers!).Replace(",", "','", StringComparison.Ordinal)}') }}").ConfigureAwait(false);
 
     public async Task<bool> VerifyAsync(TweakAction a)
     {
         var first = ResolveServers(a.Servers!).Split(',')[0];
-        var r = await PsAsync("(Get-NetAdapter -Physical | ? Status -eq 'Up' | % { (Get-DnsClientServerAddress -InterfaceIndex $_.ifIndex -AddressFamily IPv4).ServerAddresses[0] }) -join ','").ConfigureAwait(false);
-        return r.Trim().Split(',').All(s => s == first);
+        var r = (await PsAsync($"({Adapters} | % {{ (Get-DnsClientServerAddress -InterfaceIndex $_.ifIndex -AddressFamily IPv4).ServerAddresses[0] }}) -join ','").ConfigureAwait(false)).Trim();
+        return r.Length > 0 && r.Split(',').All(s => s == first);
     }
 
     public async Task RestoreAsync(TweakAction a, string previous)

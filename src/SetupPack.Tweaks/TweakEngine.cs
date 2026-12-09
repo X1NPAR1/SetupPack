@@ -91,6 +91,7 @@ public sealed class TweakEngine
 
         var changes = new List<PreviewLine>();
         var allAlready = true;
+        long? pending = null;
         try
         {
             foreach (var a in t.Actions)
@@ -105,7 +106,7 @@ public sealed class TweakEngine
                 var previous = await h.CaptureAsync(a).ConfigureAwait(false);
                 if (h.CanRevert(a))
                 {
-                    _journal.Record(sessionId, t.Id, $"{a.Type}#{t.Actions.ToList().IndexOf(a)}", h.Target(a), previous, NewText(a));
+                    pending = _journal.Record(sessionId, t.Id, $"{a.Type}#{t.Actions.ToList().IndexOf(a)}", h.Target(a), previous, NewText(a));
                 }
 
                 await h.ApplyAsync(a).ConfigureAwait(false);
@@ -119,6 +120,11 @@ public sealed class TweakEngine
         }
         catch (NotSupportedException ex) when (changes.Count == 0)
         {
+            if (pending is { } id)
+            {
+                _journal.MarkReverted(id); // the hardware ignored the change: nothing to undo later
+            }
+
             return new TweakResult(t, TweakOutcome.Incompatible, ex.Message, changes);
         }
         catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException or IOException or System.Security.SecurityException or FormatException or NotSupportedException)

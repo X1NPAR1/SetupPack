@@ -55,6 +55,9 @@ public sealed record TweakAction
 
     public string? Verify { get; init; }
 
+    /// <summary>Optional PowerShell expression; anything but "True" means the tweak does not apply to this hardware.</summary>
+    public string? Check { get; init; }
+
     // DNS: "cloudflare" | "google" | "quad9" | comma-separated IPs
     public string? Servers { get; init; }
 

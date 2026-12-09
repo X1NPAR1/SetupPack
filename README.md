@@ -15,7 +15,7 @@
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows">
   <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet">
   <img alt="Lisans MIT" src="https://img.shields.io/badge/lisans-MIT-green">
-  <img alt="Testler" src="https://img.shields.io/badge/test-118%20geçti-brightgreen">
+  <img alt="Testler" src="https://img.shields.io/badge/test-120%20geçti-brightgreen">
 </p>
 
 ---
@@ -128,7 +128,7 @@ Ayrıntılar: [ARCHITECTURE](docs/ARCHITECTURE.md) · [ADR](docs/ADR) · [TWEAKS
 ```powershell
 git clone https://github.com/X1NPAR1/SetupPack
 cd SetupPack
-dotnet test                 # 118 test
+dotnet test                 # 120 test
 ./build.ps1                 # artifacts\SetupPack-Setup-1.0.0.exe
 ```
 

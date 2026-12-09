@@ -134,3 +134,52 @@ public class DisplayTweakTests
         File.Delete(db);
     }
 }
+
+public class UnsupportedHardwareTests
+{
+    private sealed class Runner(string output) : SetupPack.Core.Abstractions.IProcessRunner
+    {
+        public Task<SetupPack.Core.Abstractions.ProcessResult> RunAsync(string fileName, string arguments, Action<string>? onOutput = null, CancellationToken cancellationToken = default)
+            => Task.FromResult(new SetupPack.Core.Abstractions.ProcessResult(0, output, string.Empty));
+    }
+
+    [Fact]
+    public async Task Hardware_rejected_command_is_incompatible_and_leaves_no_active_journal_entry()
+    {
+        var t = new SetupPack.Core.Models.TweakDefinition
+        {
+            Id = "x", Category = "Network", Name = new("x", "x"), Description = new("x", "x"),
+            Actions = [new SetupPack.Core.Models.TweakAction { Type = SetupPack.Core.Models.TweakActionType.Command, Apply = "a", Revert = "r", Verify = "v" }],
+        };
+        var db = Path.Combine(Path.GetTempPath(), $"sp-{Guid.NewGuid():N}.db");
+        using (var j = new ChangeJournal(db))
+        {
+            var engine = new TweakEngine(j, new FakeRegistry(), new FakeServices(), new Runner("SETUPPACK_UNSUPPORTED"));
+            var r = await engine.ApplyAsync(t, new MachineContext(19045, true, false), "s");
+            r.Outcome.Should().Be(TweakOutcome.Incompatible);
+            j.Active().Should().BeEmpty();
+        }
+
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        File.Delete(db);
+    }
+
+    [Fact]
+    public async Task Missing_power_setting_is_incompatible()
+    {
+        var t = new SetupPack.Core.Models.TweakDefinition
+        {
+            Id = "p", Category = "CPU", Name = new("p", "p"), Description = new("p", "p"),
+            Actions = [new SetupPack.Core.Models.TweakAction { Type = SetupPack.Core.Models.TweakActionType.PowerSetting, Subgroup = "SUB_PROCESSOR", Setting = "CPMINCORES", Ac = 100, Dc = 100 }],
+        };
+        var db = Path.Combine(Path.GetTempPath(), $"sp-{Guid.NewGuid():N}.db");
+        using (var j = new ChangeJournal(db))
+        {
+            var r = await new TweakEngine(j, new FakeRegistry(), new FakeServices(), new Runner("Invalid Parameters -- try \"/?\" for help")).ApplyAsync(t, new MachineContext(19045, true, false), "s");
+            r.Outcome.Should().Be(TweakOutcome.Incompatible);
+        }
+
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        File.Delete(db);
+    }
+}
