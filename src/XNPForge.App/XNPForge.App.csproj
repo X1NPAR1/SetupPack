@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\XNPForge.Backup\XNPForge.Backup.csproj" />
+    <ProjectReference Include="..\XNPForge.Core\XNPForge.Core.csproj" />
+    <ProjectReference Include="..\XNPForge.Detection\XNPForge.Detection.csproj" />
+    <ProjectReference Include="..\XNPForge.Installer\XNPForge.Installer.csproj" />
+    <ProjectReference Include="..\XNPForge.Performance\XNPForge.Performance.csproj" />
+    <ProjectReference Include="..\XNPForge.Reporting\XNPForge.Reporting.csproj" />
+    <ProjectReference Include="..\XNPForge.Tweaks\XNPForge.Tweaks.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+</Project>
