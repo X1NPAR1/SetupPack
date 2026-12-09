@@ -36,4 +36,8 @@
     <Using Remove="System.Drawing" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Resource Include="Assets/*.png" />
+  </ItemGroup>
+
 </Project>

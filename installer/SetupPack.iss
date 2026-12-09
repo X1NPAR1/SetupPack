@@ -1,7 +1,7 @@
 ; SetupPack installer (Inno Setup 6). Build: build.ps1 → artifacts\SetupPack-Setup-<ver>.exe
 #define AppName "SetupPack"
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "2.73.2"
 #endif
 #define AppPublisher "X1NPAR1"
 #define AppUrl "https://github.com/X1NPAR1/SetupPack"
@@ -47,6 +47,8 @@ Source: "..\artifacts\publish\*"; DestDir: "{app}"; Flags: ignoreversion recurse
 ; The app refuses to run unless it was installed by this setup (see App.xaml.cs).
 Root: HKLM; Subkey: "SOFTWARE\SetupPack"; ValueType: string; ValueName: "InstallPath"; ValueData: "{app}"; Flags: uninsdeletekey
 Root: HKLM; Subkey: "SOFTWARE\SetupPack"; ValueType: string; ValueName: "Version"; ValueData: "{#AppVersion}"
+; Removes the optional "Start with Windows" entry the app may have created.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "SetupPack"; Flags: uninsdeletevalue dontcreatekey
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"

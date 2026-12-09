@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="assets/icon.png" width="96" alt="SetupPack logo">
+  <img src="assets/logo-lockup.png" width="420" alt="SetupPack">
 </p>
-
-<h1 align="center">SetupPack</h1>
 
 <p align="center">
   <b>Kur · Hazırla · Hızlandır</b><br>
@@ -17,7 +15,7 @@
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows">
   <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet">
   <img alt="Lisans MIT" src="https://img.shields.io/badge/lisans-MIT-green">
-  <img alt="Testler" src="https://img.shields.io/badge/test-68%20geçti-brightgreen">
+  <img alt="Testler" src="https://img.shields.io/badge/test-82%20geçti-brightgreen">
 </p>
 
 ---
@@ -32,7 +30,14 @@ SetupPack, DriverPack tarzı bir "her şeyi tek seferde kur" aracı. Ondan fark�
 |---|---|
 | 🔍 **Sistem tespiti** | Windows 10/11 sürümü ve edisyonu (Home/Pro/LTSC…), build, işlemci, ekran kartı ve sürücü yaşı, RAM (**XMP kapalı mı?**), diskler ve sağlık durumu, monitörler (**doğru Hz seçili mi?**) |
 | 🧩 **Eksik bileşenler** | Visual C++ 2005–2022 (x86/x64), .NET Desktop Runtime 8/10, DirectX, XNA, OpenAL, Java 8/17/21 otomatik bulunur ve kurulur |
-| 📦 **59 uygulama, 6 hazır paket** | Steam, Epic, EA, Ubisoft, Battle.net, GOG, Discord, tarayıcılar, OBS, 7-Zip, VS Code… Paketler: Oyuncu, Minecraft, Yayıncı, Ofis, Geliştirici, Minimal |
+| 📦 **68 uygulama, logolarıyla** | Steam, Epic Games, Riot (VALORANT), League of Legends, Discord, EA, Ubisoft, Battle.net, GOG, Xbox, Minecraft, Chrome, Firefox, **Brave, Opera GX**, Edge, Opera, Vivaldi, Tor, Spotify, OBS… Her bölümde **Tümünü seç / Temizle**. 6 hazır paket |
+| 💾 **Depolama hesabı** | Seçilenlerin indirme boyutu, diskte kaplayacağı alan ve hedef diskteki boş alan. Yer yetmiyorsa uyarı verir |
+| 📁 **Kurulum konumu** | Uygulamaları istediğiniz diske/klasöre kurun (ör. `D:\Oyunlar\Steam`). Runtime'lar ve Store uygulamaları sistem diskinde kalır |
+| ⬇️ **İndirilenler sayfası** | Steam tarzı: şu an indirilen (büyük ilerleme + hız grafiği), sırada olanlar, tamamlananlar, başarısızlar. Alt çubuğun ortasındaki **İndirilenler** butonuyla her yerden açılır. Geçmiş varsayılan 3 gün tutulur |
+| 🖥️ **Sürücüler** | Ekran kartı (NVIDIA / AMD / Intel) algılanır, **üreticinin resmi sürücü aracı otomatik seçilir**. Sürücüsü olmayan / hatalı aygıtlar listelenir, **Windows Update üzerinden Microsoft imzalı sürücüler** taranır ve kurulur |
+| 🪄 **Windows'u yeniden kurdum** | Sıfır bilgisayar sihirbazı: temel bileşenler + ekran kartı sürücüsü + Windows Update sürücüleri + önerilen ayarlar otomatik seçilir, ardından "Bunları da kurabilirsiniz" adımında Steam, Discord, tarayıcılar vb. logolu kartlarla seçilir |
+| 🎮 **Oyun / uygulama profilleri** | Açık uygulamalardan veya EXE seçerek program ekleyin; ona özel **yüksek performanslı GPU**, **tam ekran optimizasyonu kapalı**, **kalıcı yüksek CPU/G-Ç önceliği**, **ağ önceliği (QoS DSCP 46)**, Defender istisnası, yönetici olarak çalıştır, DPI ayarı. Hepsi geri alınabilir |
+| ⚙️ **Ayarlar** | Windows ile başlat, tepsiye küçült, bildirimler, varsayılan profil, kurulum konumu, başlamadan onay, açılışta sürücü tarama, geçmiş süresi, otomatik FPS izleme |
 | 📊 **Alt ilerleme çubuğu** | Pencerenin en altında soldan sağa dolan çubuk: **%**, indirilen/toplam MB, **hız (MB/s)**, **tahmini kalan süre**, adım ve kurulan öğe |
 | 🚀 **CPU hızlandırma** | Nihai/Yüksek Performans güç planı, çekirdek park etme kapalı, minimum işlemci durumu, ön plan önceliği, MMCSS oyun önceliği |
 | 🎮 **GPU hızlandırma** | HAGS, pencereli oyun optimizasyonu, Oyun Modu, Game DVR kapalı, PCIe güç yönetimi kapalı |
@@ -45,27 +50,31 @@ SetupPack, DriverPack tarzı bir "her şeyi tek seferde kur" aracı. Ondan fark�
 
 ## 📸 Ekran görüntüleri
 
-| Eksikler kuruluyor (alt ilerleme çubuğu) | Optimizasyon profilleri ve önizleme |
+| Uygulamalar: popüler kartlar, tümünü seç, depolama ve kurulum konumu | İndirilenler (Steam tarzı): şu an, sırada, tamamlananlar |
 |---|---|
-| ![İlerleme](docs/screenshots/tr-progress.png) | ![Optimizasyon](docs/screenshots/tr-optimize.png) |
+| ![Uygulamalar](docs/screenshots/tr-apps.png) | ![İndirilenler](docs/screenshots/tr-progress.png) |
+
+| Sürücüler: ekran kartına göre sürücü + Windows Update | Optimizasyon profilleri ve önizleme |
+|---|---|
+| ![Sürücüler](docs/screenshots/tr-drivers.png) | ![Optimizasyon](docs/screenshots/tr-optimize.png) |
 
 | Sonuç raporu | Performans ve FPS analizi |
 |---|---|
 | ![Sonuç](docs/screenshots/tr-results.png) | ![Performans](docs/screenshots/tr-performance.png) |
 
-| Sistem bilgisi | Eksikler ve uygulamalar |
+| Windows'u yeniden kurdum sihirbazı | Oyun / uygulama profilleri |
 |---|---|
-| ![Sistem](docs/screenshots/tr-system.png) | ![Uygulamalar](docs/screenshots/tr-apps.png) |
+| ![Sihirbaz](docs/screenshots/tr-wizard2.png) | ![Oyunlar](docs/screenshots/tr-games.png) |
 
-| Yedekler ve geri al | Ayarlar |
+| Sistem bilgisi | Ayarlar |
 |---|---|
-| ![Yedekler](docs/screenshots/tr-backup.png) | ![Ayarlar](docs/screenshots/tr-settings.png) |
+| ![Sistem](docs/screenshots/tr-system.png) | ![Ayarlar](docs/screenshots/tr-settings.png) |
 
 > Performans ekranındaki "Demo Game" oturumu, ekran görüntüsü için üretilmiş örnek veridir. İlerleme ekranı ise simüle edilmiş bir kurulumla çekilmiştir; gerçek kullanımda değerler winget indirmesinden gelir.
 
 ## 📥 Kurulum
 
-1. [Releases](https://github.com/X1NPAR1/SetupPack/releases/latest) sayfasından **`SetupPack-Setup-x.y.z.exe`** dosyasını indirin.
+1. [Releases](https://github.com/X1NPAR1/SetupPack/releases/latest) sayfasından **`SetupPack-Setup-2.73.2.exe`** dosyasını indirin.
 2. Kurulumu çalıştırın. Program yalnızca kurulum ile çalışır, taşınabilir (portable) sürüm yoktur.
 3. SetupPack'i başlatın. Sistem değişiklikleri için yönetici izni (UAC) ister.
 
@@ -100,7 +109,7 @@ src/
   SetupPack.Performance  PresentMon, FPS istatistikleri, darboğaz analizi
   SetupPack.Reporting    HTML rapor
   SetupPack.App          WPF arayüz (MVVM)
-catalog/                 apps.json (59 uygulama), tweaks.json (38 ayar)
+catalog/                 apps.json (68 uygulama), tweaks.json (38 ayar), icons.json + appicons/ (logolar)
 installer/               Inno Setup betiği
 ```
 
@@ -111,7 +120,7 @@ Ayrıntılar: [ARCHITECTURE](docs/ARCHITECTURE.md) · [ADR](docs/ADR) · [TWEAKS
 ```powershell
 git clone https://github.com/X1NPAR1/SetupPack
 cd SetupPack
-dotnet test                 # 68 test
+dotnet test                 # 82 test
 ./build.ps1                 # artifacts\SetupPack-Setup-1.0.0.exe
 ```
 
@@ -123,4 +132,4 @@ Yeni bir uygulama ya da ayar eklemek için kod yazmanıza gerek yok: `catalog/ap
 
 ## 📄 Lisans
 
-[MIT](LICENSE) © X1NPAR1. PresentMon © Intel (MIT), winget © Microsoft.
+[MIT](LICENSE) © X1NPAR1. Logo Figma'da tasarlandı. PresentMon © Intel (MIT), winget © Microsoft. Uygulama logoları [Simple Icons](https://simpleicons.org) (CC0) ve ilgili projelerin kendi ikonlarıdır; markalar sahiplerine aittir.

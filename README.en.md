@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="assets/icon.png" width="96" alt="SetupPack logo">
+  <img src="assets/logo-lockup.png" width="420" alt="SetupPack">
 </p>
-
-<h1 align="center">SetupPack</h1>
 
 <p align="center">
   <b>Install · Prepare · Boost</b><br>
@@ -17,7 +15,7 @@
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows">
   <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-68%20passing-brightgreen">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-82%20passing-brightgreen">
 </p>
 
 ---
@@ -32,7 +30,14 @@ SetupPack is a DriverPack-style "install everything at once" tool, but broader i
 |---|---|
 | 🔍 **System detection** | Windows 10/11 version and edition (Home/Pro/LTSC…), build, CPU, GPU and driver age, RAM (**is XMP off?**), disks and health, displays (**is the right refresh rate selected?**) |
 | 🧩 **Missing components** | Visual C++ 2005–2022 (x86/x64), .NET Desktop Runtime 8/10, DirectX, XNA, OpenAL and Java 8/17/21 are detected and installed automatically |
-| 📦 **59 apps, 6 bundles** | Steam, Epic, EA, Ubisoft, Battle.net, GOG, Discord, browsers, OBS, 7-Zip, VS Code… Bundles: Gamer, Minecraft, Streamer, Office, Developer, Minimal |
+| 📦 **68 apps with their logos** | Steam, Epic Games, Riot (VALORANT), League of Legends, Discord, EA, Ubisoft, Battle.net, GOG, Xbox, Minecraft, Chrome, Firefox, **Brave, Opera GX**, Edge, Opera, Vivaldi, Tor, Spotify, OBS… **Select all / Clear** in every section. 6 bundles |
+| 💾 **Storage estimate** | Download size, disk space needed and free space on the target drive. Warns when space is short |
+| 📁 **Install location** | Install apps to any drive/folder (e.g. `D:\Games\Steam`). Runtimes and Store apps stay on the system drive |
+| ⬇️ **Downloads page** | Steam-style: now downloading (big progress + speed graph), up next, completed, failed. Open it anywhere from the **Downloads** button in the middle of the bottom bar. History kept 3 days by default |
+| 🖥️ **Drivers** | Detects the GPU (NVIDIA / AMD / Intel) and **pre-selects the vendor's official driver tool**. Lists devices without working drivers and **scans/installs Microsoft-signed drivers from Windows Update** |
+| 🪄 **I just reinstalled Windows** | Fresh-PC wizard: essentials + GPU driver tool + Windows Update drivers + recommended tweaks are pre-selected, then a "You might also want" step lets you pick Steam, Discord, browsers and more from logo tiles |
+| 🎮 **Game / app profiles** | Add a program from running apps or by choosing an EXE; per-app **high-performance GPU**, **fullscreen optimizations off**, **persistent high CPU/I-O priority**, **network priority (QoS DSCP 46)**, Defender exclusion, run as admin, DPI override. All revertible |
+| ⚙️ **Settings** | Start with Windows, minimize to tray, notifications, default profile, install location, confirm before start, scan drivers at start-up, history length, auto FPS monitoring |
 | 📊 **Bottom progress bar** | A full-width bar at the bottom of the window that fills left to right: **%**, downloaded/total MB, **speed (MB/s)**, **estimated time remaining**, current step and item |
 | 🚀 **CPU boost** | Ultimate/High Performance power plan, core parking off, minimum processor state, foreground priority, MMCSS game priority |
 | 🎮 **GPU boost** | HAGS, windowed-game optimizations, Game Mode, Game DVR off, PCIe power management off |
@@ -45,27 +50,31 @@ SetupPack is a DriverPack-style "install everything at once" tool, but broader i
 
 ## 📸 Screenshots
 
-| Installing missing components (bottom progress bar) | Optimization profiles and preview |
+| Apps: popular tiles, select all, storage and install location | Downloads (Steam-style): now, up next, completed |
 |---|---|
-| ![Progress](docs/screenshots/en-progress.png) | ![Optimization](docs/screenshots/en-optimize.png) |
+| ![Apps](docs/screenshots/en-apps.png) | ![Downloads](docs/screenshots/en-progress.png) |
+
+| Drivers: GPU-vendor driver + Windows Update | Optimization profiles and preview |
+|---|---|
+| ![Drivers](docs/screenshots/en-drivers.png) | ![Optimization](docs/screenshots/en-optimize.png) |
 
 | Result report | Performance and FPS analysis |
 |---|---|
 | ![Results](docs/screenshots/en-results.png) | ![Performance](docs/screenshots/en-performance.png) |
 
-| System info | Missing components and apps |
+| Reinstalled-Windows wizard | Game / app profiles |
 |---|---|
-| ![System](docs/screenshots/en-system.png) | ![Apps](docs/screenshots/en-apps.png) |
+| ![Wizard](docs/screenshots/en-wizard2.png) | ![Games](docs/screenshots/en-games.png) |
 
-| Backups and undo | Settings |
+| System info | Settings |
 |---|---|
-| ![Backups](docs/screenshots/en-backup.png) | ![Settings](docs/screenshots/en-settings.png) |
+| ![System](docs/screenshots/en-system.png) | ![Settings](docs/screenshots/en-settings.png) |
 
 > The "Demo Game" session on the performance screen is sample data generated for the screenshot. The progress screen was captured with a simulated install; in real use the values come from the winget download.
 
 ## 📥 Installation
 
-1. Download **`SetupPack-Setup-x.y.z.exe`** from [Releases](https://github.com/X1NPAR1/SetupPack/releases/latest).
+1. Download **`SetupPack-Setup-2.73.2.exe`** from [Releases](https://github.com/X1NPAR1/SetupPack/releases/latest).
 2. Run the installer. SetupPack only runs when installed this way; there is no portable build.
 3. Start SetupPack. It asks for administrator permission (UAC) to change the system.
 
@@ -100,7 +109,7 @@ src/
   SetupPack.Performance  PresentMon, FPS statistics, bottleneck analysis
   SetupPack.Reporting    HTML report
   SetupPack.App          WPF UI (MVVM)
-catalog/                 apps.json (59 apps), tweaks.json (38 tweaks)
+catalog/                 apps.json (68 apps), tweaks.json (38 tweaks), icons.json + appicons/ (logos)
 installer/               Inno Setup script
 ```
 
@@ -111,7 +120,7 @@ Details: [ARCHITECTURE](docs/ARCHITECTURE.md) · [ADR](docs/ADR) · [TWEAKS](doc
 ```powershell
 git clone https://github.com/X1NPAR1/SetupPack
 cd SetupPack
-dotnet test                 # 68 tests
+dotnet test                 # 82 tests
 ./build.ps1                 # artifacts\SetupPack-Setup-1.0.0.exe
 ```
 
@@ -123,4 +132,4 @@ Adding an app or a tweak needs no code: add an entry to `catalog/apps.json` or `
 
 ## 📄 License
 
-[MIT](LICENSE) © X1NPAR1. PresentMon © Intel (MIT), winget © Microsoft.
+[MIT](LICENSE) © X1NPAR1. Logo designed in Figma. PresentMon © Intel (MIT), winget © Microsoft. App logos come from [Simple Icons](https://simpleicons.org) (CC0) and each project's own icon; trademarks belong to their owners.

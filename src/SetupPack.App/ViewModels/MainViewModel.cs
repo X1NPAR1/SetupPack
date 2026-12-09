@@ -289,7 +289,10 @@ public partial class MainViewModel : ObservableObject
             var vm = new SessionViewModel(s);
             Sessions.Insert(0, vm);
             SelectedSession = vm;
-            TrayNotifier.Show("SetupPack", s.Summary(Localized.Language));
+            if (Notifications)
+            {
+                TrayNotifier.Show("SetupPack", s.Summary(Localized.Language));
+            }
         });
         try
         {
@@ -336,7 +339,7 @@ public partial class MainViewModel : ObservableObject
             return;
         }
 
-        var results = await AppHost.CreateEngine().RevertAsync(AppHost.Tweaks.Tweaks);
+        var results = await AppHost.CreateEngine().RevertAsync(AllTweaks);
         BackupMessage = $"✓ {results.Count(r => r.Outcome == TweakOutcome.Reverted)} / {results.Count}";
         LoadBackups();
         await RefreshTweakStateAsync();
@@ -350,7 +353,7 @@ public partial class MainViewModel : ObservableObject
             return;
         }
 
-        var results = await AppHost.CreateEngine().RevertAsync(AppHost.Tweaks.Tweaks, SelectedJournal.Tweak);
+        var results = await AppHost.CreateEngine().RevertAsync(AllTweaks, SelectedJournal.TweakId);
         BackupMessage = $"✓ {results.Count}";
         LoadBackups();
     }
@@ -379,10 +382,11 @@ public partial class MainViewModel : ObservableObject
     public void LoadBackups()
     {
         Journal.Clear();
+        var all = AllTweaks;
         foreach (var e in AppHost.Journal.All().Take(300))
         {
-            var t = AppHost.Tweaks.Tweaks.FirstOrDefault(x => x.Id == e.TweakId);
-            Journal.Add(new JournalRow(e.Id, e.AppliedAt.ToString("dd.MM HH:mm"), t?.Name.Text ?? e.TweakId, e.Target, Short(e.PreviousState), e.NewState, e.Reverted));
+            var t = all.FirstOrDefault(x => x.Id == e.TweakId);
+            Journal.Add(new JournalRow(e.Id, e.AppliedAt.ToString("dd.MM HH:mm"), t?.Name.Text ?? e.TweakId, e.Target, Short(e.PreviousState), e.NewState, e.Reverted, e.TweakId));
         }
 
         RestorePoints.Clear();
@@ -505,8 +509,15 @@ public partial class MainViewModel : ObservableObject
         }
 
         LoadGpuDrivers();
-        _ = ScanDriversAsync();
-        Profile = report.Hardware.IsLaptop ? "laptop" : "balanced";
+        if (AutoScanDrivers || AppHost.ScreenshotMode)
+        {
+            _ = ScanDriversAsync();
+        }
+
+        LoadHistory();
+        LoadProfiles();
+        RefreshRunning();
+        Profile = ProfileOptions.Contains(DefaultProfile) ? DefaultProfile : report.Hardware.IsLaptop ? "laptop" : "balanced";
         ApplyProfileSelection();
         await RefreshTweakStateAsync();
 
@@ -527,6 +538,10 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(TweakGroups));
         OnPropertyChanged(nameof(Machine));
         Loading = false;
+        if (AutoMonitor && !AppHost.ScreenshotMode && AppHost.IsAdmin)
+        {
+            await ToggleMonitorAsync();
+        }
     }
 
     private async Task RefreshTweakStateAsync()

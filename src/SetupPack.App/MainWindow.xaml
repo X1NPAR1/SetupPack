@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:app="clr-namespace:SetupPack.App"
         xmlns:vm="clr-namespace:SetupPack.App.ViewModels"
-        Title="SetupPack" Width="1280" Height="820" MinWidth="1000" MinHeight="640"
+        Title="SetupPack" Width="1360" Height="840" MinWidth="1180" MinHeight="640"
         WindowStartupLocation="CenterScreen" Background="{StaticResource Bg}" Foreground="{StaticResource Fg}"
         FontFamily="{StaticResource Font}" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <Window.Resources>
@@ -12,55 +12,49 @@
 
     <Grid x:Name="Root">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="248"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
 
-        <!-- ================= SIDEBAR ================= -->
-        <Border Grid.Row="0" Grid.Column="0" Background="{StaticResource Side}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Top" Margin="22,24,22,20" Orientation="Horizontal">
-                    <Border Width="40" Height="40" CornerRadius="10" Background="{StaticResource Brand}">
-                        <TextBlock Text="&#xE7B8;" Style="{StaticResource Icon}" FontSize="20" Foreground="White" HorizontalAlignment="Center"/>
-                    </Border>
-                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="SetupPack" FontSize="19" FontWeight="Bold"/>
-                        <TextBlock Text="{Binding L[Tagline]}" Style="{StaticResource Mut}" FontSize="11"/>
+        <!-- ================= TOP BAR ================= -->
+        <Border Grid.Row="0" Background="{StaticResource Side}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Panel.ZIndex="2">
+            <Border.Effect><DropShadowEffect BlurRadius="14" ShadowDepth="1" Direction="270" Opacity="0.05" Color="#0F172A"/></Border.Effect>
+            <DockPanel Margin="24,0,20,0" Height="64">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <Image Source="pack://application:,,,/Assets/logo-mark.png" Width="36" Height="36" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="SetupPack" FontSize="17" FontWeight="Bold"/>
                     </StackPanel>
                 </StackPanel>
 
-                <StackPanel DockPanel.Dock="Bottom" Margin="22,10,22,18">
-                    <Border Background="{StaticResource WarnSoft}" CornerRadius="8" Padding="10" Margin="0,0,0,10" Visibility="{Binding IsAdmin, Converter={StaticResource NotVis}}">
-                        <StackPanel>
-                            <TextBlock Text="{Binding L[Admin.Needed]}" Foreground="{StaticResource Warn}" FontSize="11.5"/>
-                            <Button Content="{Binding L[Admin.Restart]}" Command="{Binding RestartAsAdminCommand}" Margin="0,8,0,0" Padding="8,5" FontSize="12"/>
-                        </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="{Binding L[Admin.Restart]}" Command="{Binding RestartAsAdminCommand}" Padding="10,5" FontSize="12"
+                            Background="{StaticResource WarnSoft}" BorderBrush="{StaticResource Warn}" Foreground="{StaticResource Warn}"
+                            Visibility="{Binding IsAdmin, Converter={StaticResource NotVis}}" Margin="0,0,12,0"/>
+                    <RadioButton Style="{StaticResource TopNav}" Tag="&#xE713;" ToolTip="{Binding L[Nav.Settings]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Settings}"/>
+                    <Border Style="{StaticResource Pill}" Background="{StaticResource AccentSoft}">
+                        <TextBlock FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Accent}"><Run Text="v"/><Run Text="{Binding Version, Mode=OneWay}"/></TextBlock>
                     </Border>
-                    <TextBlock Style="{StaticResource Mut}" FontSize="11">
-                        <Run Text="v"/><Run Text="{Binding Version, Mode=OneWay}"/><Run Text=" · MIT · github.com/X1NPAR1/SetupPack"/>
-                    </TextBlock>
                 </StackPanel>
 
-                <StackPanel>
-                    <RadioButton Style="{StaticResource Nav}" Tag="&#xE80F;" Content="{Binding L[Nav.Dashboard]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Dashboard}"/>
-                    <RadioButton Style="{StaticResource Nav}" Tag="&#xE7F8;" Content="{Binding L[Nav.System]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=System}"/>
-                    <RadioButton Style="{StaticResource Nav}" Tag="&#xE896;" Content="{Binding L[Nav.Apps]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Apps}"/>
-                    <RadioButton Style="{StaticResource Nav}" Tag="&#xE964;" Content="{Binding L[Nav.Drivers]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Drivers}"/>
-                    <RadioButton Style="{StaticResource Nav}" Tag="&#xE945;" Content="{Binding L[Nav.Optimize]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Optimize}"/>
-                    <RadioButton Style="{StaticResource Nav}" Tag="&#xE9D9;" Content="{Binding L[Nav.Performance]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Performance}"/>
-                    <RadioButton Style="{StaticResource Nav}" Tag="&#xE777;" Content="{Binding L[Nav.Backup]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Backup}"/>
-                    <RadioButton Style="{StaticResource Nav}" Tag="&#xE9F9;" Content="{Binding L[Nav.Results]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Results}"/>
-                    <RadioButton Style="{StaticResource Nav}" Tag="&#xE713;" Content="{Binding L[Nav.Settings]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Settings}"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Stretch">
+                    <RadioButton Style="{StaticResource TopNav}" Tag="&#xE80F;" Content="{Binding L[Nav.Dashboard]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Dashboard}"/>
+                    <RadioButton Style="{StaticResource TopNav}" Tag="&#xE896;" Content="{Binding L[Nav.Apps]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Apps}"/>
+                    <RadioButton Style="{StaticResource TopNav}" Tag="&#xE118;" Content="{Binding L[Nav.Downloads]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Downloads}"/>
+                    <RadioButton Style="{StaticResource TopNav}" Tag="&#xE964;" Content="{Binding L[Nav.Drivers]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Drivers}"/>
+                    <RadioButton Style="{StaticResource TopNav}" Tag="&#xE945;" Content="{Binding L[Nav.Optimize]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Optimize}"/>
+                    <RadioButton Style="{StaticResource TopNav}" Tag="&#xE7FC;" Content="{Binding L[Nav.Games]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Games}"/>
+                    <RadioButton Style="{StaticResource TopNav}" Tag="&#xE9D9;" Content="{Binding L[Nav.Performance]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Performance}"/>
+                    <RadioButton Style="{StaticResource TopNav}" Tag="&#xE7F8;" Content="{Binding L[Nav.System]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=System}"/>
+                    <RadioButton Style="{StaticResource TopNav}" Tag="&#xE777;" Content="{Binding L[Nav.Backup]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Backup}"/>
+                    <RadioButton Style="{StaticResource TopNav}" Tag="&#xE9F9;" Content="{Binding L[Nav.Results]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Results}"/>
                 </StackPanel>
             </DockPanel>
         </Border>
 
         <!-- ================= PAGES ================= -->
-        <Grid Grid.Row="0" Grid.Column="1">
+        <Grid x:Name="Pages" Grid.Row="1" MaxWidth="1400">
 
             <!-- loading -->
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding Loading, Converter={StaticResource Vis}}" Panel.ZIndex="5">
@@ -100,6 +94,19 @@
                             </StackPanel>
                         </Border>
                     </UniformGrid>
+
+                    <Button Command="{Binding OpenFreshWizardCommand}" Margin="0,0,0,14" Padding="0" Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" HorizontalContentAlignment="Stretch">
+                        <DockPanel Margin="20,16">
+                            <TextBlock DockPanel.Dock="Right" Text="&#xE76C;" Style="{StaticResource Icon}" Foreground="{StaticResource Accent}" FontSize="18"/>
+                            <Border DockPanel.Dock="Left" Width="48" Height="48" CornerRadius="12" Background="{StaticResource AccentSoft}" Margin="0,0,16,0">
+                                <TextBlock Text="&#xE7F7;" Style="{StaticResource Icon}" FontSize="22" Foreground="{StaticResource Accent}" HorizontalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding L[Wiz.Button]}" FontSize="17" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding L[Wiz.ButtonDesc]}" Style="{StaticResource Mut}" FontSize="12.5"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Button>
 
                     <Border CornerRadius="14" Padding="26" Margin="0,0,0,16">
                         <Border.Background>
@@ -401,6 +408,90 @@
                     </Border>
                 </StackPanel>
             </ScrollViewer>
+
+            <!-- GAMES: per-app performance profiles -->
+            <Grid Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=Games}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="320"/>
+                </Grid.ColumnDefinitions>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="32,28,16,24">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Command="{Binding BrowseExeCommand}">
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8E5;" Style="{StaticResource Icon}" Foreground="White" Margin="0,0,8,0"/><TextBlock Text="{Binding L[Gm.Browse]}" Foreground="White" FontWeight="SemiBold"/></StackPanel>
+                            </Button>
+                            <TextBlock Text="{Binding L[Gm.Title]}" Style="{StaticResource H1}"/>
+                        </DockPanel>
+                        <TextBlock Text="{Binding L[Gm.Desc]}" Style="{StaticResource Mut}" FontSize="13" Margin="0,6,0,18"/>
+                        <TextBlock Text="{Binding ProfileStatus}" FontWeight="SemiBold" Margin="0,0,0,8" Visibility="{Binding ProfileStatus, Converter={StaticResource Vis}}"/>
+                        <Border Style="{StaticResource CardBorder}" Visibility="{Binding AppProfiles.Count, Converter={StaticResource NotVis}}">
+                            <TextBlock Text="{Binding L[Gm.Empty]}" Style="{StaticResource Mut}" FontSize="13"/>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding AppProfiles}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource CardBorder}">
+                                        <StackPanel>
+                                            <DockPanel Margin="0,0,0,12">
+                                                <Border DockPanel.Dock="Left" Width="48" Height="48" CornerRadius="12" Background="{StaticResource CardHover}" Margin="0,0,14,0">
+                                                    <Image Source="{Binding Icon}" Width="32" Height="32"/>
+                                                </Border>
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Style="{StaticResource Primary}" Content="{Binding DataContext.L[Gm.Apply], RelativeSource={RelativeSource AncestorType=Window}}" Command="{Binding DataContext.ApplyProfileCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="16,7" Margin="0,0,8,0"/>
+                                                    <Button Content="{Binding DataContext.L[Gm.Revert], RelativeSource={RelativeSource AncestorType=Window}}" Command="{Binding DataContext.RevertProfileCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="12,7" Margin="0,0,8,0"/>
+                                                    <Button Command="{Binding DataContext.RemoveProfileCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="10,7" ToolTip="{Binding DataContext.L[Gm.Remove], RelativeSource={RelativeSource AncestorType=Window}}"><TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="13" Foreground="{StaticResource Err}"/></Button>
+                                                </StackPanel>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock FontSize="17" FontWeight="Bold"><Run Text="{Binding Name, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding State, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Ok}"/></TextBlock>
+                                                    <TextBlock Text="{Binding ExePath}" Style="{StaticResource Mut}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                            <UniformGrid Columns="2">
+                                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Gpu}" Margin="0,6,24,6"><StackPanel><TextBlock Text="{Binding DataContext.L[Gm.Gpu], RelativeSource={RelativeSource AncestorType=Window}}" FontWeight="SemiBold"/><TextBlock Text="{Binding DataContext.L[Gm.GpuD], RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource Mut}"/></StackPanel></CheckBox>
+                                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Priority}" Margin="0,6,0,6"><StackPanel><TextBlock Text="{Binding DataContext.L[Gm.Priority], RelativeSource={RelativeSource AncestorType=Window}}" FontWeight="SemiBold"/><TextBlock Text="{Binding DataContext.L[Gm.PriorityD], RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource Mut}"/></StackPanel></CheckBox>
+                                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Fso}" Margin="0,6,24,6"><StackPanel><TextBlock Text="{Binding DataContext.L[Gm.Fso], RelativeSource={RelativeSource AncestorType=Window}}" FontWeight="SemiBold"/><TextBlock Text="{Binding DataContext.L[Gm.FsoD], RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource Mut}"/></StackPanel></CheckBox>
+                                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Network}" Margin="0,6,0,6"><StackPanel><TextBlock Text="{Binding DataContext.L[Gm.Net], RelativeSource={RelativeSource AncestorType=Window}}" FontWeight="SemiBold"/><TextBlock Text="{Binding DataContext.L[Gm.NetD], RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource Mut}"/></StackPanel></CheckBox>
+                                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Defender}" Margin="0,6,24,6"><StackPanel><TextBlock Text="{Binding DataContext.L[Gm.Defender], RelativeSource={RelativeSource AncestorType=Window}}" FontWeight="SemiBold"/><TextBlock Text="{Binding DataContext.L[Gm.DefenderD], RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource Mut}" Foreground="{StaticResource Warn}"/></StackPanel></CheckBox>
+                                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Admin}" Margin="0,6,0,6"><TextBlock Text="{Binding DataContext.L[Gm.Admin], RelativeSource={RelativeSource AncestorType=Window}}" FontWeight="SemiBold"/></CheckBox>
+                                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Dpi}" Margin="0,6,24,6"><TextBlock Text="{Binding DataContext.L[Gm.Dpi], RelativeSource={RelativeSource AncestorType=Window}}" FontWeight="SemiBold"/></CheckBox>
+                                            </UniformGrid>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- running apps -->
+                <Border Grid.Column="1" Style="{StaticResource CardBorder}" Margin="0,28,32,24" Padding="10">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="8,4,4,10">
+                            <Button DockPanel.Dock="Right" Command="{Binding RefreshRunningCommand}" Padding="8,4" ToolTip="{Binding L[Gm.Refresh]}"><TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="12"/></Button>
+                            <TextBlock Text="{Binding L[Gm.Running]}" Style="{StaticResource H2}" Margin="0" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding RunningApps}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="8,7" CornerRadius="8" Margin="0,0,0,2" Background="{StaticResource Bg}">
+                                            <DockPanel>
+                                                <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="24" Height="24" Margin="0,0,10,0"/>
+                                                <Button DockPanel.Dock="Right" Content="{Binding DataContext.L[Gm.Add], RelativeSource={RelativeSource AncestorType=Window}}" Command="{Binding DataContext.AddRunningCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="10,3" FontSize="12"/>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                                    <TextBlock Text="{Binding Title}" Style="{StaticResource Mut}" FontSize="11" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
 
             <!-- OPTIMIZE -->
             <Grid Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=Optimize}">
@@ -713,39 +804,339 @@
                 </StackPanel>
             </ScrollViewer>
 
+            <!-- DOWNLOADS (Steam-style) -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=Downloads}">
+                <StackPanel Margin="32,28,32,24">
+                    <TextBlock Text="{Binding L[Nav.Downloads]}" Style="{StaticResource H1}" Margin="0,0,0,18"/>
+
+                    <!-- active download + speed graph -->
+                    <Border Style="{StaticResource CardBorder}" Padding="0" ClipToBounds="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="360"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="22,20" DataContext="{Binding ActiveItem}">
+                                <TextBlock Text="{Binding DataContext.L[Dl.Now], RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource Mut}" FontWeight="SemiBold"/>
+                                <Grid Visibility="{Binding ., Converter={StaticResource Vis}}" Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="64" Height="64" CornerRadius="14" Background="{Binding Brand}" Margin="0,0,16,0">
+                                        <Grid>
+                                            <Path Data="{Binding Logo}" Fill="White" Stretch="Uniform" Width="34" Height="34" Visibility="{Binding HasLogo, Converter={StaticResource Vis}}"/>
+                                            <Image Source="{Binding Raster}" Width="38" Height="38" Visibility="{Binding HasRaster, Converter={StaticResource Vis}}"/>
+                                            <TextBlock Text="{Binding Initials}" Foreground="White" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding NoLogo, Converter={StaticResource Vis}}"/>
+                                        </Grid>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="Bold"/>
+                                        <TextBlock Margin="0,2,0,8"><Run Text="{Binding StatusText, Mode=OneWay}" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/><Run Text="  ·  " Foreground="{StaticResource Muted}"/><Run Text="{Binding Detail, Mode=OneWay}" Foreground="{StaticResource Muted}"/></TextBlock>
+                                        <Grid x:Name="bigTrack" Height="8" Background="{StaticResource Line}">
+                                            <Border HorizontalAlignment="Left" Background="{StaticResource Brand}" CornerRadius="4">
+                                                <Border.Width>
+                                                    <MultiBinding Converter="{StaticResource PercentWidth}">
+                                                        <Binding Path="Percent"/>
+                                                        <Binding Path="ActualWidth" ElementName="bigTrack"/>
+                                                    </MultiBinding>
+                                                </Border.Width>
+                                            </Border>
+                                        </Grid>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="{Binding DataContext.L[Dl.Idle], RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource Mut}" FontSize="14" Margin="0,14,0,0" Visibility="{Binding ., Converter={StaticResource NotVis}}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0" Padding="20,16" DataContext="{Binding Progress}">
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Foreground="{StaticResource Muted}" FontSize="11.5"><Run Text="{Binding Source={x:Static app:Loc.I}, Path=[Bar.Speed], Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding Source={x:Static app:Loc.I}, Path=[Dl.Peak], Mode=OneWay}"/><Run Text=" "/><Run Text="{Binding PeakSpeedText, Mode=OneWay}"/></TextBlock>
+                                        <TextBlock Text="{Binding SpeedText}" Foreground="{StaticResource Accent}" FontSize="28" FontWeight="Bold" Margin="0,2"/>
+                                        <TextBlock Foreground="{StaticResource Muted}" FontSize="11.5"><Run Text="{Binding SizeText, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding Source={x:Static app:Loc.I}, Path=[Bar.Remaining], Mode=OneWay}"/><Run Text=" ~"/><Run Text="{Binding RemainingText, Mode=OneWay}"/></TextBlock>
+                                    </StackPanel>
+                                    <Viewbox Stretch="Fill" Height="64" VerticalAlignment="Bottom" Margin="0,80,0,0">
+                                        <Canvas Width="600" Height="140">
+                                            <Polyline Points="{Binding SpeedHistory, Converter={StaticResource Points}}" Stroke="{StaticResource Brand}" StrokeThickness="5" StrokeLineJoin="Round"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- queue -->
+                    <TextBlock Style="{StaticResource H2}" Margin="0,8,0,10"><Run Text="{Binding L[Dl.Queue], Mode=OneWay}"/><Run Text="  ("/><Run Text="{Binding QueuedCount, Mode=OneWay}"/><Run Text=")"/></TextBlock>
+                    <Border Style="{StaticResource CardBorder}" Padding="8">
+                        <StackPanel>
+                            <TextBlock Text="{Binding L[Dl.QueueEmpty]}" Style="{StaticResource Mut}" Margin="10" Visibility="{Binding QueuedCount, Converter={StaticResource NotVis}}"/>
+                            <ItemsControl ItemsSource="{Binding QueuedItems}">
+                                <ItemsControl.ItemTemplate><DataTemplate><app:AppRow/></DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- failed -->
+                    <StackPanel Visibility="{Binding FailedCount, Converter={StaticResource Vis}}">
+                        <TextBlock Style="{StaticResource H2}" Foreground="{StaticResource Err}" Margin="0,8,0,10"><Run Text="{Binding L[Dl.Failed], Mode=OneWay}"/><Run Text="  ("/><Run Text="{Binding FailedCount, Mode=OneWay}"/><Run Text=")"/></TextBlock>
+                        <Border Style="{StaticResource CardBorder}" Padding="8">
+                            <ItemsControl ItemsSource="{Binding FailedItems}">
+                                <ItemsControl.ItemTemplate><DataTemplate><app:AppRow/></DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- completed (history) -->
+                    <DockPanel Margin="0,8,0,10">
+                        <Button DockPanel.Dock="Right" Content="{Binding L[Dl.Clear]}" Command="{Binding ClearHistoryCommand}" Padding="10,4" FontSize="12"/>
+                        <TextBlock Style="{StaticResource H2}" Margin="0"><Run Text="{Binding L[Dl.Completed], Mode=OneWay}"/><Run Text="  ("/><Run Text="{Binding History.Count, Mode=OneWay}"/><Run Text=")  "/><Run Text="{Binding L[Dl.LastDays], Mode=OneWay}" FontSize="12" FontWeight="Normal" Foreground="{StaticResource Muted}"/><Run Text=" "/><Run Text="{Binding HistoryDays, Mode=OneWay}" FontSize="12" FontWeight="Normal" Foreground="{StaticResource Muted}"/></TextBlock>
+                    </DockPanel>
+                    <Border Style="{StaticResource CardBorder}" Padding="8">
+                        <StackPanel>
+                            <TextBlock Text="{Binding L[Dl.NoHistory]}" Style="{StaticResource Mut}" Margin="10" Visibility="{Binding History.Count, Converter={StaticResource NotVis}}"/>
+                            <ItemsControl ItemsSource="{Binding History}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="10,8" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                                            <DockPanel>
+                                                <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="8" Background="{Binding App.Brand}" Margin="0,0,12,0">
+                                                    <Grid>
+                                                        <Path Data="{Binding App.Logo}" Fill="White" Stretch="Uniform" Width="17" Height="17" Visibility="{Binding App.HasLogo, Converter={StaticResource Vis}}"/>
+                                                        <Image Source="{Binding App.Raster}" Width="22" Height="22" Visibility="{Binding App.HasRaster, Converter={StaticResource Vis}}"/>
+                                                    </Grid>
+                                                </Border>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding When}" Style="{StaticResource Mut}" VerticalAlignment="Center" Width="90" TextAlignment="Right"/>
+                                                <Border DockPanel.Dock="Right" Style="{StaticResource Pill}" Background="{Binding Status, Converter={StaticResource StatusBrush}, ConverterParameter=soft}">
+                                                    <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{Binding Status, Converter={StaticResource StatusBrush}}"/>
+                                                </Border>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding Size}" Style="{StaticResource Mut}" FontSize="11"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
             <!-- SETTINGS -->
             <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=Settings}">
-                <StackPanel Margin="32,28,32,24" MaxWidth="820" HorizontalAlignment="Left">
+                <StackPanel Margin="32,28,32,24" MaxWidth="880">
                     <TextBlock Text="{Binding L[Nav.Settings]}" Style="{StaticResource H1}" Margin="0,0,0,18"/>
-                    <Border Style="{StaticResource CardBorder}">
+
+                    <TextBlock Text="{Binding L[Set.General]}" Style="{StaticResource H2}"/>
+                    <Border Style="{StaticResource CardBorder}" Padding="0">
                         <StackPanel>
-                            <TextBlock Text="{Binding L[Set.Language]}" Style="{StaticResource H2}"/>
-                            <StackPanel Orientation="Horizontal">
-                                <RadioButton GroupName="lang" Style="{StaticResource Choice}" Content="🇹🇷  Türkçe" Foreground="{StaticResource Fg}" Command="{Binding SetLanguageCommand}" CommandParameter="tr" IsChecked="{Binding L.Language, Mode=OneWay, Converter={StaticResource EqBool}, ConverterParameter=tr}"/>
-                                <RadioButton GroupName="lang" Style="{StaticResource Choice}" Content="🇬🇧  English" Foreground="{StaticResource Fg}" Command="{Binding SetLanguageCommand}" CommandParameter="en" IsChecked="{Binding L.Language, Mode=OneWay, Converter={StaticResource EqBool}, ConverterParameter=en}"/>
+                            <Border Padding="18,14" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <RadioButton GroupName="lang" Style="{StaticResource Choice}" Margin="0,0,8,0" Padding="0" Command="{Binding SetLanguageCommand}" CommandParameter="tr" IsChecked="{Binding L.Language, Mode=OneWay, Converter={StaticResource EqBool}, ConverterParameter=tr}"><TextBlock Text="Türkçe" Margin="-4,-8"/></RadioButton>
+                                        <RadioButton GroupName="lang" Style="{StaticResource Choice}" Margin="0" Command="{Binding SetLanguageCommand}" CommandParameter="en" IsChecked="{Binding L.Language, Mode=OneWay, Converter={StaticResource EqBool}, ConverterParameter=en}"><TextBlock Text="English" Margin="-4,-8"/></RadioButton>
+                                    </StackPanel>
+                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding L[Set.Language]}" FontWeight="SemiBold"/></StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Padding="18,14" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding StartWithWindows}">
+                                    <StackPanel><TextBlock Text="{Binding L[Set.Startup]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Set.StartupDesc]}" Style="{StaticResource Mut}"/></StackPanel>
+                                </CheckBox>
+                            </Border>
+                            <Border Padding="18,14" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding MinimizeToTray}">
+                                    <StackPanel><TextBlock Text="{Binding L[Set.Tray]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Set.TrayDesc]}" Style="{StaticResource Mut}"/></StackPanel>
+                                </CheckBox>
+                            </Border>
+                            <Border Padding="18,14">
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Notifications}">
+                                    <StackPanel><TextBlock Text="{Binding L[Set.Notify]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Set.NotifyDesc]}" Style="{StaticResource Mut}"/></StackPanel>
+                                </CheckBox>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{Binding L[Set.Install]}" Style="{StaticResource H2}"/>
+                    <Border Style="{StaticResource CardBorder}" Padding="0">
+                        <StackPanel>
+                            <Border Padding="18,14" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="{Binding L[Apps.Change]}" Command="{Binding BrowseInstallRootCommand}" Padding="12,6" Margin="0,0,8,0"/>
+                                        <Button Content="{Binding L[Apps.Default]}" Command="{Binding ResetInstallRootCommand}" Padding="12,6"/>
+                                    </StackPanel>
+                                    <StackPanel><TextBlock Text="{Binding L[Apps.Location]}" FontWeight="SemiBold"/><TextBlock Text="{Binding InstallRootText}" Foreground="{StaticResource Accent}"/></StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Padding="18,14" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                                <DockPanel>
+                                    <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding ProfileOptions}" SelectedItem="{Binding DefaultProfile}" VerticalAlignment="Center"/>
+                                    <StackPanel><TextBlock Text="{Binding L[Set.Profile]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Set.ProfileDesc]}" Style="{StaticResource Mut}"/></StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Padding="18,14" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ConfirmRun}">
+                                    <StackPanel><TextBlock Text="{Binding L[Set.Confirm]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Set.ConfirmDesc]}" Style="{StaticResource Mut}"/></StackPanel>
+                                </CheckBox>
+                            </Border>
+                            <Border Padding="18,14" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AutoScanDrivers}">
+                                    <StackPanel><TextBlock Text="{Binding L[Set.Drivers]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Set.DriversDesc]}" Style="{StaticResource Mut}"/></StackPanel>
+                                </CheckBox>
+                            </Border>
+                            <Border Padding="18,14">
+                                <DockPanel>
+                                    <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding HistoryDayOptions}" SelectedItem="{Binding HistoryDays}" VerticalAlignment="Center" MinWidth="90"/>
+                                    <StackPanel><TextBlock Text="{Binding L[Set.History]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Set.HistoryDesc]}" Style="{StaticResource Mut}"/></StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{Binding L[Nav.Performance]}" Style="{StaticResource H2}"/>
+                    <Border Style="{StaticResource CardBorder}" Padding="18,14">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AutoMonitor}">
+                            <StackPanel><TextBlock Text="{Binding L[Set.Monitor]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Set.MonitorDesc]}" Style="{StaticResource Mut}"/></StackPanel>
+                        </CheckBox>
+                    </Border>
+
+                    <TextBlock Text="{Binding L[Set.Safety]}" Style="{StaticResource H2}"/>
+                    <Border Style="{StaticResource CardBorder}" Padding="18,14">
+                        <StackPanel>
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="True" IsEnabled="False">
+                                <StackPanel><TextBlock Text="{Binding L[Set.Restore]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Set.RestoreDesc]}" Style="{StaticResource Mut}"/></StackPanel>
+                            </CheckBox>
+                            <TextBlock Text="{Binding L[Set.Privacy]}" Style="{StaticResource Mut}" Margin="0,14,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Padding="18,14">
+                        <DockPanel>
+                            <Image DockPanel.Dock="Left" Source="pack://application:,,,/Assets/logo-mark.png" Width="44" Height="44" Margin="0,0,14,0"/>
+                            <StackPanel>
+                                <TextBlock FontWeight="SemiBold" FontSize="15"><Run Text="SetupPack v"/><Run Text="{Binding Version, Mode=OneWay}"/></TextBlock>
+                                <TextBlock Text="MIT · github.com/X1NPAR1/SetupPack" Foreground="{StaticResource Accent}"/>
+                                <TextBlock Text="PresentMon © Intel (MIT) · winget © Microsoft · Simple Icons (CC0)" Style="{StaticResource Mut}" Margin="0,4,0,0"/>
                             </StackPanel>
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource CardBorder}">
-                        <StackPanel>
-                            <TextBlock Text="🔒" FontSize="20"/>
-                            <TextBlock Text="{Binding L[Set.Privacy]}" Margin="0,6,0,0"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource CardBorder}">
-                        <StackPanel>
-                            <TextBlock Text="{Binding L[Set.About]}" Style="{StaticResource H2}"/>
-                            <TextBlock><Run Text="SetupPack v"/><Run Text="{Binding Version, Mode=OneWay}"/><Run Text=" — open source (MIT)"/></TextBlock>
-                            <TextBlock Text="https://github.com/X1NPAR1/SetupPack" Foreground="{StaticResource Accent}" Margin="0,4,0,0"/>
-                            <TextBlock Text="PresentMon © Intel (MIT) · winget © Microsoft" Style="{StaticResource Mut}" Margin="0,8,0,0"/>
-                        </StackPanel>
+                        </DockPanel>
                     </Border>
                 </StackPanel>
             </ScrollViewer>
         </Grid>
 
+        <!-- ================= FRESH-INSTALL WIZARD (overlay) ================= -->
+        <Grid Grid.RowSpan="3" Panel.ZIndex="20" Visibility="{Binding WizardOpen, Converter={StaticResource Vis}}">
+            <Border Background="#990F172A"/>
+            <Border Width="900" MaxHeight="680" Margin="24" Background="{StaticResource Card}" CornerRadius="18" Effect="{StaticResource Shadow}">
+                <DockPanel>
+                    <!-- header -->
+                    <Border DockPanel.Dock="Top" CornerRadius="18,18,0,0" Padding="28,22">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#1D4ED8" Offset="0"/>
+                                <GradientStop Color="#0284C7" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Command="{Binding WizardCloseCommand}" Background="Transparent" BorderBrush="Transparent" Padding="8" VerticalAlignment="Top" ToolTip="{Binding L[Wiz.Close]}"><TextBlock Text="&#xE711;" Style="{StaticResource Icon}" Foreground="White"/></Button>
+                            <Image DockPanel.Dock="Left" Source="pack://application:,,,/Assets/logo-mark.png" Width="48" Height="48" Margin="0,0,16,0"/>
+                            <StackPanel>
+                                <TextBlock Text="{Binding L[Wiz.Button]}" Foreground="White" FontSize="22" FontWeight="Bold"/>
+                                <TextBlock Foreground="#DBEAFE"><Run Text="{Binding WizardStepText, Mode=OneWay}"/></TextBlock>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- footer -->
+                    <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="28,16">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="{Binding L[Wiz.Back]}" Command="{Binding WizardBackCommand}" Margin="0,0,10,0" Visibility="{Binding WizardStep, Converter={StaticResource StepVis}, ConverterParameter=2-3}"/>
+                                <Button Style="{StaticResource Primary}" Content="{Binding L[Wiz.Next]}" Command="{Binding WizardNextCommand}" Visibility="{Binding WizardStep, Converter={StaticResource StepVis}, ConverterParameter=1-2}"/>
+                                <Button Style="{StaticResource Primary}" Content="{Binding L[Wiz.Start]}" Command="{Binding WizardStartCommand}" Visibility="{Binding WizardStep, Converter={StaticResource StepVis}, ConverterParameter=3-3}"/>
+                            </StackPanel>
+                            <TextBlock VerticalAlignment="Center" Style="{StaticResource Mut}" FontSize="13"><Run Text="{Binding L[Apps.Disk], Mode=OneWay}"/><Run Text=": ~"/><Run Text="{Binding DiskText, Mode=OneWay}" FontWeight="Bold" Foreground="{StaticResource Accent}"/><Run Text="   ·   "/><Run Text="{Binding FreeText, Mode=OneWay}"/></TextBlock>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- body -->
+                    <Grid Margin="28,22">
+                        <!-- step 1 -->
+                        <StackPanel Visibility="{Binding WizardStep, Converter={StaticResource StepVis}, ConverterParameter=1-1}">
+                            <TextBlock Text="{Binding L[Wiz.Title1]}" Style="{StaticResource H2}"/>
+                            <TextBlock Text="{Binding L[Wiz.Desc1]}" Style="{StaticResource Mut}" FontSize="13" Margin="0,0,0,16"/>
+                            <UniformGrid Columns="3" Margin="-6,0">
+                                <Border Style="{StaticResource CardBorder}" Margin="6"><StackPanel><TextBlock Text="{Binding EssentialCount}" Style="{StaticResource Big}" Foreground="{StaticResource Accent}"/><TextBlock Text="{Binding L[Wiz.Essentials]}" Style="{StaticResource Mut}"/></StackPanel></Border>
+                                <Border Style="{StaticResource CardBorder}" Margin="6"><StackPanel><TextBlock Text="{Binding DriverCount}" Style="{StaticResource Big}" Foreground="{StaticResource Accent}"/><TextBlock Text="{Binding L[Wiz.Drivers]}" Style="{StaticResource Mut}"/></StackPanel></Border>
+                                <Border Style="{StaticResource CardBorder}" Margin="6"><StackPanel><TextBlock Text="{Binding SelectedTweakCount}" Style="{StaticResource Big}" Foreground="{StaticResource Accent}"/><TextBlock Text="{Binding L[Dash.Tweaks]}" Style="{StaticResource Mut}"/></StackPanel></Border>
+                            </UniformGrid>
+                            <ItemsControl ItemsSource="{Binding GpuCards}" Margin="0,6,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{StaticResource OkSoft}" CornerRadius="10" Padding="14,10" Margin="0,0,0,6">
+                                            <TextBlock><Run Text="&#xE7F4;  " FontFamily="{StaticResource Icons}"/><Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold"/><Run Text=" — "/><Run Text="{Binding Advice, Mode=OneWay}" Foreground="{StaticResource Ok}"/></TextBlock>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ItemsControl ItemsSource="{Binding Runtimes}" Margin="0,8,0,0">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Pill}" Margin="0,0,6,6" Padding="10,4" Background="{StaticResource AccentSoft}" Visibility="{Binding IsSelected, Converter={StaticResource Vis}}">
+                                            <TextBlock Text="{Binding Name}" FontSize="11.5" Foreground="{StaticResource Accent}"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- step 2 -->
+                        <DockPanel Visibility="{Binding WizardStep, Converter={StaticResource StepVis}, ConverterParameter=2-2}">
+                            <StackPanel DockPanel.Dock="Top">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button Content="{Binding L[Apps.SelectAll]}" Command="{Binding SelectAllCommand}" CommandParameter="popular" Padding="10,4" FontSize="12" Margin="0,0,6,0"/>
+                                        <Button Content="{Binding L[Apps.Clear]}" Command="{Binding ClearAllCommand}" CommandParameter="popular" Padding="10,4" FontSize="12"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding L[Wiz.Title2]}" Style="{StaticResource H2}" Margin="0"/>
+                                </DockPanel>
+                                <TextBlock Text="{Binding L[Wiz.Desc2]}" Style="{StaticResource Mut}" FontSize="13" Margin="0,4,0,12"/>
+                            </StackPanel>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding PopularApps}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="5"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate><DataTemplate><app:AppTile/></DataTemplate></ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+
+                        <!-- step 3 -->
+                        <StackPanel Visibility="{Binding WizardStep, Converter={StaticResource StepVis}, ConverterParameter=3-3}">
+                            <TextBlock Text="{Binding L[Wiz.Title3]}" Style="{StaticResource H2}"/>
+                            <TextBlock Text="{Binding L[Wiz.Desc3]}" Style="{StaticResource Mut}" FontSize="13" Margin="0,0,0,16"/>
+                            <UniformGrid Columns="4" Margin="-6,0">
+                                <Border Style="{StaticResource CardBorder}" Margin="6"><StackPanel><TextBlock Text="{Binding EssentialCount}" Style="{StaticResource Big}"/><TextBlock Text="{Binding L[Wiz.Essentials]}" Style="{StaticResource Mut}"/></StackPanel></Border>
+                                <Border Style="{StaticResource CardBorder}" Margin="6"><StackPanel><TextBlock Text="{Binding ExtraCount}" Style="{StaticResource Big}"/><TextBlock Text="{Binding L[Wiz.Extras]}" Style="{StaticResource Mut}"/></StackPanel></Border>
+                                <Border Style="{StaticResource CardBorder}" Margin="6"><StackPanel><TextBlock Text="{Binding DriverCount}" Style="{StaticResource Big}"/><TextBlock Text="{Binding L[Wiz.Drivers]}" Style="{StaticResource Mut}"/></StackPanel></Border>
+                                <Border Style="{StaticResource CardBorder}" Margin="6"><StackPanel><TextBlock Text="{Binding SelectedTweakCount}" Style="{StaticResource Big}"/><TextBlock Text="{Binding L[Dash.Tweaks]}" Style="{StaticResource Mut}"/></StackPanel></Border>
+                            </UniformGrid>
+                            <Border Background="{StaticResource AccentSoft}" CornerRadius="10" Padding="16,12" Margin="0,8,0,0">
+                                <StackPanel>
+                                    <TextBlock><Run Text="{Binding L[Wiz.Profile], Mode=OneWay}" Foreground="{StaticResource Muted}"/><Run Text=":  "/><Run Text="{Binding Profile, Mode=OneWay}" FontWeight="Bold" Foreground="{StaticResource Accent}"/></TextBlock>
+                                    <TextBlock Margin="0,4,0,0"><Run Text="{Binding L[Apps.Location], Mode=OneWay}" Foreground="{StaticResource Muted}"/><Run Text=":  "/><Run Text="{Binding InstallRootText, Mode=OneWay}" FontWeight="Bold"/></TextBlock>
+                                    <TextBlock Margin="0,4,0,0"><Run Text="{Binding L[Apps.Download], Mode=OneWay}" Foreground="{StaticResource Muted}"/><Run Text=":  "/><Run Text="{Binding DownloadText, Mode=OneWay}" FontWeight="Bold"/></TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </Grid>
+
         <!-- ================= BOTTOM PROGRESS BAR ================= -->
-        <Border Grid.Row="1" Grid.ColumnSpan="2" Background="{StaticResource Side}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" DataContext="{Binding Progress}">
+        <Border Grid.Row="2" Background="{StaticResource Side}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" DataContext="{Binding Progress}">
             <StackPanel>
                 <Grid x:Name="BarTrack" Height="6" Background="{StaticResource Line}">
                     <Border HorizontalAlignment="Left" Background="{StaticResource Brand}" CornerRadius="0,3,3,0">
@@ -757,24 +1148,34 @@
                         </Border.Width>
                     </Border>
                 </Grid>
-                <DockPanel Margin="20,9,20,10">
-                    <Button DockPanel.Dock="Right" Content="{Binding Source={x:Static app:Loc.I}, Path=[Bar.Cancel]}" Padding="12,4" FontSize="12"
-                            Command="{Binding DataContext.CancelRunCommand, RelativeSource={RelativeSource AncestorType=Window}}" Visibility="{Binding IsBusy, Converter={StaticResource Vis}}"/>
-                    <TextBlock DockPanel.Dock="Left" Text="{Binding PercentText}" FontWeight="Bold" FontSize="15" Foreground="{StaticResource Accent}" Width="56" VerticalAlignment="Center"/>
-                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Margin="0,0,16,0" VerticalAlignment="Center" Visibility="{Binding IsBusy, Converter={StaticResource Vis}}">
-                        <TextBlock Text="&#xE896;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>
-                        <TextBlock Text="{Binding SizeText}" Style="{StaticResource Mut}" Margin="0,0,18,0"/>
-                        <TextBlock Text="&#xEC4A;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>
-                        <TextBlock Text="{Binding SpeedText}" Style="{StaticResource Mut}" Margin="0,0,18,0"/>
-                        <TextBlock Text="&#xE916;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>
-                        <TextBlock Style="{StaticResource Mut}" Margin="0,0,18,0"><Run Text="{Binding Source={x:Static app:Loc.I}, Path=[Bar.Remaining], Mode=OneWay}"/><Run Text=" ~"/><Run Text="{Binding RemainingText, Mode=OneWay}" Foreground="{StaticResource Fg}" FontWeight="SemiBold"/></TextBlock>
-                        <TextBlock Text="{Binding CountText}" Style="{StaticResource Mut}"/>
-                    </StackPanel>
+                <Grid Margin="20,7,20,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding StepText}" Foreground="{StaticResource Fg}" FontWeight="SemiBold" Margin="0,0,14,0" TextWrapping="NoWrap"/>
-                        <TextBlock Text="{Binding CurrentText}" Style="{StaticResource Mut}" FontSize="13" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding PercentText}" FontWeight="Bold" FontSize="15" Foreground="{StaticResource Accent}" MinWidth="50" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding StepText}" FontWeight="SemiBold" Margin="0,0,12,0" TextWrapping="NoWrap" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding CurrentText}" Style="{StaticResource Mut}" FontSize="13" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" MaxWidth="260"/>
                     </StackPanel>
-                </DockPanel>
+
+                    <!-- center: downloads button -->
+                    <Button Grid.Column="1" Padding="16,6" Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="Downloads" Background="{StaticResource AccentSoft}" BorderBrush="Transparent">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE118;" Style="{StaticResource Icon}" FontSize="14" Foreground="{StaticResource Accent}" Margin="0,0,8,0"/>
+                            <TextBlock Text="{Binding Source={x:Static app:Loc.I}, Path=[Nav.Downloads]}" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                            <TextBlock Foreground="{StaticResource Muted}" Margin="8,0,0,0" Visibility="{Binding IsBusy, Converter={StaticResource Vis}}"><Run Text="{Binding CountText, Mode=OneWay}"/></TextBlock>
+                        </StackPanel>
+                    </Button>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{Binding IsBusy, Converter={StaticResource Vis}}">
+                        <TextBlock Text="{Binding SizeText}" Style="{StaticResource Mut}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding SpeedText}" Style="{StaticResource Mut}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                        <TextBlock Style="{StaticResource Mut}" Margin="0,0,16,0" VerticalAlignment="Center"><Run Text="{Binding Source={x:Static app:Loc.I}, Path=[Bar.Remaining], Mode=OneWay}"/><Run Text=" ~"/><Run Text="{Binding RemainingText, Mode=OneWay}" Foreground="{StaticResource Fg}" FontWeight="SemiBold"/></TextBlock>
+                        <Button Content="{Binding Source={x:Static app:Loc.I}, Path=[Bar.Cancel]}" Padding="12,4" FontSize="12" Command="{Binding DataContext.CancelRunCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                    </StackPanel>
+                </Grid>
             </StackPanel>
         </Border>
     </Grid>

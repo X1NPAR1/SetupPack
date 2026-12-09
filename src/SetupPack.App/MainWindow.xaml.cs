@@ -17,6 +17,13 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = _vm;
+        _vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.Page))
+            {
+                Dispatcher.BeginInvoke(AnimatePage, DispatcherPriority.Loaded);
+            }
+        };
         Loaded += async (_, _) =>
         {
             await _vm.LoadAsync();
@@ -30,8 +37,8 @@ public partial class MainWindow : Window
 
     protected override void OnClosing(CancelEventArgs e)
     {
-        // Keep running in the tray while FPS monitoring is on.
-        if (_vm.Monitoring && App.ScreenshotDir is null)
+        // Keep running in the tray while FPS monitoring or an install is running, or when the user chose so.
+        if (App.ScreenshotDir is null && !App.Exiting && (_vm.Monitoring || _vm.Progress.IsBusy || _vm.MinimizeToTray))
         {
             e.Cancel = true;
             Hide();
@@ -39,6 +46,24 @@ public partial class MainWindow : Window
         }
 
         base.OnClosing(e);
+    }
+
+    /// <summary>Fade + slide-up transition for the page that just became visible.</summary>
+    private void AnimatePage()
+    {
+        if (App.ScreenshotDir is not null)
+        {
+            return;
+        }
+
+        foreach (var page in Pages.Children.OfType<FrameworkElement>().Where(p => p.IsVisible && p.Tag is null))
+        {
+            var t = new TranslateTransform(0, 14);
+            page.RenderTransform = t;
+            var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
+            page.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)) { EasingFunction = ease });
+            t.BeginAnimation(TranslateTransform.YProperty, new System.Windows.Media.Animation.DoubleAnimation(14, 0, TimeSpan.FromMilliseconds(300)) { EasingFunction = ease });
+        }
     }
 
     /// <summary>Renders every page to PNG (used for the README). No system changes are made in this mode.</summary>
@@ -49,7 +74,13 @@ public partial class MainWindow : Window
         _vm.Sessions.Insert(0, new SessionViewModel(DemoSession()));
         _vm.SelectedSession = _vm.Sessions[0];
 
-        foreach (var page in new[] { "Dashboard", "System", "Apps", "Drivers", "Optimize", "Performance", "Backup", "Settings" })
+        var demoApp = _vm.RunningApps.FirstOrDefault(r => r.Name.Contains("steam", StringComparison.OrdinalIgnoreCase)) ?? _vm.RunningApps.FirstOrDefault();
+        if (demoApp is not null)
+        {
+            _vm.AddRunningCommand.Execute(demoApp);
+        }
+
+        foreach (var page in new[] { "Dashboard", "System", "Apps", "Drivers", "Games", "Optimize", "Performance", "Backup", "Settings" })
         {
             _vm.Page = page;
             if (page == "Optimize")
@@ -59,6 +90,26 @@ public partial class MainWindow : Window
 
             await SaveAsync(Path.Combine(dir, $"{lang}-{page.ToLowerInvariant()}.png"));
         }
+
+        // Fresh-install wizard, steps 1-3
+        _vm.Page = "Dashboard";
+        _vm.OpenFreshWizardCommand.Execute(null);
+        foreach (var id in new[] { "steam", "discord", "brave", "spotify" })
+        {
+            var a = _vm.Apps.FirstOrDefault(x => x.Item.Id == id && !x.IsInstalled);
+            if (a is not null)
+            {
+                a.IsSelected = true;
+            }
+        }
+
+        for (var step = 1; step <= 3; step++)
+        {
+            await SaveAsync(Path.Combine(dir, $"{lang}-wizard{step}.png"));
+            _vm.WizardNextCommand.Execute(null);
+        }
+
+        _vm.WizardCloseCommand.Execute(null);
 
         // Progress + results with a simulated installer (no system changes in screenshot mode).
         _vm.Installer = new SimulatedInstaller();
@@ -71,6 +122,8 @@ public partial class MainWindow : Window
         await Task.Delay(1900);
         await SaveAsync(Path.Combine(dir, $"{lang}-progress.png"));
         await run;
+        _vm.Page = "Downloads";
+        await SaveAsync(Path.Combine(dir, $"{lang}-downloads.png"));
         _vm.Page = "Results";
         await SaveAsync(Path.Combine(dir, $"{lang}-results.png"));
     }

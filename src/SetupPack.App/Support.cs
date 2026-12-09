@@ -178,6 +178,19 @@ public sealed class EqualsToBool : IValueConverter
         value is true ? parameter : Binding.DoNothing;
 }
 
+/// <summary>Visible when an int lies in the "from-to" range given as parameter (wizard steps).</summary>
+public sealed class StepVisibility : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var parts = (parameter?.ToString() ?? "0-0").Split('-');
+        var v = value is int i ? i : 0;
+        return v >= int.Parse(parts[0], CultureInfo.InvariantCulture) && v <= int.Parse(parts[1], CultureInfo.InvariantCulture) ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
 public sealed class NotBool : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is not true;

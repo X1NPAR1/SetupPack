@@ -116,3 +116,45 @@ public static class Snapshot
         return snap;
     }
 }
+
+[Trait("Category", "RealSystem")]
+public class RealAppProfileTests(Xunit.Abstractions.ITestOutputHelper output)
+{
+    /// <summary>Per-user app profile options (GPU preference + compatibility flags) applied and reverted on this PC.</summary>
+    [Fact]
+    public async Task Per_user_app_profile_round_trip()
+    {
+        if (Environment.GetEnvironmentVariable("SP_REAL") != "1")
+        {
+            return;
+        }
+
+        var reg = new WindowsRegistry();
+        var profile = new AppProfile { ExePath = @"C:\SetupPackTest\game.exe", HighPriority = false, DpiOverride = true };
+        var tweaks = AppProfileTweaks.Build(profile);
+        var before = await Snapshot.TakeAsync(tweaks, reg, new WindowsServiceController(), new ProcessRunner());
+        var db = Path.Combine(Path.GetTempPath(), $"sp-real-app-{Guid.NewGuid():N}.db");
+        using (var j = new ChangeJournal(db))
+        {
+            var engine = new TweakEngine(j, reg, new WindowsServiceController(), new ProcessRunner());
+            try
+            {
+                foreach (var t in tweaks)
+                {
+                    var r = await engine.ApplyAsync(t, new MachineContext(19045, true, false), "real");
+                    output.WriteLine($"{t.Id} {r.Outcome}");
+                    r.Outcome.Should().Be(TweakOutcome.Applied);
+                }
+            }
+            finally
+            {
+                await engine.RevertAsync(tweaks);
+            }
+        }
+
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        File.Delete(db);
+        var after = await Snapshot.TakeAsync(tweaks, reg, new WindowsServiceController(), new ProcessRunner());
+        after.Should().BeEquivalentTo(before);
+    }
+}

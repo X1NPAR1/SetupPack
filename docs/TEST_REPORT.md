@@ -2,7 +2,7 @@
 
 Date: 2026-12-09 · Machine: Windows 10 Pro 22H2 (19045), Ryzen / ASUS PRIME B450M-K II, 2 displays (165 Hz, 320 Hz)
 
-## Automated (`dotnet test`) — 68 / 68 passed
+## Automated (`dotnet test`) — 82 / 82 passed (v2.73.2)
 
 | Area | What is covered |
 |---|---|
@@ -13,6 +13,9 @@ Date: 2026-12-09 · Machine: Windows 10 Pro 22H2 (19045), Ryzen / ASUS PRIME B45
 | Tweaks | Catalog validity (unique IDs, TR/EN text, high risk ⇒ expert, never touches Defender/Update), **every registry/service/power tweak applied then reverted to the exact original state** (fake registry/SCM/powercfg), idempotency, incompatibility filtering, Ultimate plan duplication + revert, preview, locale-independent powercfg parsing |
 | Performance | FPS avg / 1% low / 0.1% low / stutters vs hand calculation, CPU/GPU bottleneck, thermal, VRAM, background-process correlation, disk, refresh, power, old driver, healthy session ⇒ no findings, PresentMon CSV parsing |
 | Reporting | Self-contained HTML, escaping |
+| Drivers | Windows Update JSON parsing, GPU vendor → official tool mapping, problem-device codes, **real Windows Update driver search + device scan on this PC** |
+| App profiles | GPU preference / compat flags / IFEO priority / QoS / Defender definitions, quoting, persistence, apply+revert round trip |
+| Install location | `--location` passed per app, never for runtimes / Store apps / apps with fixed location |
 
 ## Real-system tests (this PC)
 
@@ -21,6 +24,7 @@ Date: 2026-12-09 · Machine: Windows 10 Pro 22H2 (19045), Ryzen / ASUS PRIME B45
 | Hardware/OS detection (`RealMachine`) | ✅ correct OS, CPU, RAM, 2 SSDs, displays at 165/320 Hz, power plan |
 | Real winget install → detect → uninstall of 7-Zip (`SP_REAL=1`, elevated) | ✅ installed, detected, removed; progress 0 → 90 → 100 % from real download bytes |
 | Real tweak round-trip, per-user tweaks (`SP_REAL=1`) | ✅ 10 tweaks applied/verified, all reverted, **21 values checked, diff = 0** |
+| Real per-app profile (GPU preference + compatibility flags) on this PC | ✅ applied, reverted, snapshot identical |
 | Real tweak round-trip including HKLM / services / power (`SP_REAL_ADMIN=1`) | ⏳ needs one UAC approval (user was away) |
 | Setup install → run → uninstall | ⏳ needs one UAC approval |
 

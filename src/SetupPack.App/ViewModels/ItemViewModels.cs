@@ -26,7 +26,7 @@ public partial class AppItemViewModel(AppItem item, bool installed) : Observable
         ["git"] = "#F05032", ["nodejs"] = "#5FA04E", ["python"] = "#3776AB", ["libreoffice"] = "#18A303", ["nvidiaapp"] = "#76B900",
         ["amdadrenalin"] = "#ED1C24", ["intelarc"] = "#0071C5", ["zoom"] = "#0B5CFF", ["vscode"] = "#007ACC", ["pwsh"] = "#2671BE",
         ["terminal"] = "#4D4D4D", ["java8"] = "#437291", ["java17"] = "#437291", ["java21"] = "#437291", ["dotnet8"] = "#512BD4",
-        ["dotnet10"] = "#512BD4", ["sharex"] = "#2885F1", ["afterburner"] = "#E4002B",
+        ["dotnet10"] = "#512BD4", ["edge"] = "#0C7BD3", ["opera"] = "#FF1B2D", ["vivaldi"] = "#EF3939", ["librewolf"] = "#00ACFF", ["tor"] = "#7D4698", ["sharex"] = "#2885F1", ["afterburner"] = "#E4002B",
     };
 
     public System.Windows.Media.Brush Brand { get; } = new System.Windows.Media.SolidColorBrush(
@@ -148,7 +148,7 @@ public partial class SessionViewModel(GameSession s) : ObservableObject
     public List<FindingRow> Findings => Session.Findings.Select(f => new FindingRow(f.Text, f.Evidence, f.Confidence)).ToList();
 }
 
-public sealed record JournalRow(long Id, string When, string Tweak, string Target, string Before, string After, bool Reverted)
+public sealed record JournalRow(long Id, string When, string Tweak, string Target, string Before, string After, bool Reverted, string TweakId = "")
 {
     public string StatusText => Reverted ? (Core.Models.Localized.Language == "en" ? "Reverted" : "Geri alındı") : (Core.Models.Localized.Language == "en" ? "Active" : "Aktif");
 }

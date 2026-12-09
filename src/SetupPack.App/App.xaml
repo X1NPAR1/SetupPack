@@ -17,6 +17,7 @@
             <local:SeriesToPoints x:Key="Points"/>
             <local:NotBool x:Key="NotBoolConv"/>
             <local:PercentVisibility x:Key="PctVis"/>
+            <local:StepVisibility x:Key="StepVis"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

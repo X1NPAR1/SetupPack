@@ -38,6 +38,15 @@ public partial class MainViewModel
             return;
         }
 
+        if (ConfirmRun && !AppHost.ScreenshotMode && System.Windows.MessageBox.Show(
+                Localized.Language == "en"
+                    ? $"SetupPack will create a restore point, install {SelectedAppCount} app(s) and apply the selected tweaks.\n\nContinue?"
+                    : $"SetupPack bir geri yükleme noktası oluşturacak, {SelectedAppCount} uygulama kuracak ve seçili ayarları uygulayacak.\n\nDevam edilsin mi?",
+                "SetupPack", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question) != System.Windows.MessageBoxResult.Yes)
+        {
+            return;
+        }
+
         var session = DateTime.Now.ToString("yyyyMMdd-HHmmss");
         var apps = install ? Apps.Where(a => a.IsSelected && !a.IsInstalled).ToList() : [];
         var selectedTweaks = tweaks ? Tweaks.Where(t => t.IsSelected && t.IsCompatible).ToList() : [];
@@ -62,7 +71,8 @@ public partial class MainViewModel
 
         tracker.Add("report", ReportWeight);
         Progress.Begin(tracker);
-        Page = install ? "Apps" : "Optimize";
+        PrepareDownloads(queue.Jobs);
+        Page = queue.Jobs.Count > 0 ? "Downloads" : "Optimize";
 
         var installRows = new List<ResultRow>();
         var tweakRows = new List<ResultRow>();
@@ -110,10 +120,13 @@ public partial class MainViewModel
                         vm.Percent = job.ItemPercent;
                         vm.Detail = job.Detail;
                     }
+
+                    RefreshDownloads();
                 });
                 await queue.RunAsync(ct);
                 foreach (var j in queue.Jobs)
                 {
+                    AddHistory(j);
                     var status = j.Status switch { InstallStatus.Completed => "✓", InstallStatus.Skipped => "↷", _ => "✗" };
                     installRows.Add(new ResultRow(status, j.Item.Name, j.Detail, string.Empty, j.Item.WingetId, "install"));
                     if (j.Status == InstallStatus.Completed)
@@ -183,6 +196,8 @@ public partial class MainViewModel
         BuildResults(installRows, tweakRows, backupRows, notes);
         tracker.Report("report", 1, Loc.T("Step.Report"));
         Progress.End();
+        LoadHistory();
+        RefreshDownloads();
         LoadBackups();
         Page = "Results";
     }

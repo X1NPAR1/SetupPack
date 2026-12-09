@@ -9,6 +9,9 @@ public partial class App : Application
 {
     public static string? ScreenshotDir { get; private set; }
 
+    /// <summary>Set by the tray "Exit" item so closing really quits instead of hiding.</summary>
+    public static bool Exiting { get; private set; }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -62,10 +65,21 @@ public partial class App : Application
                     window.WindowState = WindowState.Normal;
                     window.Activate();
                 },
-                Shutdown);
+                () =>
+                {
+                    Exiting = true;
+                    Shutdown();
+                });
         }
 
-        window.Show();
+        if (Array.IndexOf(args, "--tray") < 0)
+        {
+            window.Show();
+        }
+        else
+        {
+            window.Hide();
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)

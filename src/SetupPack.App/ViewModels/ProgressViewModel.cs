@@ -43,6 +43,13 @@ public partial class ProgressViewModel : ObservableObject
     [ObservableProperty]
     private string _countText = string.Empty;
 
+    /// <summary>Recent overall speed samples (4/s) for the downloads graph.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<double> _speedHistory = [];
+
+    [ObservableProperty]
+    private string _peakSpeedText = string.Empty;
+
     public CancellationTokenSource? Cancellation { get; private set; }
 
     public void Begin(ProgressTracker tracker)
@@ -76,6 +83,14 @@ public partial class ProgressViewModel : ObservableObject
         }
 
         var s = _tracker.Snapshot();
+        if (IsBusy)
+        {
+            var hist = SpeedHistory.ToList();
+            hist.Add(s.SpeedMbPerSec);
+            SpeedHistory = hist.TakeLast(160).ToList();
+            PeakSpeedText = $"{hist.Max():0.0} MB/s";
+        }
+
         Percent = s.Percent;
         PercentText = $"%{s.Percent:0}";
         SizeText = $"{s.DoneMb:0.0} / {s.TotalMb:0.0} MB";
