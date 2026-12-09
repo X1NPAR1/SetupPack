@@ -1077,10 +1077,26 @@
                     </Border>
 
                     <TextBlock Text="{Binding L[Nav.Performance]}" Style="{StaticResource H2}"/>
-                    <Border Style="{StaticResource CardBorder}" Padding="18,14">
-                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AutoMonitor}">
-                            <StackPanel><TextBlock Text="{Binding L[Set.Monitor]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Set.MonitorDesc]}" Style="{StaticResource Mut}"/></StackPanel>
-                        </CheckBox>
+                    <Border Style="{StaticResource CardBorder}" Padding="0">
+                        <StackPanel>
+                            <Border Padding="18,14" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AutoMonitor}">
+                                    <StackPanel><TextBlock Text="{Binding L[Set.Monitor]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Set.MonitorDesc]}" Style="{StaticResource Mut}"/></StackPanel>
+                                </CheckBox>
+                            </Border>
+                            <Border Padding="18,14" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                                <DockPanel>
+                                    <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding SessionDayOptions}" SelectedItem="{Binding SessionDays}" VerticalAlignment="Center" MinWidth="90"/>
+                                    <StackPanel><TextBlock Text="{Binding L[Set.Sessions]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Set.SessionsDesc]}" Style="{StaticResource Mut}"/></StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Padding="18,14">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="{Binding L[Set.OpenLogs]}" Command="{Binding OpenLogsCommand}" Padding="12,6" VerticalAlignment="Center"/>
+                                    <StackPanel><TextBlock Text="{Binding L[Set.Logs]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Set.LogsDesc]}" Style="{StaticResource Mut}"/></StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
                     </Border>
 
                     <TextBlock Text="{Binding L[Set.Updates]}" Style="{StaticResource H2}"/>

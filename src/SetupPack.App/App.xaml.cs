@@ -16,6 +16,18 @@ public partial class App : Application
     {
         base.OnStartup(e);
         var args = e.Args;
+        DispatcherUnhandledException += (_, ex) =>
+        {
+            Log.Error("Unhandled UI exception", ex.Exception);
+            MessageBox.Show(ex.Exception.Message + "\n\n" + Log.CurrentFile, "SetupPack", MessageBoxButton.OK, MessageBoxImage.Error);
+            ex.Handled = true;
+        };
+        TaskScheduler.UnobservedTaskException += (_, ex) =>
+        {
+            Log.Error("Unobserved task exception", ex.Exception);
+            ex.SetObserved();
+        };
+        Log.Prune();
         var shot = Array.IndexOf(args, "--screenshots");
         if (shot >= 0 && shot + 1 < args.Length)
         {
@@ -40,6 +52,14 @@ public partial class App : Application
             return;
         }
 
+        // Already running (possibly elevated): bring it forward instead of asking UAC again.
+        if (!AppHost.ScreenshotMode && SingleInstance.IsRunning())
+        {
+            SingleInstance.SignalExisting();
+            Shutdown();
+            return;
+        }
+
         if (!AppHost.IsAdmin && !AppHost.ScreenshotMode && Array.IndexOf(args, "--no-elevate") < 0)
         {
             try
@@ -54,8 +74,23 @@ public partial class App : Application
             }
         }
 
+        // Single instance (taken after elevation so the relaunched admin copy is the owner).
+        if (!AppHost.ScreenshotMode && !SingleInstance.TryAcquire())
+        {
+            SingleInstance.SignalExisting();
+            Shutdown();
+            return;
+        }
+
+        Log.Info($"Started v{typeof(App).Assembly.GetName().Version} admin={AppHost.IsAdmin}");
         var window = new MainWindow();
         MainWindow = window;
+        SingleInstance.ListenForShow(() => Dispatcher.Invoke(() =>
+        {
+            window.Show();
+            window.WindowState = WindowState.Normal;
+            window.Activate();
+        }));
         if (!AppHost.ScreenshotMode)
         {
             TrayNotifier.Init(

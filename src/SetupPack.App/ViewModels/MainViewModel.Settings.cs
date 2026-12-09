@@ -66,6 +66,13 @@ public partial class MainViewModel
     [ObservableProperty]
     private bool _startWithWindows = IsInStartup();
 
+    public int[] SessionDayOptions { get; } = [7, 30, 90, 365];
+
+    [ObservableProperty]
+    private int _sessionDays = int.TryParse(Settings.Get("sessionDays"), out var sd) ? sd : 30;
+
+    partial void OnSessionDaysChanged(int value) => Settings.Save("sessionDays", value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
     partial void OnHistoryDaysChanged(int value)
     {
         Settings.Save("historyDays", value.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -107,6 +114,13 @@ public partial class MainViewModel
     {
         using var key = Registry.CurrentUser.OpenSubKey(RunKey);
         return key?.GetValue("SetupPack") is not null;
+    }
+
+    [RelayCommand]
+    private static void OpenLogs()
+    {
+        System.IO.Directory.CreateDirectory(Log.Dir);
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Log.Dir) { UseShellExecute = true });
     }
 
     [RelayCommand]

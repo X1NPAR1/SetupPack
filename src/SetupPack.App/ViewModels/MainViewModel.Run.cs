@@ -49,6 +49,7 @@ public partial class MainViewModel
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             // Never fail silently: show what went wrong and leave the UI usable.
+            Log.Error("Run failed", ex);
             Applying = false;
             ApplyStatus = "✗ " + ex.Message;
             if (Progress.IsBusy)

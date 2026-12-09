@@ -99,6 +99,31 @@ public sealed class GameMonitor(Func<SessionContext> context, int baseMhz) : IAs
             .ToList();
     }
 
+    /// <summary>Deletes session files older than <paramref name="days"/> days; returns how many were removed.</summary>
+    public static int PruneSessions(int days, string? dir = null)
+    {
+        dir ??= SessionsDir;
+        if (!Directory.Exists(dir))
+        {
+            return 0;
+        }
+
+        var n = 0;
+        foreach (var f in new DirectoryInfo(dir).GetFiles("*.json").Where(f => f.LastWriteTime < DateTime.Now.AddDays(-days)))
+        {
+            try
+            {
+                f.Delete();
+                n++;
+            }
+            catch (IOException)
+            {
+            }
+        }
+
+        return n;
+    }
+
     public static void Save(GameSession s)
     {
         Directory.CreateDirectory(SessionsDir);

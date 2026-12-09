@@ -601,6 +601,11 @@ public partial class MainViewModel : ObservableObject
             await tweakState;
         }
 
+        if (!AppHost.ScreenshotMode)
+        {
+            GameMonitor.PruneSessions(SessionDays);
+        }
+
         Sessions.Clear();
         foreach (var s in GameMonitor.LoadSessions())
         {

@@ -89,3 +89,22 @@ public class PerformanceTests
         html.Should().NotContain("http://").And.NotContain("https://");
     }
 }
+
+public class SessionPruneTests
+{
+    [Fact]
+    public void Prunes_only_old_session_files()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "sp-sessions-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        var old = Path.Combine(dir, "old.json");
+        var fresh = Path.Combine(dir, "new.json");
+        File.WriteAllText(old, "{}");
+        File.WriteAllText(fresh, "{}");
+        File.SetLastWriteTime(old, DateTime.Now.AddDays(-40));
+        SetupPack.Performance.GameMonitor.PruneSessions(30, dir).Should().Be(1);
+        File.Exists(fresh).Should().BeTrue();
+        File.Exists(old).Should().BeFalse();
+        Directory.Delete(dir, true);
+    }
+}
