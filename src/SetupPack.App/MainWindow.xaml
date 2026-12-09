@@ -288,6 +288,39 @@
                             </DockPanel>
                         </Border>
 
+                        <!-- app updates -->
+                        <Border Style="{StaticResource CardBorder}" Padding="18,14">
+                            <StackPanel>
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Command="{Binding LoadUpgradesCommand}" Padding="10,5" Margin="0,0,8,0" ToolTip="{Binding L[Gm.Refresh]}"><TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="12"/></Button>
+                                        <Button Style="{StaticResource Primary}" Command="{Binding UpgradeSelectedCommand}" Padding="14,6" Visibility="{Binding Upgrades.Count, Converter={StaticResource Vis}}">
+                                            <TextBlock Foreground="White" FontWeight="SemiBold"><Run Text="{Binding L[Up.UpdateSelected], Mode=OneWay}"/></TextBlock>
+                                        </Button>
+                                    </StackPanel>
+                                    <TextBlock DockPanel.Dock="Left" Text="&#xE895;" Style="{StaticResource Icon}" Foreground="{StaticResource Accent}" Margin="0,0,12,0"/>
+                                    <StackPanel>
+                                        <TextBlock FontWeight="SemiBold"><Run Text="{Binding L[Up.Title], Mode=OneWay}"/><Run Text="  ("/><Run Text="{Binding Upgrades.Count, Mode=OneWay}"/><Run Text=")"/></TextBlock>
+                                        <TextBlock Text="{Binding UpgradesStatus}" Style="{StaticResource Mut}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <ItemsControl ItemsSource="{Binding Upgrades}" Margin="0,8,0,0" MaxHeight="230">
+                                    <ItemsControl.Template><ControlTemplate><ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer></ControlTemplate></ItemsControl.Template>
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding IsSelected}" Margin="0,4,12,4">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                                    <TextBlock Text="{Binding Versions}" Style="{StaticResource Mut}" FontSize="11"/>
+                                                </StackPanel>
+                                            </CheckBox>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
                         <!-- popular -->
                         <DockPanel Margin="0,4,0,10">
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">

@@ -1,6 +1,7 @@
 <UserControl x:Class="SetupPack.App.AppTile"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
     <ToggleButton IsChecked="{Binding IsSelected}" IsEnabled="{Binding IsInstalled, Converter={StaticResource NotBoolConv}}" Margin="0,0,10,10" Cursor="Hand"
                   ToolTip="{Binding Name}">
         <ToggleButton.Template>
@@ -45,4 +46,10 @@
             </ControlTemplate>
         </ToggleButton.Template>
     </ToggleButton>
+    <Button HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,6,0,0" Padding="5,3" Background="{StaticResource Card}" BorderBrush="{StaticResource Line}"
+            Visibility="{Binding IsInstalled, Converter={StaticResource Vis}}" ToolTip="{Binding DataContext.L[Apps.Uninstall], RelativeSource={RelativeSource AncestorType=Window}}"
+            Command="{Binding DataContext.UninstallAppCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+        <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="11" Foreground="{StaticResource Err}"/>
+    </Button>
+    </Grid>
 </UserControl>

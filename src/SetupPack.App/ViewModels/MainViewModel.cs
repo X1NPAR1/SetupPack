@@ -624,6 +624,15 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(TweakGroups));
         OnPropertyChanged(nameof(Machine));
         Loading = false;
+        if (AppHost.ScreenshotMode)
+        {
+            await LoadUpgradesAsync();
+        }
+        else
+        {
+            _ = LoadUpgradesAsync();
+        }
+
         if (AutoUpdate && !AppHost.ScreenshotMode)
         {
             _ = CheckUpdatesAsync();
