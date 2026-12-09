@@ -465,11 +465,87 @@ public partial class MainViewModel : ObservableObject
     }
 
     // ---------- load ----------
+    [ObservableProperty]
+    private bool _scanning;
+
+    [ObservableProperty]
+    private DateTime? _lastScan;
+
+    public string LastScanText => Scanning ? (Localized.Language == "en" ? "Scanning in background…" : "Arka planda taranıyor…")
+        : LastScan is not { } t ? string.Empty
+        : Localized.Language == "en" ? $"Last scan: {t:dd.MM HH:mm}" : $"Son tarama: {t:dd.MM HH:mm}";
+
+    partial void OnLastScanChanged(DateTime? value) => OnPropertyChanged(nameof(LastScanText));
+
+    partial void OnScanningChanged(bool value) => OnPropertyChanged(nameof(LastScanText));
+
+    /// <summary>
+    /// Opens instantly from the last scan (cache) and refreshes in the background; the full scan only
+    /// blocks the UI on the very first start.
+    /// </summary>
     public async Task LoadAsync()
     {
+        var cached = AppHost.ScreenshotMode ? null : ScanCache.Load();
+        if (cached is not null)
+        {
+            Loading = false;
+            await LoadFromAsync(cached.Report, cached.Installed);
+            LastScan = cached.Time;
+            _ = RescanAsync();
+            return;
+        }
+
         Loading = true;
         var report = await Task.Run(() => SystemInspector.Inspect(AppHost.Registry));
         var installed = await Task.Run(() => InstalledSoftware.List().Select(p => p.Name).ToList());
+        ScanCache.Save(report, installed);
+        LastScan = DateTime.Now;
+        await LoadFromAsync(report, installed);
+    }
+
+    /// <summary>Re-scans hardware, state and installed apps without rebuilding the UI or losing selections.</summary>
+    [RelayCommand]
+    private async Task RescanAsync()
+    {
+        if (Scanning)
+        {
+            return;
+        }
+
+        Scanning = true;
+        try
+        {
+            var report = await Task.Run(() => SystemInspector.Inspect(AppHost.Registry));
+            var installed = await Task.Run(() => InstalledSoftware.List().Select(p => p.Name).ToList());
+            ScanCache.Save(report, installed);
+            Report = report;
+            FillSystem(report);
+            foreach (var a in Apps)
+            {
+                var now = InstallQueue.IsInstalled(a.Item, installed);
+                if (now && a.IsSelected)
+                {
+                    a.IsSelected = false;
+                }
+
+                a.IsInstalled = now;
+            }
+
+            LoadGpuDrivers();
+            OnPropertyChanged(nameof(MissingCount));
+            OnPropertyChanged(nameof(Machine));
+            SelectionChanged();
+            LastScan = DateTime.Now;
+            _ = RefreshTweakStateAsync();
+        }
+        finally
+        {
+            Scanning = false;
+        }
+    }
+
+    private async Task LoadFromAsync(SystemReport report, IReadOnlyList<string> installed)
+    {
         Report = report;
         FillSystem(report);
 
@@ -519,7 +595,11 @@ public partial class MainViewModel : ObservableObject
         RefreshRunning();
         Profile = ProfileOptions.Contains(DefaultProfile) ? DefaultProfile : report.Hardware.IsLaptop ? "laptop" : "balanced";
         ApplyProfileSelection();
-        await RefreshTweakStateAsync();
+        var tweakState = RefreshTweakStateAsync(); // runs in the background
+        if (AppHost.ScreenshotMode)
+        {
+            await tweakState;
+        }
 
         Sessions.Clear();
         foreach (var s in GameMonitor.LoadSessions())
@@ -538,6 +618,11 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(TweakGroups));
         OnPropertyChanged(nameof(Machine));
         Loading = false;
+        if (AutoUpdate && !AppHost.ScreenshotMode)
+        {
+            _ = CheckUpdatesAsync();
+        }
+
         if (AutoMonitor && !AppHost.ScreenshotMode && AppHost.IsAdmin)
         {
             await ToggleMonitorAsync();

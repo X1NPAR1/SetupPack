@@ -12,7 +12,7 @@ public sealed record ProgressSnapshot(
 {
     public string RemainingText => Remaining is { } r
         ? r.TotalHours >= 1 ? $"{(int)r.TotalHours}:{r.Minutes:00}:{r.Seconds:00}" : $"{r.Minutes:00}:{r.Seconds:00}"
-        : "--:--";
+        : string.Empty;
 }
 
 /// <summary>
@@ -31,6 +31,80 @@ public sealed class ProgressTracker(Func<DateTime>? clock = null)
     private int _completed;
 
     public const double Alpha = 0.3;
+
+    /// <summary>No estimate is shown before this much active time has passed.</summary>
+    public static readonly TimeSpan WarmUp = TimeSpan.FromSeconds(3);
+
+    /// <summary>Estimates above this are not shown ("calculating") instead of absurd values.</summary>
+    public static readonly TimeSpan MaxEstimate = TimeSpan.FromHours(6);
+
+    private DateTime _start;
+    private DateTime? _pausedSince;
+    private TimeSpan _pausedTotal;
+    private double _gained;
+    private double _prevDone;
+    private double? _eta;
+    private DateTime _etaAt;
+
+    public bool IsPaused => _pausedSince is not null;
+
+    /// <summary>Paused time is excluded from the average rate and the estimate is frozen.</summary>
+    public void SetPaused(bool paused)
+    {
+        lock (_lock)
+        {
+            var now = _clock();
+            if (paused && _pausedSince is null)
+            {
+                _pausedSince = now;
+            }
+            else if (!paused && _pausedSince is { } since)
+            {
+                _pausedTotal += now - since;
+                _pausedSince = null;
+                _etaAt = now;
+            }
+        }
+    }
+
+    /// <summary>
+    /// ETA from the average throughput since the start (total progress gained / active time), not the
+    /// instantaneous speed, so install phases with no download traffic don't blow it up. The shown value
+    /// counts down between samples and moves only 30 % towards each new raw estimate.
+    /// </summary>
+    private TimeSpan? EstimateRemaining(double total, double done, DateTime now)
+    {
+        if (_start == default)
+        {
+            _start = now;
+            _prevDone = done;
+            _etaAt = now;
+            return null;
+        }
+
+        if (done > _prevDone)
+        {
+            _gained += done - _prevDone;
+        }
+
+        _prevDone = done;
+        if (_pausedSince is not null)
+        {
+            return _eta is { } frozen ? TimeSpan.FromSeconds(frozen) : null;
+        }
+
+        var active = now - _start - _pausedTotal;
+        if (active < WarmUp || _gained <= 0)
+        {
+            return null;
+        }
+
+        var raw = (total - done) / (_gained / active.TotalSeconds);
+        var elapsed = (now - _etaAt).TotalSeconds;
+        _etaAt = now;
+        _eta = _eta is { } prev ? (0.7 * Math.Max(0, prev - elapsed)) + (0.3 * raw) : raw;
+        return _eta > MaxEstimate.TotalSeconds ? null : TimeSpan.FromSeconds(Math.Max(0, _eta.Value));
+    }
 
     public void Add(string id, double weightMb)
     {
@@ -88,7 +162,7 @@ public sealed class ProgressTracker(Func<DateTime>? clock = null)
                 }
             }
 
-            TimeSpan? remaining = _speed > 0.001 ? TimeSpan.FromSeconds(Math.Min((total - done) / _speed, 86400)) : null;
+            var remaining = EstimateRemaining(total, done, now);
             if (total > 0 && done >= total)
             {
                 remaining = TimeSpan.Zero;

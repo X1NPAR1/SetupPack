@@ -72,10 +72,14 @@ public partial class AppItemViewModel(AppItem item, bool installed) : Observable
         InstallStatus.Completed => Localized.Language == "en" ? "Completed" : "Tamamlandı",
         InstallStatus.Skipped => Localized.Language == "en" ? "Skipped" : "Atlandı",
         InstallStatus.Failed => Localized.Language == "en" ? "Error" : "Hata",
+        InstallStatus.Cancelled => Localized.Language == "en" ? "Cancelled" : "İptal edildi",
+        InstallStatus.Pending when Detail.Contains('/') => Detail.Split('/')[Localized.Language == "en" ? 1 : 0].Trim(),
         _ => IsInstalled ? Loc.T("Apps.Installed") : Loc.T("Apps.Missing1"),
     };
 
     partial void OnStatusChanged(InstallStatus value) => OnPropertyChanged(nameof(StatusText));
+
+    partial void OnDetailChanged(string value) => OnPropertyChanged(nameof(StatusText));
 
     partial void OnIsInstalledChanged(bool value) => OnPropertyChanged(nameof(StatusText));
 }

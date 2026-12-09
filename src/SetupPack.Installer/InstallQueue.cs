@@ -11,6 +11,7 @@ public enum InstallStatus
     Completed,
     Skipped,
     Failed,
+    Cancelled,
 }
 
 public sealed class InstallJob(AppItem item)
@@ -106,19 +107,186 @@ public sealed class InstallQueue(IPackageInstaller installer, Func<IReadOnlyList
         return Directory.Exists(dir) && Directory.EnumerateFileSystemEntries(dir, Path.GetFileName(path)).Any();
     }
 
+    // ---------- queue control ----------
+    private enum Interrupt
+    {
+        None,
+        Pause,
+        Cancel,
+        Preempt,
+    }
+
+    private readonly object _gate = new();
+    private TaskCompletionSource _resume = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private CancellationTokenSource? _currentCts;
+    private InstallJob? _current;
+    private Interrupt _interrupt;
+
+    public bool IsPaused { get; private set; }
+
+    public InstallJob? Current => _current;
+
+    public event Action? QueueChanged;
+
+    /// <summary>Pauses the queue. The running download is stopped and put back at the front.</summary>
+    public void Pause()
+    {
+        lock (_gate)
+        {
+            if (IsPaused)
+            {
+                return;
+            }
+
+            IsPaused = true;
+            _resume = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            StopCurrent(Interrupt.Pause);
+        }
+
+        QueueChanged?.Invoke();
+    }
+
+    public void Resume()
+    {
+        lock (_gate)
+        {
+            IsPaused = false;
+            _resume.TrySetResult();
+        }
+
+        QueueChanged?.Invoke();
+    }
+
+    /// <summary>Cancels one job: removes it from the queue or stops it if it is running.</summary>
+    public void Cancel(InstallJob job)
+    {
+        lock (_gate)
+        {
+            if (job == _current)
+            {
+                StopCurrent(Interrupt.Cancel);
+                return;
+            }
+
+            if (job.Status == InstallStatus.Pending)
+            {
+                Update(job, InstallStatus.Cancelled, 1, "İptal edildi / Cancelled");
+            }
+        }
+
+        QueueChanged?.Invoke();
+    }
+
+    /// <summary>Moves a waiting job so it runs right after the current one.</summary>
+    public void MoveToFront(InstallJob job)
+    {
+        lock (_gate)
+        {
+            if (job.Status != InstallStatus.Pending || !Jobs.Remove(job))
+            {
+                return;
+            }
+
+            var at = _current is null ? 0 : Jobs.IndexOf(_current) + 1;
+            Jobs.Insert(Math.Clamp(at, 0, Jobs.Count), job);
+        }
+
+        QueueChanged?.Invoke();
+    }
+
+    /// <summary>Starts a waiting job now: the current download is paused and resumes right after it.</summary>
+    public void StartNow(InstallJob job)
+    {
+        lock (_gate)
+        {
+            if (job.Status != InstallStatus.Pending || !Jobs.Remove(job))
+            {
+                return;
+            }
+
+            var at = _current is null ? 0 : Jobs.IndexOf(_current);
+            Jobs.Insert(Math.Max(0, at), job);
+            StopCurrent(Interrupt.Preempt);
+        }
+
+        QueueChanged?.Invoke();
+    }
+
+    private void StopCurrent(Interrupt reason)
+    {
+        if (_current is not null && _currentCts is not null)
+        {
+            _interrupt = reason;
+            _currentCts.Cancel();
+        }
+    }
+
+    private InstallJob? NextPending()
+    {
+        lock (_gate)
+        {
+            return Jobs.FirstOrDefault(j => j.Status == InstallStatus.Pending);
+        }
+    }
+
     public async Task RunAsync(CancellationToken ct)
     {
         var installed = installedNames();
-        foreach (var job in Jobs)
+        while (NextPending() is { } job)
         {
             ct.ThrowIfCancellationRequested();
+            Task wait;
+            lock (_gate)
+            {
+                wait = IsPaused ? _resume.Task : Task.CompletedTask;
+            }
+
+            await wait.WaitAsync(ct).ConfigureAwait(false);
+            job = NextPending();
+            if (job is null)
+            {
+                break;
+            }
+
             if (IsInstalled(job.Item, installed))
             {
                 Update(job, InstallStatus.Skipped, 1, "Zaten kurulu / Already installed");
                 continue;
             }
 
-            await RunJobAsync(job, ct).ConfigureAwait(false);
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            lock (_gate)
+            {
+                _current = job;
+                _currentCts = cts;
+                _interrupt = Interrupt.None;
+            }
+
+            try
+            {
+                await RunJobAsync(job, cts.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                switch (_interrupt)
+                {
+                    case Interrupt.Cancel:
+                        Update(job, InstallStatus.Cancelled, 1, "İptal edildi / Cancelled");
+                        break;
+                    default:
+                        // paused or pre-empted: back to waiting, it restarts later
+                        Update(job, InstallStatus.Pending, 0, _interrupt == Interrupt.Pause ? "Duraklatıldı / Paused" : "Beklemede / Waiting");
+                        break;
+                }
+            }
+            finally
+            {
+                lock (_gate)
+                {
+                    _current = null;
+                    _currentCts = null;
+                }
+            }
         }
     }
 

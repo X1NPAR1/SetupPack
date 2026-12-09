@@ -55,6 +55,8 @@ public partial class ProgressViewModel : ObservableObject
     public void Begin(ProgressTracker tracker)
     {
         _tracker = tracker;
+        SpeedHistory = [];
+        PeakSpeedText = string.Empty;
         Cancellation = new CancellationTokenSource();
         IsBusy = true;
         _timer.Start();
@@ -95,7 +97,10 @@ public partial class ProgressViewModel : ObservableObject
         PercentText = $"%{s.Percent:0}";
         SizeText = $"{s.DoneMb:0.0} / {s.TotalMb:0.0} MB";
         SpeedText = s.SpeedMbPerSec > 0.01 ? $"{s.SpeedMbPerSec:0.0} MB/s" : "—";
-        RemainingText = s.RemainingText;
+        var en = Core.Models.Localized.Language == "en";
+        RemainingText = _tracker.IsPaused ? (en ? "paused" : "duraklatıldı")
+            : s.Remaining is null ? (en ? "calculating…" : "hesaplanıyor…")
+            : "~" + s.RemainingText;
         CountText = $"{s.CompletedItems}/{s.TotalItems}";
         if (!string.IsNullOrEmpty(s.CurrentItem))
         {

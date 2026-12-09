@@ -81,6 +81,47 @@ public static class IconStore
     }
 }
 
+/// <summary>Last system scan, so the app opens instantly; refreshed in the background.</summary>
+public static class ScanCache
+{
+    public sealed record Entry(DateTime Time, SetupPack.Detection.SystemReport Report, List<string> Installed);
+
+    private static readonly string FilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SetupPack", "scan-cache.json");
+
+    /// <summary>Caches older than this are ignored and a blocking scan runs instead.</summary>
+    public static readonly TimeSpan MaxAge = TimeSpan.FromDays(7);
+
+    public static Entry? Load()
+    {
+        try
+        {
+            if (!File.Exists(FilePath))
+            {
+                return null;
+            }
+
+            var e = JsonSerializer.Deserialize<Entry>(File.ReadAllText(FilePath));
+            return e is not null && DateTime.Now - e.Time < MaxAge && e.Report?.Os is not null ? e : null;
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    public static void Save(SetupPack.Detection.SystemReport report, IEnumerable<string> installed)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+            File.WriteAllText(FilePath, JsonSerializer.Serialize(new Entry(DateTime.Now, report, installed.ToList())));
+        }
+        catch (IOException)
+        {
+        }
+    }
+}
+
 /// <summary>Per-user settings in %APPDATA%\SetupPack\settings.json.</summary>
 public static class Settings
 {

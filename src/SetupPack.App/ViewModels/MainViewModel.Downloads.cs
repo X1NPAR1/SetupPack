@@ -15,7 +15,7 @@ public partial class MainViewModel
 
     public IEnumerable<AppItemViewModel> CompletedItems => RunItems.Where(a => a.Status is InstallStatus.Completed or InstallStatus.Skipped).Reverse();
 
-    public IEnumerable<AppItemViewModel> FailedItems => RunItems.Where(a => a.Status == InstallStatus.Failed);
+    public IEnumerable<AppItemViewModel> FailedItems => RunItems.Where(a => a.Status is InstallStatus.Failed or InstallStatus.Cancelled);
 
     public int QueuedCount => QueuedItems.Count();
 
@@ -24,6 +24,100 @@ public partial class MainViewModel
     public int FailedCount => FailedItems.Count();
 
     public bool HasDownloads => RunItems.Count > 0;
+
+    private InstallQueue? _queue;
+
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    private bool _queuePaused;
+
+    private InstallJob? JobOf(AppItemViewModel vm) => _queue?.Jobs.FirstOrDefault(j => j.Item.Id == vm.Item.Id);
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void TogglePause()
+    {
+        if (_queue is null)
+        {
+            return;
+        }
+
+        if (_queue.IsPaused)
+        {
+            _queue.Resume();
+        }
+        else
+        {
+            _queue.Pause();
+        }
+
+        QueuePaused = _queue.IsPaused;
+        _queue.Tracker.SetPaused(QueuePaused);
+        Progress.CurrentText = QueuePaused ? (Core.Models.Localized.Language == "en" ? "Paused" : "Duraklatıldı") : Progress.CurrentText;
+    }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void CancelItem(AppItemViewModel vm)
+    {
+        if (JobOf(vm) is { } job)
+        {
+            _queue!.Cancel(job);
+        }
+    }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void MoveFront(AppItemViewModel vm)
+    {
+        if (JobOf(vm) is { } job)
+        {
+            _queue!.MoveToFront(job);
+        }
+    }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void StartNow(AppItemViewModel vm)
+    {
+        if (JobOf(vm) is { } job)
+        {
+            if (_queue!.IsPaused)
+            {
+                _queue.Resume();
+                QueuePaused = false;
+            }
+
+            _queue.StartNow(job);
+        }
+    }
+
+    /// <summary>Keeps the visible list in the queue's (possibly re-ordered) order.</summary>
+    private void SyncQueueOrder()
+    {
+        if (_queue is null)
+        {
+            return;
+        }
+
+        var order = _queue.Jobs.Select(j => j.Item.Id).ToList();
+        var sorted = RunItems.OrderBy(a => order.IndexOf(a.Item.Id)).ToList();
+        for (var i = 0; i < sorted.Count; i++)
+        {
+            var from = RunItems.IndexOf(sorted[i]);
+            if (from != i)
+            {
+                RunItems.Move(from, i);
+            }
+        }
+
+        foreach (var j in _queue.Jobs)
+        {
+            if (RunItems.FirstOrDefault(a => a.Item.Id == j.Item.Id) is { } vm)
+            {
+                vm.Status = j.Status;
+                vm.Detail = j.Detail;
+                vm.Percent = j.ItemPercent;
+            }
+        }
+
+        RefreshDownloads();
+    }
 
     private void PrepareDownloads(IEnumerable<InstallJob> jobs)
     {
@@ -35,7 +129,7 @@ public partial class MainViewModel
             {
                 vm.Status = InstallStatus.Pending;
                 vm.Percent = 0;
-                vm.Detail = string.Empty;
+                vm.Detail = "Sırada / Queued";
                 RunItems.Add(vm);
             }
         }

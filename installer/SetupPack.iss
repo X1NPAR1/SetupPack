@@ -1,7 +1,7 @@
 ; SetupPack installer (Inno Setup 6). Build: build.ps1 → artifacts\SetupPack-Setup-<ver>.exe
 #define AppName "SetupPack"
 #ifndef AppVersion
-  #define AppVersion "2.73.2"
+  #define AppVersion "2.74.0"
 #endif
 #define AppPublisher "X1NPAR1"
 #define AppUrl "https://github.com/X1NPAR1/SetupPack"
@@ -57,6 +57,8 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+; Auto-update runs the setup with /SILENT: start the new version again afterwards.
+Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: WizardSilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"

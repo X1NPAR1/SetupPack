@@ -54,6 +54,50 @@ public class InstallerTests
         end.CompletedItems.Should().Be(2);
     }
 
+    [Fact]
+    public void Eta_stays_realistic_when_speed_drops_during_install_phase()
+    {
+        var now = new DateTime(2026, 1, 1);
+        var t = new ProgressTracker(() => now);
+        t.Add("a", 100);
+        t.Add("b", 100);
+        t.Snapshot().Remaining.Should().BeNull("no estimate before warm-up");
+        now = now.AddSeconds(1);
+        t.Report("a", 0.1);
+        t.Snapshot().Remaining.Should().BeNull("still warming up");
+
+        // 50 MB in 10 s, then 60 s with no traffic (installer running)
+        now = now.AddSeconds(9);
+        t.Report("a", 0.5);
+        var first = t.Snapshot().Remaining!.Value.TotalSeconds;
+        first.Should().BeApproximately(30, 1);
+        for (var i = 0; i < 60; i++)
+        {
+            now = now.AddSeconds(1);
+            var r = t.Snapshot().Remaining;
+            r.Should().NotBeNull();
+            r!.Value.Should().BeLessThan(TimeSpan.FromMinutes(10), "the old instantaneous-speed ETA grew towards 24 h here");
+        }
+    }
+
+    [Fact]
+    public void Eta_freezes_while_paused_and_excludes_paused_time()
+    {
+        var now = new DateTime(2026, 1, 1);
+        var t = new ProgressTracker(() => now);
+        t.Add("a", 100);
+        t.Snapshot();
+        now = now.AddSeconds(10);
+        t.Report("a", 0.5);
+        var before = t.Snapshot().Remaining;
+        t.SetPaused(true);
+        now = now.AddMinutes(30);
+        t.Snapshot().Remaining.Should().Be(before);
+        t.SetPaused(false);
+        now = now.AddSeconds(1);
+        t.Snapshot().Remaining!.Value.TotalSeconds.Should().BeLessThan(15, "30 paused minutes must not slow the average rate");
+    }
+
     [Theory]
     [InlineData("  ██████████▒▒▒▒  12.5 MB / 45.0 MB", 12.5, 45.0)]
     [InlineData("  ███  512 KB / 2.00 MB", 0.5, 2.0)]

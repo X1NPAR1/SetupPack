@@ -74,7 +74,7 @@ SetupPack is a DriverPack-style "install everything at once" tool, but broader i
 
 ## 📥 Installation
 
-1. Download **`SetupPack-Setup-2.73.2.exe`** from [Releases](https://github.com/X1NPAR1/SetupPack/releases/latest).
+1. Download **`SetupPack-Setup-2.74.0.exe`** from [Releases](https://github.com/X1NPAR1/SetupPack/releases/latest).
 2. Run the installer. SetupPack only runs when installed this way; there is no portable build.
 3. Start SetupPack. It asks for administrator permission (UAC) to change the system.
 

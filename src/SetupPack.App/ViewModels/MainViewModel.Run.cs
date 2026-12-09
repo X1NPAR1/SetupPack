@@ -31,7 +31,36 @@ public partial class MainViewModel
     [RelayCommand]
     private void CancelRun() => Progress.Cancel();
 
+    /// <summary>Live log shown on the Optimize page while tweaks are applied.</summary>
+    public System.Collections.ObjectModel.ObservableCollection<ResultRow> ApplyLog { get; } = [];
+
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    private string _applyStatus = string.Empty;
+
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    private bool _applying;
+
     public async Task RunAsync(bool install, bool tweaks)
+    {
+        try
+        {
+            await RunCoreAsync(install, tweaks);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // Never fail silently: show what went wrong and leave the UI usable.
+            Applying = false;
+            ApplyStatus = "✗ " + ex.Message;
+            if (Progress.IsBusy)
+            {
+                Progress.End();
+            }
+
+            System.Windows.MessageBox.Show(ex.Message, "SetupPack", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+        }
+    }
+
+    private async Task RunCoreAsync(bool install, bool tweaks)
     {
         if (Progress.IsBusy || !RequireAdmin())
         {
@@ -71,6 +100,12 @@ public partial class MainViewModel
 
         tracker.Add("report", ReportWeight);
         Progress.Begin(tracker);
+        ApplyLog.Clear();
+        Applying = selectedTweaks.Count > 0;
+        ApplyStatus = string.Empty;
+        _queue = queue;
+        QueuePaused = false;
+        queue.QueueChanged += () => App.Current.Dispatcher.Invoke(SyncQueueOrder);
         PrepareDownloads(queue.Jobs);
         Page = queue.Jobs.Count > 0 ? "Downloads" : "Optimize";
 
@@ -87,6 +122,7 @@ public partial class MainViewModel
             {
                 // 1. Restore point — nothing changes without it.
                 Progress.Step(++step, steps, Loc.T("Step.Restore"));
+                ApplyStatus = Loc.T("Step.RestoreLong");
                 tracker.Report("restore", 0.05, Loc.T("Step.Restore"));
                 var rp = AppHost.ScreenshotMode ? new Backup.BackupResult(true, "OK") : await AppHost.Backup.CreateRestorePointAsync($"SetupPack {session}", ct);
                 tracker.Report("restore", 1);
@@ -100,7 +136,9 @@ public partial class MainViewModel
                 }
 
                 // 2. Registry export of every key we will touch.
+                ApplyLog.Add(new ResultRow(rp.Success ? "✓" : "✗", Loc.T("Bak.Restore"), rp.Message, string.Empty, string.Empty, "backup"));
                 Progress.Step(++step, steps, Loc.T("Step.Backup"));
+                ApplyStatus = Loc.T("Step.Backup") + "…";
                 var keys = selectedTweaks.SelectMany(t => t.Def.Actions).Where(a => a.Type == TweakActionType.Registry).Select(a => a.Path!).ToList();
                 var bk = AppHost.ScreenshotMode ? new Backup.BackupResult(true, $"{keys.Count} keys", "…") : await AppHost.Backup.ExportRegistryKeysAsync(keys, session, ct);
                 tracker.Report("backup", 1, Loc.T("Step.Backup"));
@@ -127,7 +165,7 @@ public partial class MainViewModel
                 foreach (var j in queue.Jobs)
                 {
                     AddHistory(j);
-                    var status = j.Status switch { InstallStatus.Completed => "✓", InstallStatus.Skipped => "↷", _ => "✗" };
+                    var status = j.Status switch { InstallStatus.Completed => "✓", InstallStatus.Skipped or InstallStatus.Cancelled => "↷", _ => "✗" };
                     installRows.Add(new ResultRow(status, j.Item.Name, j.Detail, string.Empty, j.Item.WingetId, "install"));
                     if (j.Status == InstallStatus.Completed)
                     {
@@ -152,6 +190,7 @@ public partial class MainViewModel
             if (selectedTweaks.Count > 0)
             {
                 Progress.Step(++step, steps, Loc.T("Step.Tweaks"));
+                ApplyStatus = Loc.T("Step.Tweaks") + "…";
                 var engine = AppHost.CreateEngine();
                 foreach (var t in selectedTweaks)
                 {
@@ -178,6 +217,12 @@ public partial class MainViewModel
                         tweakRows.Add(new ResultRow(status, t.Name, c.Target, c.Current, c.New, t.Category));
                     }
 
+                    ApplyLog.Add(new ResultRow(status, t.Name, r.Outcome switch
+                    {
+                        TweakOutcome.Applied => Localized.Language == "en" ? "applied and verified" : "uygulandı ve doğrulandı",
+                        TweakOutcome.AlreadyApplied => Loc.T("Opt.Applied"),
+                        _ => r.Message,
+                    }, string.Empty, string.Empty, t.Category));
                     if (r.Outcome == TweakOutcome.Applied)
                     {
                         t.State = "✓ " + Loc.T("Opt.Applied");
@@ -196,10 +241,16 @@ public partial class MainViewModel
         BuildResults(installRows, tweakRows, backupRows, notes);
         tracker.Report("report", 1, Loc.T("Step.Report"));
         Progress.End();
+        Applying = false;
+        ApplyStatus = ApplyLog.Count == 0 ? string.Empty
+            : (Localized.Language == "en" ? $"✓ Done: {ApplyLog.Count(r => r.Status.StartsWith('✓'))} OK, {ApplyLog.Count(r => r.Status == "✗")} errors. Details are in the report."
+                                          : $"✓ Bitti: {ApplyLog.Count(r => r.Status.StartsWith('✓'))} başarılı, {ApplyLog.Count(r => r.Status == "✗")} hata. Ayrıntılar raporda.");
+        _queue = null;
+        QueuePaused = false;
         LoadHistory();
         RefreshDownloads();
         LoadBackups();
-        Page = "Results";
+        Page = queue.Jobs.Count > 0 || !tweaks ? "Results" : "Optimize";
     }
 
     private void BuildResults(List<ResultRow> installs, List<ResultRow> tweaks, List<ResultRow> backups, List<string> notes)

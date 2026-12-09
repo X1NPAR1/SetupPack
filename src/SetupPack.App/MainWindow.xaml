@@ -32,6 +32,9 @@
                     <Button Content="{Binding L[Admin.Restart]}" Command="{Binding RestartAsAdminCommand}" Padding="10,5" FontSize="12"
                             Background="{StaticResource WarnSoft}" BorderBrush="{StaticResource Warn}" Foreground="{StaticResource Warn}"
                             Visibility="{Binding IsAdmin, Converter={StaticResource NotVis}}" Margin="0,0,12,0"/>
+                    <Button Style="{StaticResource Primary}" Padding="12,6" Margin="0,0,10,0" FontSize="12" Command="{Binding InstallUpdateCommand}" Visibility="{Binding UpdateAvailable, Converter={StaticResource Vis}}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE896;" Style="{StaticResource Icon}" FontSize="12" Foreground="White" Margin="0,0,6,0"/><TextBlock Text="{Binding UpdateButtonText}" Foreground="White" FontWeight="SemiBold"/></StackPanel>
+                    </Button>
                     <RadioButton Style="{StaticResource TopNav}" Tag="&#xE713;" ToolTip="{Binding L[Nav.Settings]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Settings}"/>
                     <Border Style="{StaticResource Pill}" Background="{StaticResource AccentSoft}">
                         <TextBlock FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Accent}"><Run Text="v"/><Run Text="{Binding Version, Mode=OneWay}"/></TextBlock>
@@ -66,7 +69,21 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=Dashboard}">
                 <StackPanel Margin="32,28,32,24" Visibility="{Binding Loading, Converter={StaticResource NotVis}}">
                     <TextBlock Text="{Binding L[Dash.Title]}" Style="{StaticResource H1}"/>
-                    <TextBlock Text="{Binding OsText}" Style="{StaticResource Mut}" FontSize="13" Margin="0,4,0,22"/>
+                    <DockPanel Margin="0,4,0,22">
+                        <Button DockPanel.Dock="Right" Command="{Binding RescanCommand}" Padding="10,4" FontSize="12" IsEnabled="{Binding Scanning, Converter={StaticResource NotBoolConv}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0" RenderTransformOrigin="0.5,0.5">
+                                    <TextBlock.RenderTransform><RotateTransform x:Name="rescanSpin"/></TextBlock.RenderTransform>
+                                </TextBlock>
+                                <TextBlock Text="{Binding L[Scan.Rescan]}"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0" Style="{StaticResource Mut}">
+                            <Run Text="{Binding LastScanText, Mode=OneWay}"/>
+                            <Run Text="{Binding L[Scan.Running], Mode=OneWay}" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                        </TextBlock>
+                        <TextBlock Text="{Binding OsText}" Style="{StaticResource Mut}" FontSize="13" VerticalAlignment="Center"/>
+                    </DockPanel>
 
                     <UniformGrid Columns="4" Margin="-7,0,-7,8">
                         <Border Style="{StaticResource CardBorder}" Margin="7,0,7,14">
@@ -570,6 +587,28 @@
                     </ScrollViewer>
                     <Border Grid.Column="2" Style="{StaticResource CardBorder}" VerticalAlignment="Stretch">
                         <DockPanel>
+                            <!-- live apply status -->
+                            <Border DockPanel.Dock="Top" Background="{StaticResource AccentSoft}" CornerRadius="10" Padding="14,12" Margin="0,0,0,12" Visibility="{Binding ApplyStatus, Converter={StaticResource Vis}}">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Left" Text="&#xE895;" Style="{StaticResource Icon}" Foreground="{StaticResource Accent}" Margin="0,0,10,0" RenderTransformOrigin="0.5,0.5" Visibility="{Binding Applying, Converter={StaticResource Vis}}">
+                                            <TextBlock.RenderTransform><RotateTransform x:Name="spin"/></TextBlock.RenderTransform>
+                                            <TextBlock.Triggers>
+                                                <EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever"><DoubleAnimation Storyboard.TargetName="spin" Storyboard.TargetProperty="Angle" From="0" To="360" Duration="0:0:1.2"/></Storyboard></BeginStoryboard></EventTrigger>
+                                            </TextBlock.Triggers>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding ApplyStatus}" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
+                                    </DockPanel>
+                                    <ItemsControl ItemsSource="{Binding ApplyLog}" Margin="0,8,0,0" MaxHeight="220">
+                                        <ItemsControl.Template><ControlTemplate><ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer></ControlTemplate></ItemsControl.Template>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock FontSize="12" Margin="0,1"><Run Text="{Binding Status, Mode=OneWay}" Foreground="{Binding Status, Converter={StaticResource StatusBrush}}" FontWeight="Bold"/><Run Text="  "/><Run Text="{Binding Title, Mode=OneWay}"/><Run Text=" — " Foreground="{StaticResource Muted}"/><Run Text="{Binding Detail, Mode=OneWay}" Foreground="{StaticResource Muted}"/></TextBlock>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
                             <TextBlock DockPanel.Dock="Top" Text="{Binding L[Opt.PreviewTitle]}" Style="{StaticResource H2}"/>
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
                                 <ItemsControl ItemsSource="{Binding Preview}">
@@ -817,7 +856,21 @@
                                 <ColumnDefinition Width="360"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Margin="22,20" DataContext="{Binding ActiveItem}">
-                                <TextBlock Text="{Binding DataContext.L[Dl.Now], RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource Mut}" FontWeight="SemiBold"/>
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding DataContext.HasDownloads, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}}">
+                                        <Button Command="{Binding DataContext.TogglePauseCommand, RelativeSource={RelativeSource AncestorType=Window}}" Padding="12,5" Margin="0,0,8,0">
+                                            <Grid>
+                                                <StackPanel Orientation="Horizontal" Visibility="{Binding DataContext.QueuePaused, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotVis}}"><TextBlock Text="&#xE769;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0"/><TextBlock Text="{Binding DataContext.L[Dl.Pause], RelativeSource={RelativeSource AncestorType=Window}}"/></StackPanel>
+                                                <StackPanel Orientation="Horizontal" Visibility="{Binding DataContext.QueuePaused, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Vis}}"><TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0" Foreground="{StaticResource Accent}"/><TextBlock Text="{Binding DataContext.L[Dl.Resume], RelativeSource={RelativeSource AncestorType=Window}}" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/></StackPanel>
+                                            </Grid>
+                                        </Button>
+                                        <Button Command="{Binding DataContext.CancelItemCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="12,5" Margin="0,0,8,0" Visibility="{Binding ., Converter={StaticResource Vis}}">
+                                            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="11" Margin="0,0,6,0"/><TextBlock Text="{Binding DataContext.L[Dl.CancelOne], RelativeSource={RelativeSource AncestorType=Window}}"/></StackPanel>
+                                        </Button>
+                                        <Button Command="{Binding DataContext.CancelRunCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource Danger}" Padding="12,5" Content="{Binding DataContext.L[Dl.CancelAll], RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding DataContext.L[Dl.Now], RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource Mut}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </DockPanel>
                                 <Grid Visibility="{Binding ., Converter={StaticResource Vis}}" Margin="0,12,0,0">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
@@ -852,7 +905,7 @@
                                     <StackPanel>
                                         <TextBlock Foreground="{StaticResource Muted}" FontSize="11.5"><Run Text="{Binding Source={x:Static app:Loc.I}, Path=[Bar.Speed], Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding Source={x:Static app:Loc.I}, Path=[Dl.Peak], Mode=OneWay}"/><Run Text=" "/><Run Text="{Binding PeakSpeedText, Mode=OneWay}"/></TextBlock>
                                         <TextBlock Text="{Binding SpeedText}" Foreground="{StaticResource Accent}" FontSize="28" FontWeight="Bold" Margin="0,2"/>
-                                        <TextBlock Foreground="{StaticResource Muted}" FontSize="11.5"><Run Text="{Binding SizeText, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding Source={x:Static app:Loc.I}, Path=[Bar.Remaining], Mode=OneWay}"/><Run Text=" ~"/><Run Text="{Binding RemainingText, Mode=OneWay}"/></TextBlock>
+                                        <TextBlock Foreground="{StaticResource Muted}" FontSize="11.5"><Run Text="{Binding SizeText, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding Source={x:Static app:Loc.I}, Path=[Bar.Remaining], Mode=OneWay}"/><Run Text=" "/><Run Text="{Binding RemainingText, Mode=OneWay}"/></TextBlock>
                                     </StackPanel>
                                     <Viewbox Stretch="Fill" Height="64" VerticalAlignment="Bottom" Margin="0,80,0,0">
                                         <Canvas Width="600" Height="140">
@@ -870,14 +923,43 @@
                         <StackPanel>
                             <TextBlock Text="{Binding L[Dl.QueueEmpty]}" Style="{StaticResource Mut}" Margin="10" Visibility="{Binding QueuedCount, Converter={StaticResource NotVis}}"/>
                             <ItemsControl ItemsSource="{Binding QueuedItems}">
-                                <ItemsControl.ItemTemplate><DataTemplate><app:AppRow/></DataTemplate></ItemsControl.ItemTemplate>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,0,0,6" Padding="10,8" CornerRadius="8" Background="{StaticResource Bg}">
+                                            <DockPanel>
+                                                <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="8" Background="{Binding Brand}" Margin="0,0,12,0">
+                                                    <Grid>
+                                                        <Path Data="{Binding Logo}" Fill="White" Stretch="Uniform" Width="17" Height="17" Visibility="{Binding HasLogo, Converter={StaticResource Vis}}"/>
+                                                        <Image Source="{Binding Raster}" Width="22" Height="22" Visibility="{Binding HasRaster, Converter={StaticResource Vis}}"/>
+                                                        <TextBlock Text="{Binding Initials}" Foreground="White" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding NoLogo, Converter={StaticResource Vis}}"/>
+                                                    </Grid>
+                                                </Border>
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Command="{Binding DataContext.StartNowCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="10,4" FontSize="12" Margin="0,0,6,0" ToolTip="{Binding DataContext.L[Dl.StartNowTip], RelativeSource={RelativeSource AncestorType=Window}}">
+                                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="11" Foreground="{StaticResource Accent}" Margin="0,0,5,0"/><TextBlock Text="{Binding DataContext.L[Dl.StartNow], RelativeSource={RelativeSource AncestorType=Window}}"/></StackPanel>
+                                                    </Button>
+                                                    <Button Command="{Binding DataContext.MoveFrontCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="10,4" FontSize="12" Margin="0,0,6,0" ToolTip="{Binding DataContext.L[Dl.FrontTip], RelativeSource={RelativeSource AncestorType=Window}}">
+                                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74A;" Style="{StaticResource Icon}" FontSize="11" Margin="0,0,5,0"/><TextBlock Text="{Binding DataContext.L[Dl.Front], RelativeSource={RelativeSource AncestorType=Window}}"/></StackPanel>
+                                                    </Button>
+                                                    <Button Command="{Binding DataContext.CancelItemCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="8,4" ToolTip="{Binding DataContext.L[Dl.CancelOne], RelativeSource={RelativeSource AncestorType=Window}}">
+                                                        <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="11" Foreground="{StaticResource Err}"/>
+                                                    </Button>
+                                                </StackPanel>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                    <TextBlock Style="{StaticResource Mut}" FontSize="11"><Run Text="{Binding StatusText, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding TileInfo, Mode=OneWay}"/></TextBlock>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </StackPanel>
                     </Border>
 
                     <!-- failed -->
                     <StackPanel Visibility="{Binding FailedCount, Converter={StaticResource Vis}}">
-                        <TextBlock Style="{StaticResource H2}" Foreground="{StaticResource Err}" Margin="0,8,0,10"><Run Text="{Binding L[Dl.Failed], Mode=OneWay}"/><Run Text="  ("/><Run Text="{Binding FailedCount, Mode=OneWay}"/><Run Text=")"/></TextBlock>
+                        <TextBlock Style="{StaticResource H2}" Foreground="{StaticResource Err}" Margin="0,8,0,10"><Run Text="{Binding L[Dl.FailedCancelled], Mode=OneWay}"/><Run Text="  ("/><Run Text="{Binding FailedCount, Mode=OneWay}"/><Run Text=")"/></TextBlock>
                         <Border Style="{StaticResource CardBorder}" Padding="8">
                             <ItemsControl ItemsSource="{Binding FailedItems}">
                                 <ItemsControl.ItemTemplate><DataTemplate><app:AppRow/></DataTemplate></ItemsControl.ItemTemplate>
@@ -999,6 +1081,29 @@
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AutoMonitor}">
                             <StackPanel><TextBlock Text="{Binding L[Set.Monitor]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Set.MonitorDesc]}" Style="{StaticResource Mut}"/></StackPanel>
                         </CheckBox>
+                    </Border>
+
+                    <TextBlock Text="{Binding L[Set.Updates]}" Style="{StaticResource H2}"/>
+                    <Border Style="{StaticResource CardBorder}" Padding="0">
+                        <StackPanel>
+                            <Border Padding="18,14" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AutoUpdate}">
+                                    <StackPanel><TextBlock Text="{Binding L[Set.AutoUpdate]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Set.AutoUpdateDesc]}" Style="{StaticResource Mut}"/></StackPanel>
+                                </CheckBox>
+                            </Border>
+                            <Border Padding="18,14">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="{Binding L[Set.CheckNow]}" Command="{Binding CheckUpdatesCommand}" Padding="12,6" Margin="0,0,8,0"/>
+                                        <Button Style="{StaticResource Primary}" Content="{Binding UpdateButtonText}" Command="{Binding InstallUpdateCommand}" Padding="12,6" Visibility="{Binding UpdateAvailable, Converter={StaticResource Vis}}"/>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock FontWeight="SemiBold"><Run Text="{Binding L[Set.Version], Mode=OneWay}"/><Run Text=" v"/><Run Text="{Binding Version, Mode=OneWay}"/></TextBlock>
+                                        <TextBlock Text="{Binding UpdateStatus}" Style="{StaticResource Mut}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
                     </Border>
 
                     <TextBlock Text="{Binding L[Set.Safety]}" Style="{StaticResource H2}"/>
@@ -1172,7 +1277,7 @@
                     <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{Binding IsBusy, Converter={StaticResource Vis}}">
                         <TextBlock Text="{Binding SizeText}" Style="{StaticResource Mut}" Margin="0,0,16,0" VerticalAlignment="Center"/>
                         <TextBlock Text="{Binding SpeedText}" Style="{StaticResource Mut}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-                        <TextBlock Style="{StaticResource Mut}" Margin="0,0,16,0" VerticalAlignment="Center"><Run Text="{Binding Source={x:Static app:Loc.I}, Path=[Bar.Remaining], Mode=OneWay}"/><Run Text=" ~"/><Run Text="{Binding RemainingText, Mode=OneWay}" Foreground="{StaticResource Fg}" FontWeight="SemiBold"/></TextBlock>
+                        <TextBlock Style="{StaticResource Mut}" Margin="0,0,16,0" VerticalAlignment="Center"><Run Text="{Binding Source={x:Static app:Loc.I}, Path=[Bar.Remaining], Mode=OneWay}"/><Run Text=" "/><Run Text="{Binding RemainingText, Mode=OneWay}" Foreground="{StaticResource Fg}" FontWeight="SemiBold"/></TextBlock>
                         <Button Content="{Binding Source={x:Static app:Loc.I}, Path=[Bar.Cancel]}" Padding="12,4" FontSize="12" Command="{Binding DataContext.CancelRunCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
                     </StackPanel>
                 </Grid>
