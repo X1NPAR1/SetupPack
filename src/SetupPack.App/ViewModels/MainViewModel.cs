@@ -73,14 +73,119 @@ public partial class MainViewModel : ObservableObject
     private string _search = string.Empty;
 
     public IEnumerable<IGrouping<string, AppItemViewModel>> CatalogGroups =>
-        Apps.Where(a => !a.Item.IsRuntime && (Search.Length == 0 || a.Name.Contains(Search, StringComparison.OrdinalIgnoreCase)))
+        Apps.Where(a => !a.Item.IsRuntime && !a.Item.Popular && (Search.Length == 0 || a.Name.Contains(Search, StringComparison.OrdinalIgnoreCase)))
             .GroupBy(a => a.Category);
+
+    public IEnumerable<AppItemViewModel> PopularApps =>
+        Apps.Where(a => a.Item.Popular && (Search.Length == 0 || a.Name.Contains(Search, StringComparison.OrdinalIgnoreCase)));
 
     public int MissingCount => Runtimes.Count(r => !r.IsInstalled);
 
-    public int SelectedAppCount => Apps.Count(a => a.IsSelected);
+    public int SelectedAppCount => Apps.Count(a => a.IsSelected && !a.IsInstalled);
 
-    partial void OnSearchChanged(string value) => OnPropertyChanged(nameof(CatalogGroups));
+    private IEnumerable<AppItemViewModel> ToInstall => Apps.Where(a => a.IsSelected && !a.IsInstalled);
+
+    public string DownloadText => FormatMb(ToInstall.Sum(a => a.Item.SizeMb));
+
+    public string DiskText => FormatMb(ToInstall.Sum(a => a.Item.EstimatedDiskMb));
+
+    // ---------- install location ----------
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(InstallRootText), nameof(FreeText), nameof(TargetDrive), nameof(NotEnoughSpace))]
+    private string? _installRoot = Settings.Get("installRoot");
+
+    public string InstallRootText => string.IsNullOrWhiteSpace(InstallRoot)
+        ? (Localized.Language == "en" ? "Default (Program Files)" : "Varsayılan (Program Files)")
+        : InstallRoot!;
+
+    public string TargetDrive => (Path.GetPathRoot(string.IsNullOrWhiteSpace(InstallRoot) ? Environment.SystemDirectory : InstallRoot) ?? "C:\\").TrimEnd('\\');
+
+    [RelayCommand]
+    private void BrowseInstallRoot()
+    {
+        using var dlg = new System.Windows.Forms.FolderBrowserDialog
+        {
+            Description = Localized.Language == "en" ? "Where should apps be installed?" : "Uygulamalar nereye kurulsun?",
+            UseDescriptionForTitle = true,
+            ShowNewFolderButton = true,
+            SelectedPath = InstallRoot ?? string.Empty,
+        };
+        if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+        {
+            InstallRoot = dlg.SelectedPath;
+            Settings.Save("installRoot", InstallRoot);
+        }
+    }
+
+    [RelayCommand]
+    private void ResetInstallRoot()
+    {
+        InstallRoot = null;
+        Settings.Save("installRoot", string.Empty);
+    }
+
+    private double FreeMbOn(string drive)
+    {
+        try
+        {
+            return new DriveInfo(drive).AvailableFreeSpace / 1048576.0;
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException)
+        {
+            return 0;
+        }
+    }
+
+    public string FreeText => $"{TargetDrive} {FormatMb(FreeMbOn(TargetDrive))}";
+
+    public bool NotEnoughSpace => FreeMbOn(TargetDrive) < ToInstall.Sum(a => a.Item.EstimatedDiskMb) + 2048;
+
+    public static string FormatMb(double mb) => mb >= 1024 ? $"{mb / 1024:0.0} GB" : $"{mb:0} MB";
+
+    private void SelectionChanged()
+    {
+        OnPropertyChanged(nameof(SelectedAppCount));
+        OnPropertyChanged(nameof(DownloadText));
+        OnPropertyChanged(nameof(DiskText));
+        OnPropertyChanged(nameof(NotEnoughSpace));
+    }
+
+    /// <summary>Selects every not-installed app in a group: "runtimes", "popular", "all" or a category name.</summary>
+    [RelayCommand]
+    private void SelectAll(string group)
+    {
+        foreach (var a in GroupItems(group).Where(a => !a.IsInstalled))
+        {
+            a.IsSelected = true;
+        }
+
+        SelectionChanged();
+    }
+
+    [RelayCommand]
+    private void ClearAll(string group)
+    {
+        foreach (var a in GroupItems(group))
+        {
+            a.IsSelected = false;
+        }
+
+        SelectionChanged();
+    }
+
+    private IEnumerable<AppItemViewModel> GroupItems(string group) => group switch
+    {
+        "all" => Apps,
+        "runtimes" => Runtimes,
+        "popular" => Apps.Where(a => a.Item.Popular),
+        _ => Apps.Where(a => a.Category == group && !a.Item.Popular && !a.Item.IsRuntime),
+    };
+
+    partial void OnSearchChanged(string value)
+    {
+        OnPropertyChanged(nameof(CatalogGroups));
+        OnPropertyChanged(nameof(PopularApps));
+    }
 
     [RelayCommand]
     private void SelectBundle(BundleViewModel b)
@@ -373,7 +478,7 @@ public partial class MainViewModel : ObservableObject
             {
                 if (e.PropertyName == nameof(AppItemViewModel.IsSelected))
                 {
-                    OnPropertyChanged(nameof(SelectedAppCount));
+                    SelectionChanged();
                 }
             };
             if (item.IsRuntime)
@@ -399,6 +504,8 @@ public partial class MainViewModel : ObservableObject
             Tweaks.Add(vm);
         }
 
+        LoadGpuDrivers();
+        _ = ScanDriversAsync();
         Profile = report.Hardware.IsLaptop ? "laptop" : "balanced";
         ApplyProfileSelection();
         await RefreshTweakStateAsync();
@@ -413,6 +520,9 @@ public partial class MainViewModel : ObservableObject
         LoadBackups();
 
         OnPropertyChanged(nameof(CatalogGroups));
+        OnPropertyChanged(nameof(PopularApps));
+        OnPropertyChanged(nameof(FreeText));
+        SelectionChanged();
         OnPropertyChanged(nameof(MissingCount));
         OnPropertyChanged(nameof(TweakGroups));
         OnPropertyChanged(nameof(Machine));

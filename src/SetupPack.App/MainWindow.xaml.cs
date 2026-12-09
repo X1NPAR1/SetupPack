@@ -49,7 +49,7 @@ public partial class MainWindow : Window
         _vm.Sessions.Insert(0, new SessionViewModel(DemoSession()));
         _vm.SelectedSession = _vm.Sessions[0];
 
-        foreach (var page in new[] { "Dashboard", "System", "Apps", "Optimize", "Performance", "Backup", "Settings" })
+        foreach (var page in new[] { "Dashboard", "System", "Apps", "Drivers", "Optimize", "Performance", "Backup", "Settings" })
         {
             _vm.Page = page;
             if (page == "Optimize")

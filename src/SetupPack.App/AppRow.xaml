@@ -4,8 +4,12 @@
     <Border Margin="0,0,10,6" Padding="10,8" CornerRadius="8" Background="{StaticResource Bg}">
         <DockPanel>
             <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsSelected}" IsEnabled="{Binding IsInstalled, Converter={StaticResource NotBoolConv}}" Margin="0,0,10,0"/>
-            <Border DockPanel.Dock="Left" Width="30" Height="30" CornerRadius="7" Background="{StaticResource AccentSoft}" Margin="0,0,10,0">
-                <TextBlock Text="{Binding Initials}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Border DockPanel.Dock="Left" Width="30" Height="30" CornerRadius="7" Background="{Binding Brand}" Margin="0,0,10,0">
+                <Grid>
+                    <Path Data="{Binding Logo}" Fill="White" Stretch="Uniform" Width="16" Height="16" Visibility="{Binding HasLogo, Converter={StaticResource Vis}}"/>
+                    <TextBlock Text="{Binding Initials}" FontSize="11" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding NoLogo, Converter={StaticResource Vis}}"/>
+                                    <Image Source="{Binding Raster}" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality" Visibility="{Binding HasRaster, Converter={StaticResource Vis}}"/>
+                </Grid>
             </Border>
             <Border DockPanel.Dock="Right" Style="{StaticResource Pill}" Background="{Binding Status, Converter={StaticResource StatusBrush}, ConverterParameter=soft}">
                 <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{Binding Status, Converter={StaticResource StatusBrush}}"/>

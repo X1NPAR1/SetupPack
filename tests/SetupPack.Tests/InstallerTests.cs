@@ -126,6 +126,29 @@ public class InstallerTests
     }
 
     [Fact]
+    public void Custom_install_location_is_passed_only_where_supported()
+    {
+        var c = AppCatalog.Load(Path.Combine(CatalogDir, "apps.json"));
+        InstallQueue.ArgsFor(c.Find("steam")!, @"D:\Oyunlar").Should().Be("--location \"D:\\Oyunlar\\Steam\"");
+        InstallQueue.ArgsFor(c.Find("steam")!, null).Should().BeNull();
+        InstallQueue.ArgsFor(c.Find("vcredist2015x64")!, @"D:\Oyunlar").Should().BeNull("runtimes stay on the system drive");
+        InstallQueue.ArgsFor(c.Find("xbox")!, @"D:\Oyunlar").Should().BeNull("Store packages cannot be relocated");
+        InstallQueue.ArgsFor(c.Find("battlenet")!, @"D:\Oyunlar").Should().Contain("Battle.net").And.NotContain("D:\\Oyunlar");
+        InstallQueue.ArgsFor(c.Find("java21")!, @"D:\X").Should().StartWith("--custom");
+    }
+
+    [Fact]
+    public async Task Queue_passes_location_to_installer()
+    {
+        var catalog = new AppCatalog([App("tool") with { Name = "My Tool" }], []);
+        var fake = new FakeInstaller();
+        var q = new InstallQueue(fake, () => []) { InstallRoot = @"E:\Apps" };
+        q.Plan(catalog.Apps, catalog);
+        await q.RunAsync(CancellationToken.None);
+        fake.Args.Should().ContainSingle().Which.Should().Be("--location \"E:\\Apps\\My Tool\"");
+    }
+
+    [Fact]
     public void Detect_file_supports_env_vars_and_wildcards()
     {
         InstallQueue.PathExists(@"%windir%\System32\kernel32.dll").Should().BeTrue();
@@ -156,9 +179,12 @@ public class InstallerTests
 
         public List<string> Calls { get; } = [];
 
+        public List<string?> Args { get; } = [];
+
         public Task<WingetResult> InstallAsync(string wingetId, string? extraArgs, Action<double, double>? progress, CancellationToken ct)
         {
             Calls.Add(wingetId);
+            Args.Add(extraArgs);
             progress?.Invoke(5, 10);
             progress?.Invoke(10, 10);
             var outcome = wingetId switch

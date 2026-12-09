@@ -29,6 +29,14 @@ public sealed record AppItem
     /// <summary>Approximate download size used for progress weighting and ETA before the real size is known.</summary>
     public double SizeMb { get; init; } = 50;
 
+    /// <summary>Approximate size on disk after install; falls back to 2.5× the download.</summary>
+    public double? DiskMb { get; init; }
+
+    public double EstimatedDiskMb => DiskMb ?? SizeMb * 2.5;
+
+    /// <summary>Shown as a big tile in the "Popular" section.</summary>
+    public bool Popular { get; init; }
+
     public bool Recommended { get; init; }
 
     /// <summary>Runtimes are checked by the "missing components" scan.</summary>

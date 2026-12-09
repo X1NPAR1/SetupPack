@@ -16,7 +16,41 @@ public partial class AppItemViewModel(AppItem item, bool installed) : Observable
 
     public string Initials => string.Concat(Item.Name.Split(' ', '-').Select(w => w.FirstOrDefault(char.IsLetterOrDigit)).Where(c => c != default).Take(2)).ToUpperInvariant();
 
+    private static readonly Dictionary<string, string> BrandColors = new()
+    {
+        ["steam"] = "#1B2838", ["epic"] = "#2A2A2A", ["riot"] = "#D13639", ["lol"] = "#C89B3C", ["discord"] = "#5865F2",
+        ["eaapp"] = "#FF4747", ["ubisoft"] = "#0070FF", ["battlenet"] = "#148EFF", ["gog"] = "#86328A", ["xbox"] = "#107C10",
+        ["minecraft"] = "#5B8731", ["chrome"] = "#1A73E8", ["spotify"] = "#1DB954", ["obs"] = "#302E31", ["7zip"] = "#3A3A3A",
+        ["vlc"] = "#FF8800", ["telegram"] = "#229ED9", ["whatsapp"] = "#25D366",
+        ["firefox"] = "#FF7139", ["brave"] = "#FB542B", ["operagx"] = "#EE2950", ["teamspeak"] = "#2580C3", ["notepadpp"] = "#4C9A2A",
+        ["git"] = "#F05032", ["nodejs"] = "#5FA04E", ["python"] = "#3776AB", ["libreoffice"] = "#18A303", ["nvidiaapp"] = "#76B900",
+        ["amdadrenalin"] = "#ED1C24", ["intelarc"] = "#0071C5", ["zoom"] = "#0B5CFF", ["vscode"] = "#007ACC", ["pwsh"] = "#2671BE",
+        ["terminal"] = "#4D4D4D", ["java8"] = "#437291", ["java17"] = "#437291", ["java21"] = "#437291", ["dotnet8"] = "#512BD4",
+        ["dotnet10"] = "#512BD4", ["sharex"] = "#2885F1", ["afterburner"] = "#E4002B",
+    };
+
+    public System.Windows.Media.Brush Brand { get; } = new System.Windows.Media.SolidColorBrush(
+        (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(
+            IconStore.Get(item.Id) is null && IconStore.GetRaster(item.Id) is not null ? "#F1F4F9"
+            : item.Id.StartsWith("vcredist", StringComparison.Ordinal) || item.Id is "directx" or "xna" ? "#5E5E5E"
+            : BrandColors.GetValueOrDefault(item.Id, "#2563EB")));
+
+    /// <summary>Vector brand logo (Simple Icons path, 24×24) or null when none is available.</summary>
+    public System.Windows.Media.Geometry? Logo { get; } = IconStore.Get(item.Id);
+
+    public bool HasLogo => Logo is not null;
+
+    /// <summary>Bitmap logo (catalog/appicons) for apps without a vector logo.</summary>
+    public System.Windows.Media.ImageSource? Raster { get; } = IconStore.GetRaster(item.Id);
+
+    public bool HasRaster => Logo is null && Raster is not null;
+
+    public bool NoLogo => Logo is null && Raster is null;
+
+    public string TileInfo => IsInstalled ? Loc.T("Apps.Installed") : $"~{MainViewModel.FormatMb(Item.EstimatedDiskMb)}";
+
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TileInfo))]
     private bool _isInstalled = installed;
 
     [ObservableProperty]

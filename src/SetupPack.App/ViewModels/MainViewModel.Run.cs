@@ -49,7 +49,11 @@ public partial class MainViewModel
             tracker.Add("backup", BackupWeight);
         }
 
-        var queue = new InstallQueue(Installer, () => InstalledSoftware.List().Select(p => p.Name).ToList()) { Tracker = tracker };
+        var queue = new InstallQueue(Installer, () => InstalledSoftware.List().Select(p => p.Name).ToList())
+        {
+            Tracker = tracker,
+            InstallRoot = string.IsNullOrWhiteSpace(InstallRoot) ? null : InstallRoot,
+        };
         queue.Plan(apps.Select(a => a.Item), AppHost.Apps);
         foreach (var t in selectedTweaks)
         {
@@ -119,6 +123,16 @@ public partial class MainViewModel
 
                     NeedsReboot |= j.NeedsReboot;
                 }
+            }
+
+            // 3b. Windows Update drivers (Microsoft-signed)
+            var drivers = install ? DriverUpdates.Where(d => d.IsSelected).ToList() : [];
+            if (drivers.Count > 0 && !AppHost.ScreenshotMode)
+            {
+                tracker.Report("report", 0, Localized.Language == "en" ? "Windows Update drivers" : "Windows Update sürücüleri");
+                var (ok, reboot, _) = await _drivers.InstallWindowsUpdateAsync(drivers.Select(d => d.Update.UpdateId), ct);
+                NeedsReboot |= reboot;
+                installRows.Add(new ResultRow(ok == drivers.Count ? "✓" : "✗", Localized.Language == "en" ? "Drivers (Windows Update)" : "Sürücüler (Windows Update)", $"{ok}/{drivers.Count}", string.Empty, string.Join(", ", drivers.Select(d => d.Update.Model)), "install"));
             }
 
             // 4. Tweaks

@@ -54,6 +54,27 @@ public sealed class InstallQueue(IPackageInstaller installer, Func<IReadOnlyList
 
     public ProgressTracker Tracker { get; init; } = new();
 
+    /// <summary>Custom install root, e.g. "D:\Programs". Null = installer default (Program Files).</summary>
+    public string? InstallRoot { get; init; }
+
+    /// <summary>Runtimes and Microsoft Store packages always install to the system location.</summary>
+    public static bool SupportsCustomLocation(AppItem item) =>
+        !item.IsRuntime
+        && !(item.WingetId.Length == 12 && item.WingetId.All(char.IsLetterOrDigit))
+        && item.ExtraArgs?.Contains("--location", StringComparison.OrdinalIgnoreCase) != true;
+
+    public static string? ArgsFor(AppItem item, string? installRoot)
+    {
+        if (string.IsNullOrWhiteSpace(installRoot) || !SupportsCustomLocation(item))
+        {
+            return item.ExtraArgs;
+        }
+
+        var folder = string.Concat(item.Name.Split(Path.GetInvalidFileNameChars())).Trim();
+        var location = Path.Combine(installRoot, folder);
+        return $"{item.ExtraArgs} --location \"{location}\"".Trim();
+    }
+
     public List<InstallJob> Jobs { get; } = [];
 
     public event Action<InstallJob>? JobChanged;
@@ -106,7 +127,7 @@ public sealed class InstallQueue(IPackageInstaller installer, Func<IReadOnlyList
         for (job.Attempts = 1; job.Attempts <= MaxAttempts; job.Attempts++)
         {
             Update(job, InstallStatus.Downloading, 0, string.Empty);
-            var result = await installer.InstallAsync(job.Item.WingetId, job.Item.ExtraArgs, (done, total) =>
+            var result = await installer.InstallAsync(job.Item.WingetId, ArgsFor(job.Item, InstallRoot), (done, total) =>
             {
                 var frac = total <= 0 ? 0 : done / total;
                 if (frac >= 1 && job.Status == InstallStatus.Downloading)

@@ -5,32 +5,31 @@
     <Color x:Key="AccentColor">#2F7BFF</Color>
     <Color x:Key="Accent2Color">#22D3EE</Color>
 
-    <SolidColorBrush x:Key="Bg" Color="#0D1016"/>
-    <SolidColorBrush x:Key="Side" Color="#11151D"/>
-    <SolidColorBrush x:Key="Card" Color="#171B25"/>
-    <SolidColorBrush x:Key="CardHover" Color="#1D2230"/>
-    <SolidColorBrush x:Key="Line" Color="#252B3A"/>
-    <SolidColorBrush x:Key="Fg" Color="#E9ECF4"/>
-    <SolidColorBrush x:Key="Muted" Color="#8E96AB"/>
-    <SolidColorBrush x:Key="Accent" Color="#2F7BFF"/>
-    <SolidColorBrush x:Key="AccentSoft" Color="#1A2D52"/>
-    <SolidColorBrush x:Key="Ok" Color="#3ECF8E"/>
-    <SolidColorBrush x:Key="OkSoft" Color="#123528"/>
-    <SolidColorBrush x:Key="Warn" Color="#F6AD55"/>
-    <SolidColorBrush x:Key="WarnSoft" Color="#3A2A14"/>
-    <SolidColorBrush x:Key="Err" Color="#FC7F7F"/>
-    <SolidColorBrush x:Key="ErrSoft" Color="#3D1A1D"/>
+    <SolidColorBrush x:Key="Bg" Color="#F4F6FA"/>
+    <SolidColorBrush x:Key="Side" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Card" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="CardHover" Color="#F0F3F8"/>
+    <SolidColorBrush x:Key="Line" Color="#E3E7EE"/>
+    <SolidColorBrush x:Key="Fg" Color="#111827"/>
+    <SolidColorBrush x:Key="Muted" Color="#6B7280"/>
+    <SolidColorBrush x:Key="Accent" Color="#2563EB"/>
+    <SolidColorBrush x:Key="AccentSoft" Color="#EAF1FF"/>
+    <SolidColorBrush x:Key="Ok" Color="#15803D"/>
+    <SolidColorBrush x:Key="OkSoft" Color="#E8F7EE"/>
+    <SolidColorBrush x:Key="Warn" Color="#B45309"/>
+    <SolidColorBrush x:Key="WarnSoft" Color="#FFF4E0"/>
+    <SolidColorBrush x:Key="Err" Color="#DC2626"/>
+    <SolidColorBrush x:Key="ErrSoft" Color="#FDECEC"/>
 
     <LinearGradientBrush x:Key="Brand" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#2F7BFF" Offset="0"/>
-        <GradientStop Color="#22D3EE" Offset="1"/>
+        <GradientStop Color="#2563EB" Offset="0"/>
+        <GradientStop Color="#0EA5E9" Offset="1"/>
     </LinearGradientBrush>
 
     <FontFamily x:Key="Font">Segoe UI Variable Text, Segoe UI</FontFamily>
     <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
     <Style TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource Fg}"/>
         <Setter Property="FontFamily" Value="{StaticResource Font}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -59,7 +58,10 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
+    <DropShadowEffect x:Key="Shadow" BlurRadius="18" ShadowDepth="2" Direction="270" Opacity="0.06" Color="#0F172A"/>
+
     <Style x:Key="CardBorder" TargetType="Border">
+        <Setter Property="Effect" Value="{StaticResource Shadow}"/>
         <Setter Property="Background" Value="{StaticResource Card}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
         <Setter Property="BorderThickness" Value="1"/>

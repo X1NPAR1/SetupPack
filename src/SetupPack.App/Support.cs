@@ -8,6 +8,79 @@ using SetupPack.Installer;
 
 namespace SetupPack.App;
 
+/// <summary>Brand logos from catalog/icons.json (Simple Icons, CC0), parsed once into frozen geometries.</summary>
+public static class IconStore
+{
+    private static readonly Lazy<Dictionary<string, Geometry>> Icons = new(Load);
+
+    public static Geometry? Get(string appId) => Icons.Value.GetValueOrDefault(appId);
+
+    private static readonly Dictionary<string, ImageSource?> Rasters = [];
+
+    public static ImageSource? GetRaster(string appId)
+    {
+        if (Rasters.TryGetValue(appId, out var cached))
+        {
+            return cached;
+        }
+
+        ImageSource? img = null;
+        foreach (var ext in new[] { "png", "ico", "jpg" })
+        {
+            var f = Path.Combine(AppContext.BaseDirectory, "catalog", "appicons", $"{appId}.{ext}");
+            if (!File.Exists(f))
+            {
+                continue;
+            }
+
+            try
+            {
+                var bmp = new System.Windows.Media.Imaging.BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                bmp.UriSource = new Uri(f);
+                bmp.EndInit();
+                bmp.Freeze();
+                img = bmp;
+                break;
+            }
+            catch (Exception ex) when (ex is NotSupportedException or IOException or FileFormatException)
+            {
+            }
+        }
+
+        Rasters[appId] = img;
+        return img;
+    }
+
+    private static Dictionary<string, Geometry> Load()
+    {
+        var result = new Dictionary<string, Geometry>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            var file = Path.Combine(Path.GetDirectoryName(AppHost.Apps.GetType().Assembly.Location) ?? AppContext.BaseDirectory, "catalog", "icons.json");
+            if (!File.Exists(file))
+            {
+                file = Path.Combine(AppContext.BaseDirectory, "catalog", "icons.json");
+            }
+
+            using var doc = JsonDocument.Parse(File.ReadAllText(file));
+            foreach (var p in doc.RootElement.GetProperty("icons").EnumerateObject())
+            {
+                var g = Geometry.Parse(p.Value.GetString()!);
+                g.Freeze();
+                result[p.Name] = g;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or FormatException or KeyNotFoundException)
+        {
+            // logos are cosmetic; initials are shown instead
+        }
+
+        return result;
+    }
+}
+
 /// <summary>Per-user settings in %APPDATA%\SetupPack\settings.json.</summary>
 public static class Settings
 {
