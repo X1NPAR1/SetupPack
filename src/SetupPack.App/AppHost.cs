@@ -39,7 +39,7 @@ public static class AppHost
 
     public static ChangeJournal Journal => _journal ??= new ChangeJournal(ChangeJournal.DefaultPath);
 
-    public static TweakEngine CreateEngine() => new(Journal, Registry, Services, Runner);
+    public static TweakEngine CreateEngine() => new(Journal, Registry, Services, Runner, new SetupPack.Detection.WindowsDisplay());
 
     private static string FindCatalog(string name)
     {

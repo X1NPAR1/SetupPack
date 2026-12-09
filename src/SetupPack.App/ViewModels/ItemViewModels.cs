@@ -159,7 +159,10 @@ public sealed record JournalRow(long Id, string When, string Tweak, string Targe
 
 public sealed record KeyValueRow(string Key, string Value);
 
-public sealed record WarningRow(string Severity, string Text);
+public sealed record WarningRow(string Severity, string Text, string? FixId = null)
+{
+    public bool CanFix => FixId is not null;
+}
 
 public sealed record ResultRow(string Status, string Title, string Detail, string Before, string After, string Kind);
 

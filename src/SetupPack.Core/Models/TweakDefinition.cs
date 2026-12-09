@@ -11,6 +11,7 @@ public enum TweakActionType
     PowerPlan,
     Command,
     Dns,
+    Display,
 }
 
 /// <summary>One atomic change. Which fields are used depends on <see cref="Type"/>.</summary>

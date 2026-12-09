@@ -43,6 +43,31 @@ public partial class MainViewModel
         StartupTweaks.Build(s.Name, s.Entry.ApprovedKey, s.Entry.ApprovedValue, false),
     });
 
+    /// <summary>"Fix" button of a dashboard warning: applies its tweak through the engine (journaled, revertible).</summary>
+    [RelayCommand]
+    private async Task FixWarningAsync(WarningRow row)
+    {
+        var t = AllTweaks.FirstOrDefault(x => x.Id == row.FixId);
+        if (t is null || !RequireAdmin())
+        {
+            return;
+        }
+
+        var r = await AppHost.CreateEngine().ApplyAsync(t, Machine, "fix-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+        Log.Info($"Fix {row.FixId}: {r.Outcome} {r.Message}");
+        if (r.Outcome is TweakOutcome.Applied or TweakOutcome.AlreadyApplied)
+        {
+            Warnings.Remove(row);
+            _ = RescanAsync();
+        }
+        else
+        {
+            System.Windows.MessageBox.Show(r.Message, "SetupPack", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+        }
+
+        LoadBackups();
+    }
+
     [RelayCommand]
     private void LoadStartup()
     {

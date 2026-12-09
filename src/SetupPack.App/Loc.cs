@@ -188,6 +188,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["Bar.Speed"] = ("Hız", "Speed"),
         ["Bar.Cancel"] = ("İptal", "Cancel"),
         ["Step.Restore"] = ("Geri yükleme noktası oluşturuluyor", "Creating restore point"),
+        ["Warn.Fix"] = ("Düzelt", "Fix"),
         ["St.Title"] = ("BAŞLANGIÇ UYGULAMALARI", "STARTUP APPS"),
         ["St.Desc"] = ("Windows açılışında başlayan programlar. Kapattıklarınız açılışı hızlandırır; her değişiklik geri alınabilir.", "Programs that start with Windows. Turning them off speeds up boot; every change can be reverted."),
         ["Set.Sessions"] = ("FPS oturumlarını sakla (gün)", "Keep FPS sessions (days)"),

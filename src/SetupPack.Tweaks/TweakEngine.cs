@@ -28,7 +28,7 @@ public sealed class TweakEngine
     private readonly ChangeJournal _journal;
     private readonly Dictionary<TweakActionType, IActionHandler> _handlers;
 
-    public TweakEngine(ChangeJournal journal, IRegistry registry, IServiceController services, IProcessRunner runner)
+    public TweakEngine(ChangeJournal journal, IRegistry registry, IServiceController services, IProcessRunner runner, IDisplay? display = null)
         : this(journal, new Dictionary<TweakActionType, IActionHandler>
         {
             [TweakActionType.Registry] = new RegistryHandler(registry),
@@ -37,6 +37,7 @@ public sealed class TweakEngine
             [TweakActionType.PowerPlan] = new PowerPlanHandler(runner),
             [TweakActionType.Command] = new CommandHandler(runner),
             [TweakActionType.Dns] = new DnsHandler(runner),
+            [TweakActionType.Display] = new DisplayHandler(display ?? new NoDisplay()),
         })
     {
     }
@@ -160,6 +161,31 @@ public sealed class TweakEngine
         TweakActionType.PowerSetting => $"AC {a.Ac} / DC {a.Dc}",
         TweakActionType.PowerPlan => a.Plan!,
         TweakActionType.Dns => DnsHandler.ResolveServers(a.Servers!),
+        TweakActionType.Display => a.Ac > 0 ? $"{a.Ac} Hz" : "max Hz",
         _ => "✓",
+    };
+}
+
+/// <summary>Used when no display is supplied (tests, services): every display action fails cleanly.</summary>
+internal sealed class NoDisplay : IDisplay
+{
+    public int CurrentHz => 0;
+
+    public int MaxHz => 0;
+
+    public bool SetHz(int hz) => false;
+}
+
+public static class DisplayTweaks
+{
+    /// <summary>Sets the primary display to its highest supported refresh rate (warning fix "display.maxrefresh").</summary>
+    public static TweakDefinition MaxRefresh() => new()
+    {
+        Id = "display.maxrefresh",
+        Category = "Display",
+        Name = new Localized("Monitörü en yüksek yenileme hızına ayarla", "Set display to its highest refresh rate"),
+        Description = new Localized("Windows bazen monitörü 60 Hz'de bırakır; desteklenen en yüksek Hz seçilir. Önceki değer geri alınabilir.", "Windows sometimes leaves the display at 60 Hz; the highest supported rate is selected. Revertible."),
+        Risk = RiskLevel.Low,
+        Actions = [new TweakAction { Type = TweakActionType.Display, Ac = 0 }],
     };
 }

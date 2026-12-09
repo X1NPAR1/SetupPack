@@ -319,6 +319,41 @@ public sealed class CommandHandler(IProcessRunner runner) : IActionHandler
     }
 }
 
+/// <summary>Primary display refresh rate. Ac = target Hz, 0 = highest supported. Previous Hz is journaled.</summary>
+public sealed class DisplayHandler(IDisplay display) : IActionHandler
+{
+    public string Describe(TweakAction a) => $"Refresh rate → {Target(a)}";
+
+    public string Target(TweakAction a) => "primary display refresh rate";
+
+    public Task<string> CaptureAsync(TweakAction a) => Task.FromResult(display.CurrentHz.ToString(CultureInfo.InvariantCulture));
+
+    public Task ApplyAsync(TweakAction a)
+    {
+        var hz = a.Ac > 0 ? a.Ac : display.MaxHz;
+        if (!display.SetHz(hz))
+        {
+            throw new InvalidOperationException($"Display rejected {hz} Hz");
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task<bool> VerifyAsync(TweakAction a)
+    {
+        var target = a.Ac > 0 ? a.Ac : display.MaxHz;
+        return Task.FromResult(target > 0 && display.CurrentHz == target);
+    }
+
+    public Task RestoreAsync(TweakAction a, string previous)
+    {
+        display.SetHz(int.Parse(previous, CultureInfo.InvariantCulture));
+        return Task.CompletedTask;
+    }
+
+    public string Display(TweakAction a, string state) => state + " Hz";
+}
+
 /// <summary>Sets IPv4 DNS servers on all connected physical adapters and restores the previous per-adapter config.</summary>
 public sealed class DnsHandler(IProcessRunner runner) : IActionHandler
 {

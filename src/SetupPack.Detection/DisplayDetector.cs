@@ -2,6 +2,16 @@ using System.Runtime.InteropServices;
 
 namespace SetupPack.Detection;
 
+/// <summary>Primary display through EnumDisplaySettings / ChangeDisplaySettings.</summary>
+public sealed class WindowsDisplay : SetupPack.Core.Abstractions.IDisplay
+{
+    public int CurrentHz => DisplayDetector.Detect().FirstOrDefault()?.CurrentHz ?? 0;
+
+    public int MaxHz => DisplayDetector.Detect().FirstOrDefault()?.MaxHz ?? 0;
+
+    public bool SetHz(int hz) => DisplayDetector.SetPrimaryRefresh(hz);
+}
+
 /// <summary>Enumerates attached displays with current and maximum refresh rate at the current resolution.</summary>
 public static class DisplayDetector
 {

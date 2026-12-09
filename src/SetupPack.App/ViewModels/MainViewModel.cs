@@ -687,7 +687,7 @@ public partial class MainViewModel : ObservableObject
         Warnings.Clear();
         foreach (var w in r.Warnings)
         {
-            Warnings.Add(new WarningRow(w.Severity.ToString(), w.Text));
+            Warnings.Add(new WarningRow(w.Severity.ToString(), w.Text, w.FixTweakId));
         }
 
         OnPropertyChanged(nameof(OsText));

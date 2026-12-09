@@ -79,3 +79,58 @@ public class StartupTests
         }
     }
 }
+
+public class DisplayTweakTests
+{
+    private sealed class FakeDisplay(int current, int max) : SetupPack.Core.Abstractions.IDisplay
+    {
+        public int CurrentHz { get; private set; } = current;
+
+        public int MaxHz => max;
+
+        public bool SetHz(int hz)
+        {
+            if (hz > max)
+            {
+                return false;
+            }
+
+            CurrentHz = hz;
+            return true;
+        }
+    }
+
+    [Fact]
+    public async Task Sets_max_refresh_and_reverts_to_previous()
+    {
+        var d = new FakeDisplay(60, 165);
+        var db = Path.Combine(Path.GetTempPath(), $"sp-{Guid.NewGuid():N}.db");
+        using (var j = new ChangeJournal(db))
+        {
+            var engine = new TweakEngine(j, new FakeRegistry(), new FakeServices(), new FakePowercfg(), d);
+            var t = DisplayTweaks.MaxRefresh();
+            (await engine.ApplyAsync(t, new MachineContext(19045, true, false), "s")).Outcome.Should().Be(TweakOutcome.Applied);
+            d.CurrentHz.Should().Be(165);
+            (await engine.ApplyAsync(t, new MachineContext(19045, true, false), "s")).Outcome.Should().Be(TweakOutcome.AlreadyApplied);
+            await engine.RevertAsync([t]);
+            d.CurrentHz.Should().Be(60);
+        }
+
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        File.Delete(db);
+    }
+
+    [Fact]
+    public async Task Without_display_the_tweak_fails_cleanly()
+    {
+        var db = Path.Combine(Path.GetTempPath(), $"sp-{Guid.NewGuid():N}.db");
+        using (var j = new ChangeJournal(db))
+        {
+            var r = await new TweakEngine(j, new FakeRegistry(), new FakeServices(), new FakePowercfg()).ApplyAsync(DisplayTweaks.MaxRefresh(), new MachineContext(19045, true, false), "s");
+            r.Outcome.Should().Be(TweakOutcome.Failed);
+        }
+
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        File.Delete(db);
+    }
+}
