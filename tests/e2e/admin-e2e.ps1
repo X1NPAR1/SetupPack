@@ -11,7 +11,8 @@ param(
     [Parameter(Mandatory)][string]$NewSetup,
     [Parameter(Mandatory)][string]$NewVersion
 )
-$ErrorActionPreference = 'Continue'
+$ErrorActionPreference = "Continue"
+$PSNativeCommandUseErrorActionPreference = $false
 $failures = [System.Collections.Generic.List[string]]::new()
 New-Item -ItemType Directory -Force $Work | Out-Null
 $Log = "$Work\admin-e2e.log"
@@ -23,7 +24,7 @@ function Snapshot {
     $o = [ordered]@{}
     $o.PowerPlan = (powercfg /getactivescheme) -join ''
     foreach ($s in 'DiagTrack', 'Fax', 'MapsBroker', 'RetailDemo', 'WerSvc') { $o["svc:$s"] = "$((Get-Service $s -EA SilentlyContinue).StartType)" }
-    $o.Dns = (Get-NetAdapter -Physical -EA SilentlyContinue | ? Status -eq 'Up' | % { "$($_.ifIndex)=" + ((Get-DnsClientServerAddress -InterfaceIndex $_.ifIndex -AddressFamily IPv4).ServerAddresses -join ',') }) -join '|'
+    $o.Dns = (Get-NetAdapter -Physical -EA SilentlyContinue | ? Status -eq 'Up' | % { "$($_.ifIndex)=" + ((Get-DnsClientServerAddress -InterfaceIndex $_.ifIndex -AddressFamily IPv4 -EA SilentlyContinue).ServerAddresses -join ',') }) -join '|'
     $o.Hibernate = "$((Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\Power -EA SilentlyContinue).HibernateEnabled)"
     foreach ($k in 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection', 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization',
                    'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', 'HKLM:\SYSTEM\CurrentControlSet\Control\PriorityControl',
