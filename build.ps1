@@ -1,5 +1,5 @@
 # Builds, tests, publishes (self-contained win-x64) and packages SetupPack-Setup-<version>.exe
-param([string]$Version = "2.74.0", [switch]$SkipTests)
+param([string]$Version = "2.75.0", [switch]$SkipTests)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 

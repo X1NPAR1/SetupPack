@@ -178,7 +178,8 @@ public sealed partial class PowerSettingHandler(IProcessRunner runner) : IAction
         var values = HexRegex().Matches(output).Select(m => int.Parse(m.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture)).ToList();
         if (values.Count < 2)
         {
-            throw new InvalidOperationException("Unexpected powercfg output: " + output);
+            // The setting does not exist on this hardware/edition (e.g. core parking on some VMs).
+            throw new NotSupportedException("Power setting not available on this system");
         }
 
         return (values[^2], values[^1]);

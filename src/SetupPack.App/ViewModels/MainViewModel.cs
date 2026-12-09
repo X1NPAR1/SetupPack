@@ -654,7 +654,7 @@ public partial class MainViewModel : ObservableObject
                 var lines = await engine.PreviewAsync(t.Def);
                 t.State = lines.All(l => l.AlreadyApplied) ? "✓ " + Loc.T("Opt.Applied") : string.Empty;
             }
-            catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException or FormatException)
+            catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException or FormatException or NotSupportedException)
             {
                 t.State = string.Empty;
             }

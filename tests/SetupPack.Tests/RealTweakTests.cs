@@ -109,7 +109,14 @@ public static class Snapshot
             for (var i = 0; i < t.Actions.Count; i++)
             {
                 var a = t.Actions[i];
-                snap[$"{t.Id}#{i} {handlers[a.Type].Target(a)}"] = await handlers[a.Type].CaptureAsync(a);
+                try
+                {
+                    snap[$"{t.Id}#{i} {handlers[a.Type].Target(a)}"] = await handlers[a.Type].CaptureAsync(a);
+                }
+                catch (NotSupportedException)
+                {
+                    snap[$"{t.Id}#{i} {handlers[a.Type].Target(a)}"] = "n/a";
+                }
             }
         }
 
@@ -156,5 +163,34 @@ public class RealAppProfileTests(Xunit.Abstractions.ITestOutputHelper output)
         File.Delete(db);
         var after = await Snapshot.TakeAsync(tweaks, reg, new WindowsServiceController(), new ProcessRunner());
         after.Should().BeEquivalentTo(before);
+    }
+}
+
+[Trait("Category", "RealSystem")]
+public class RealRestorePointTests(Xunit.Abstractions.ITestOutputHelper output)
+{
+    [Fact]
+    public async Task Creates_a_restore_point()
+    {
+        if (Environment.GetEnvironmentVariable("SP_REAL_ADMIN") != "1")
+        {
+            return;
+        }
+
+        // Windows Server (CI runners) has no System Restore; nothing to verify there.
+        using (var os = new System.Management.ManagementObjectSearcher("SELECT ProductType FROM Win32_OperatingSystem"))
+        {
+            if (os.Get().Cast<System.Management.ManagementObject>().Any(o => Convert.ToInt32(o["ProductType"]) != 1))
+            {
+                output.WriteLine("restore point: skipped (server OS)");
+                return;
+            }
+        }
+
+        var before = SetupPack.Backup.BackupService.ListRestorePoints().Count;
+        var r = await new SetupPack.Backup.BackupService(new ProcessRunner(), new WindowsRegistry()).CreateRestorePointAsync("SetupPack test");
+        output.WriteLine($"restore point: {r.Success} {r.Message}");
+        r.Success.Should().BeTrue(r.Message);
+        SetupPack.Backup.BackupService.ListRestorePoints().Count.Should().BeGreaterThan(before);
     }
 }

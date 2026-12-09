@@ -117,7 +117,11 @@ public sealed class TweakEngine
                 changes.Add(new PreviewLine(t, h.Target(a), h.Display(a, previous), NewText(a), false));
             }
         }
-        catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException or IOException or System.Security.SecurityException or FormatException)
+        catch (NotSupportedException ex) when (changes.Count == 0)
+        {
+            return new TweakResult(t, TweakOutcome.Incompatible, ex.Message, changes);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException or IOException or System.Security.SecurityException or FormatException or NotSupportedException)
         {
             return new TweakResult(t, TweakOutcome.Failed, ex.Message, changes);
         }

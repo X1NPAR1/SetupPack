@@ -23,9 +23,13 @@ public class RealInstallTests(ITestOutputHelper output)
         }
 
         var catalog = AppCatalog.Load(Path.Combine(InstallerTests.CatalogDir, "apps.json"));
-        var item = catalog.Find("7zip")!;
         var names = () => (IReadOnlyList<string>)InstalledSoftware.List().Select(p => p.Name).ToList();
-        InstallQueue.IsInstalled(item, names()).Should().BeFalse("test requires 7-Zip to be absent");
+
+        // Small apps; the first one that is not installed is used (clean CI machines often have 7-Zip).
+        var item = new[] { "7zip", "nanazip", "everything", "sumatra" }.Select(catalog.Find).OfType<AppItem>()
+            .FirstOrDefault(a => !InstallQueue.IsInstalled(a, names()));
+        item.Should().NotBeNull("one of the small test apps must be absent");
+        output.WriteLine($"test app: {item!.Name}");
 
         var winget = new WingetClient(new ProcessRunner());
         var queue = new InstallQueue(new WingetPackageInstaller(winget), names);
@@ -42,7 +46,7 @@ public class RealInstallTests(ITestOutputHelper output)
 
         var removed = await winget.UninstallAsync(item.WingetId);
         output.WriteLine(removed.Log);
-        InstallQueue.IsInstalled(item, names()).Should().BeFalse("7-Zip must be removed again");
+        InstallQueue.IsInstalled(item, names()).Should().BeFalse("the test app must be removed again");
     }
 }
 
