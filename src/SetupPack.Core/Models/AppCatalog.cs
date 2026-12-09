@@ -16,6 +16,12 @@ public sealed record AppItem
     /// <summary>Regex matched against installed program display names to detect an existing install.</summary>
     public string? Detect { get; init; }
 
+    /// <summary>
+    /// File or folder whose existence means "installed" (environment variables expanded, a trailing
+    /// "name.*" segment matches any child folder). Used for runtimes that hide their Uninstall entry.
+    /// </summary>
+    public string? DetectFile { get; init; }
+
     public Localized? Description { get; init; }
 
     public string? Homepage { get; init; }

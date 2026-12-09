@@ -1,0 +1,504 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using SetupPack.Backup;
+using SetupPack.Core.Models;
+using SetupPack.Detection;
+using SetupPack.Installer;
+using SetupPack.Performance;
+using SetupPack.Reporting;
+using SetupPack.Tweaks;
+
+namespace SetupPack.App.ViewModels;
+
+public partial class MainViewModel : ObservableObject
+{
+    public MainViewModel()
+    {
+        Bundles = new(AppHost.Apps.Bundles.Select(b => new BundleViewModel(b)));
+        Profiles = AppHost.Tweaks.Profiles;
+    }
+
+    public ProgressViewModel Progress { get; } = new();
+
+    public Loc L => Loc.I;
+
+    public bool IsAdmin => AppHost.IsAdmin || AppHost.ScreenshotMode;
+
+    public string Version => typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
+
+    // ---------- navigation ----------
+    [ObservableProperty]
+    private string _page = "Dashboard";
+
+    [RelayCommand]
+    private void Navigate(string page) => Page = page;
+
+    // ---------- system ----------
+    [ObservableProperty]
+    private SystemReport? _report;
+
+    [ObservableProperty]
+    private bool _loading = true;
+
+    public ObservableCollection<KeyValueRow> SystemRows { get; } = [];
+
+    public ObservableCollection<WarningRow> Warnings { get; } = [];
+
+    public MachineContext Machine => Report is null
+        ? new MachineContext(Environment.OSVersion.Version.Build, true, false)
+        : new MachineContext(Report.Os.Build, Report.Os.HasGroupPolicyEditor, Report.Hardware.IsLaptop);
+
+    public string OsText => Report is null ? "…" : $"{Report.Os.Name} {Report.Os.DisplayVersion} (Build {Report.Os.FullBuild})";
+
+    public string CpuText => Report?.Hardware.Cpu.Name ?? "…";
+
+    public string GpuText => Report is null ? "…" : string.Join(", ", Report.Hardware.Gpus.Select(g => g.Name));
+
+    public string RamText => Report is null ? "…" : $"{Report.Hardware.Ram.TotalBytes / 1073741824.0:0} GB · {Report.Hardware.Ram.ConfiguredSpeedMhz} MHz";
+
+    public int HealthScore => Report?.HealthScore ?? 0;
+
+    // ---------- apps ----------
+    public ObservableCollection<AppItemViewModel> Apps { get; } = [];
+
+    public ObservableCollection<AppItemViewModel> Runtimes { get; } = [];
+
+    public ObservableCollection<BundleViewModel> Bundles { get; }
+
+    [ObservableProperty]
+    private string _search = string.Empty;
+
+    public IEnumerable<IGrouping<string, AppItemViewModel>> CatalogGroups =>
+        Apps.Where(a => !a.Item.IsRuntime && (Search.Length == 0 || a.Name.Contains(Search, StringComparison.OrdinalIgnoreCase)))
+            .GroupBy(a => a.Category);
+
+    public int MissingCount => Runtimes.Count(r => !r.IsInstalled);
+
+    public int SelectedAppCount => Apps.Count(a => a.IsSelected);
+
+    partial void OnSearchChanged(string value) => OnPropertyChanged(nameof(CatalogGroups));
+
+    [RelayCommand]
+    private void SelectBundle(BundleViewModel b)
+    {
+        foreach (var a in Apps)
+        {
+            if (b.Bundle.Items.Contains(a.Item.Id) && !a.IsInstalled)
+            {
+                a.IsSelected = true;
+            }
+        }
+
+        OnPropertyChanged(nameof(SelectedAppCount));
+    }
+
+    // ---------- tweaks ----------
+    public IReadOnlyList<TweakProfile> Profiles { get; }
+
+    public ObservableCollection<TweakViewModel> Tweaks { get; } = [];
+
+    public ObservableCollection<PreviewRow> Preview { get; } = [];
+
+    [ObservableProperty]
+    private string _profile = "balanced";
+
+    [ObservableProperty]
+    private bool _expert;
+
+    public IEnumerable<IGrouping<string, TweakViewModel>> TweakGroups => Tweaks.Where(t => Expert || !t.Def.Expert).GroupBy(t => t.Category);
+
+    public int SelectedTweakCount => Tweaks.Count(t => t.IsSelected && t.IsCompatible);
+
+    partial void OnProfileChanged(string value) => ApplyProfileSelection();
+
+    partial void OnExpertChanged(bool value)
+    {
+        ApplyProfileSelection();
+        OnPropertyChanged(nameof(TweakGroups));
+    }
+
+    private void ApplyProfileSelection()
+    {
+        foreach (var t in Tweaks)
+        {
+            t.IsSelected = t.IsCompatible && t.Def.Profiles.Contains(Profile) && (Expert || !t.Def.Expert);
+        }
+
+        OnPropertyChanged(nameof(SelectedTweakCount));
+    }
+
+    [RelayCommand]
+    private void SetProfile(string id) => Profile = id;
+
+    [RelayCommand]
+    private async Task PreviewTweaksAsync()
+    {
+        Preview.Clear();
+        var engine = AppHost.CreateEngine();
+        foreach (var t in Tweaks.Where(t => t.IsSelected))
+        {
+            foreach (var line in (await engine.PreviewAsync(t.Def)).Where(l => !l.AlreadyApplied))
+            {
+                Preview.Add(new PreviewRow(t.Name, line.Target, line.Current, line.New, line.AlreadyApplied));
+            }
+        }
+    }
+
+    // ---------- performance ----------
+    public ObservableCollection<SessionViewModel> Sessions { get; } = [];
+
+    [ObservableProperty]
+    private SessionViewModel? _selectedSession;
+
+    [ObservableProperty]
+    private bool _monitoring;
+
+    [ObservableProperty]
+    private string _liveText = string.Empty;
+
+    private GameMonitor? _monitor;
+
+    [RelayCommand]
+    private async Task ToggleMonitorAsync()
+    {
+        if (_monitor is not null)
+        {
+            await _monitor.DisposeAsync();
+            _monitor = null;
+            Monitoring = false;
+            LiveText = string.Empty;
+            return;
+        }
+
+        var hw = Report?.Hardware;
+        _monitor = new GameMonitor(
+            () => new SessionContext(string.Empty, hw?.Displays.FirstOrDefault()?.CurrentHz ?? 60, hw?.OnBattery ?? false, false, false, hw?.Ram.LikelyXmpOff ?? false, hw?.Gpus.FirstOrDefault()?.DriverAgeDays ?? 0),
+            hw?.Cpu.MaxClockMhz ?? 3000);
+        _monitor.Live += (game, fps) => Application.Current.Dispatcher.Invoke(() => LiveText = $"● {game}: {fps:0} FPS");
+        _monitor.SessionEnded += s => Application.Current.Dispatcher.Invoke(() =>
+        {
+            var vm = new SessionViewModel(s);
+            Sessions.Insert(0, vm);
+            SelectedSession = vm;
+            TrayNotifier.Show("SetupPack", s.Summary(Localized.Language));
+        });
+        try
+        {
+            await _monitor.StartAsync();
+            Monitoring = true;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or IOException or System.Net.Http.HttpRequestException or System.ComponentModel.Win32Exception)
+        {
+            _monitor = null;
+            MessageBox.Show(ex.Message, "SetupPack");
+        }
+    }
+
+    // ---------- backups ----------
+    public ObservableCollection<JournalRow> Journal { get; } = [];
+
+    public ObservableCollection<KeyValueRow> RestorePoints { get; } = [];
+
+    [ObservableProperty]
+    private JournalRow? _selectedJournal;
+
+    [ObservableProperty]
+    private string _backupMessage = string.Empty;
+
+    [RelayCommand]
+    private async Task CreateRestorePointAsync()
+    {
+        if (!RequireAdmin())
+        {
+            return;
+        }
+
+        BackupMessage = Loc.T("Step.Restore") + "…";
+        var r = await AppHost.Backup.CreateRestorePointAsync("SetupPack manual");
+        BackupMessage = r.Success ? "✓ OK" : "✗ " + r.Message;
+        LoadBackups();
+    }
+
+    [RelayCommand]
+    private async Task RevertAllAsync()
+    {
+        if (!RequireAdmin())
+        {
+            return;
+        }
+
+        var results = await AppHost.CreateEngine().RevertAsync(AppHost.Tweaks.Tweaks);
+        BackupMessage = $"✓ {results.Count(r => r.Outcome == TweakOutcome.Reverted)} / {results.Count}";
+        LoadBackups();
+        await RefreshTweakStateAsync();
+    }
+
+    [RelayCommand]
+    private async Task RevertSelectedAsync()
+    {
+        if (SelectedJournal is null || !RequireAdmin())
+        {
+            return;
+        }
+
+        var results = await AppHost.CreateEngine().RevertAsync(AppHost.Tweaks.Tweaks, SelectedJournal.Tweak);
+        BackupMessage = $"✓ {results.Count}";
+        LoadBackups();
+    }
+
+    [RelayCommand]
+    private async Task ExportDriversAsync()
+    {
+        if (!RequireAdmin())
+        {
+            return;
+        }
+
+        BackupMessage = "…";
+        var r = await AppHost.Backup.ExportDriversAsync(DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+        BackupMessage = (r.Success ? "✓ " : "✗ ") + r.Path;
+    }
+
+    [RelayCommand]
+    private async Task ExportAppListAsync()
+    {
+        BackupMessage = "…";
+        var r = await AppHost.Backup.ExportAppListAsync(DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+        BackupMessage = (r.Success ? "✓ " : "✗ ") + r.Path;
+    }
+
+    public void LoadBackups()
+    {
+        Journal.Clear();
+        foreach (var e in AppHost.Journal.All().Take(300))
+        {
+            var t = AppHost.Tweaks.Tweaks.FirstOrDefault(x => x.Id == e.TweakId);
+            Journal.Add(new JournalRow(e.Id, e.AppliedAt.ToString("dd.MM HH:mm"), t?.Name.Text ?? e.TweakId, e.Target, Short(e.PreviousState), e.NewState, e.Reverted));
+        }
+
+        RestorePoints.Clear();
+        foreach (var (seq, desc, created) in BackupService.ListRestorePoints())
+        {
+            RestorePoints.Add(new KeyValueRow(created.ToString("dd.MM.yyyy HH:mm"), $"#{seq} {desc}"));
+        }
+    }
+
+    private static string Short(string s) => s.Length > 60 ? s[..57] + "…" : s;
+
+    // ---------- results ----------
+    public ObservableCollection<ResultGroup> Results { get; } = [];
+
+    public ObservableCollection<KeyValueRow> ResultTotals { get; } = [];
+
+    [ObservableProperty]
+    private string? _reportPath;
+
+    [ObservableProperty]
+    private bool _needsReboot;
+
+    [ObservableProperty]
+    private bool _hasResults;
+
+    [RelayCommand]
+    private void OpenReport()
+    {
+        if (ReportPath is not null)
+        {
+            Process.Start(new ProcessStartInfo(ReportPath) { UseShellExecute = true });
+        }
+    }
+
+    [RelayCommand]
+    private static void RebootNow() => Process.Start(new ProcessStartInfo("shutdown", "/r /t 30 /c \"SetupPack\"") { UseShellExecute = false, CreateNoWindow = true });
+
+    // ---------- settings ----------
+    [RelayCommand]
+    private void SetLanguage(string lang)
+    {
+        Loc.I.SetLanguage(lang);
+        Settings.Save("lang", lang);
+        foreach (var p in GetType().GetProperties().Where(p => p.Name.EndsWith("Text", StringComparison.Ordinal) || p.Name.EndsWith("Groups", StringComparison.Ordinal)))
+        {
+            OnPropertyChanged(p.Name);
+        }
+
+        var tweaks = Tweaks.ToList();
+        Tweaks.Clear();
+        foreach (var t in tweaks)
+        {
+            var copy = new TweakViewModel(t.Def, t.Incompatible) { IsSelected = t.IsSelected, State = t.State };
+            Tweaks.Add(copy);
+        }
+
+        OnPropertyChanged(nameof(TweakGroups));
+        OnPropertyChanged(nameof(Profiles));
+        Bundles.Clear();
+        foreach (var b in AppHost.Apps.Bundles)
+        {
+            Bundles.Add(new BundleViewModel(b));
+        }
+
+        if (Report is not null)
+        {
+            FillSystem(Report);
+        }
+    }
+
+    [RelayCommand]
+    private static void RestartAsAdmin()
+    {
+        Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true, Verb = "runas" });
+        Application.Current.Shutdown();
+    }
+
+    // ---------- load ----------
+    public async Task LoadAsync()
+    {
+        Loading = true;
+        var report = await Task.Run(() => SystemInspector.Inspect(AppHost.Registry));
+        var installed = await Task.Run(() => InstalledSoftware.List().Select(p => p.Name).ToList());
+        Report = report;
+        FillSystem(report);
+
+        Apps.Clear();
+        Runtimes.Clear();
+        foreach (var item in AppHost.Apps.Apps)
+        {
+            var vm = new AppItemViewModel(item, InstallQueue.IsInstalled(item, installed));
+            vm.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(AppItemViewModel.IsSelected))
+                {
+                    OnPropertyChanged(nameof(SelectedAppCount));
+                }
+            };
+            if (item.IsRuntime)
+            {
+                vm.IsSelected = !vm.IsInstalled && (item.Recommended || item.Id == "java21");
+                Runtimes.Add(vm);
+            }
+
+            Apps.Add(vm);
+        }
+
+        Tweaks.Clear();
+        foreach (var t in AppHost.Tweaks.Tweaks)
+        {
+            var vm = new TweakViewModel(t, TweakEngine.Incompatibility(t, Machine));
+            vm.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(TweakViewModel.IsSelected))
+                {
+                    OnPropertyChanged(nameof(SelectedTweakCount));
+                }
+            };
+            Tweaks.Add(vm);
+        }
+
+        Profile = report.Hardware.IsLaptop ? "laptop" : "balanced";
+        ApplyProfileSelection();
+        await RefreshTweakStateAsync();
+
+        Sessions.Clear();
+        foreach (var s in GameMonitor.LoadSessions())
+        {
+            Sessions.Add(new SessionViewModel(s));
+        }
+
+        SelectedSession = Sessions.FirstOrDefault();
+        LoadBackups();
+
+        OnPropertyChanged(nameof(CatalogGroups));
+        OnPropertyChanged(nameof(MissingCount));
+        OnPropertyChanged(nameof(TweakGroups));
+        OnPropertyChanged(nameof(Machine));
+        Loading = false;
+    }
+
+    private async Task RefreshTweakStateAsync()
+    {
+        var engine = AppHost.CreateEngine();
+        foreach (var t in Tweaks.Where(t => t.IsCompatible))
+        {
+            try
+            {
+                var lines = await engine.PreviewAsync(t.Def);
+                t.State = lines.All(l => l.AlreadyApplied) ? "✓ " + Loc.T("Opt.Applied") : string.Empty;
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException or FormatException)
+            {
+                t.State = string.Empty;
+            }
+        }
+    }
+
+    private void FillSystem(SystemReport r)
+    {
+        SystemRows.Clear();
+        var hw = r.Hardware;
+        SystemRows.Add(new(Loc.T("Sys.Os"), $"{r.Os.Name} · {r.Os.DisplayVersion} · Build {r.Os.FullBuild} · {r.Os.Architecture}"));
+        SystemRows.Add(new(Loc.T("Sys.Cpu"), $"{hw.Cpu.Name} · {hw.Cpu.Cores}C/{hw.Cpu.Threads}T · {hw.Cpu.MaxClockMhz} MHz"));
+        foreach (var g in hw.Gpus)
+        {
+            SystemRows.Add(new(Loc.T("Sys.Gpu"), $"{g.Name} · {g.VramBytes / 1073741824.0:0.#} GB · {g.DriverVersion} ({g.DriverDate:dd.MM.yyyy})"));
+        }
+
+        SystemRows.Add(new(Loc.T("Sys.Ram"), $"{hw.Ram.TotalBytes / 1073741824.0:0} GB · {hw.Ram.ModuleCount}× · {hw.Ram.ConfiguredSpeedMhz} / {hw.Ram.RatedSpeedMhz} MHz" + (hw.Ram.LikelyXmpOff ? " ⚠ XMP" : string.Empty)));
+        foreach (var d in hw.Disks)
+        {
+            SystemRows.Add(new(Loc.T("Sys.Disks"), $"{d.Model} · {d.MediaType} {d.BusType} · {d.SizeBytes / 1e9:0} GB · {d.Health}"));
+        }
+
+        foreach (var v in hw.Volumes)
+        {
+            SystemRows.Add(new("  " + v.Letter, $"{v.FreeBytes / 1073741824.0:0} GB / {v.TotalBytes / 1073741824.0:0} GB · %{v.FreePercent:0}"));
+        }
+
+        foreach (var d in hw.Displays)
+        {
+            SystemRows.Add(new(Loc.T("Sys.Displays"), $"{d.Name} · {d.Width}×{d.Height} · {d.CurrentHz} Hz (max {d.MaxHz} Hz)"));
+        }
+
+        SystemRows.Add(new(Loc.T("Sys.Board"), $"{hw.Motherboard} · {hw.Bios}"));
+        var st = r.State;
+        string YesNo(bool b) => b ? "✓" : "✗";
+        SystemRows.Add(new(Loc.T("Sys.State"), $"Plan: {st.ActivePowerPlan} · Game Mode {YesNo(st.GameMode)} · HAGS {YesNo(st.Hags)} · VBS {YesNo(st.VbsRunning)} · Game DVR {YesNo(st.GameDvr)} · Defender {YesNo(st.DefenderRealtime)}"));
+
+        Warnings.Clear();
+        foreach (var w in r.Warnings)
+        {
+            Warnings.Add(new WarningRow(w.Severity.ToString(), w.Text));
+        }
+
+        OnPropertyChanged(nameof(OsText));
+        OnPropertyChanged(nameof(CpuText));
+        OnPropertyChanged(nameof(GpuText));
+        OnPropertyChanged(nameof(RamText));
+        OnPropertyChanged(nameof(HealthScore));
+    }
+
+    public static bool RequireAdmin()
+    {
+        if (AppHost.IsAdmin || AppHost.ScreenshotMode)
+        {
+            return true;
+        }
+
+        if (MessageBox.Show(Loc.T("Admin.Needed") + "\n\n" + Loc.T("Admin.Restart") + "?", "SetupPack", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+        {
+            RestartAsAdminCommandStatic();
+        }
+
+        return false;
+    }
+
+    private static void RestartAsAdminCommandStatic()
+    {
+        Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true, Verb = "runas" });
+        Application.Current.Shutdown();
+    }
+}

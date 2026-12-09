@@ -99,6 +99,40 @@ public class InstallerTests
         q.Tracker.Snapshot().Percent.Should().Be(100);
     }
 
+    [Theory]
+    [InlineData("vcredist2015x64", "Microsoft Visual C++ v14 Redistributable (x64) - 14.51.36247")]
+    [InlineData("vcredist2015x64", "Microsoft Visual C++ 2015-2022 Redistributable (x64) - 14.40.33810")]
+    [InlineData("vcredist2015x86", "Microsoft Visual C++ v14 Redistributable (x86) - 14.51.36247")]
+    [InlineData("java8", "Eclipse Temurin JDK with Hotspot 8u492-b09 (x64)")]
+    [InlineData("java8", "Java 8 Update 491 (64-bit)")]
+    [InlineData("java17", "Eclipse Temurin JRE with Hotspot 17.0.19+10 (x64)")]
+    [InlineData("java21", "Eclipse Temurin JDK with Hotspot 21.0.11+10 (x64)")]
+    [InlineData("dotnet8", "Microsoft Windows Desktop Runtime - 8.0.27 (x64)")]
+    [InlineData("vcredist2010x64", "Microsoft Visual C++ 2010  x64 Redistributable - 10.0.40219")]
+    public void Detects_real_world_display_names(string id, string displayName)
+    {
+        var c = AppCatalog.Load(Path.Combine(CatalogDir, "apps.json"));
+        InstallQueue.IsInstalled(c.Find(id)! with { DetectFile = null }, [displayName]).Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("java17", "Eclipse Temurin JDK with Hotspot 21.0.11+10 (x64)")]
+    [InlineData("vcredist2015x86", "Microsoft Visual C++ v14 Redistributable (x64) - 14.51.36247")]
+    [InlineData("vcredist2005x86", "Microsoft Visual C++ 2005 Redistributable (x64)")]
+    public void Does_not_confuse_versions_or_architectures(string id, string displayName)
+    {
+        var c = AppCatalog.Load(Path.Combine(CatalogDir, "apps.json"));
+        InstallQueue.IsInstalled(c.Find(id)! with { DetectFile = null }, [displayName]).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Detect_file_supports_env_vars_and_wildcards()
+    {
+        InstallQueue.PathExists(@"%windir%\System32\kernel32.dll").Should().BeTrue();
+        InstallQueue.PathExists(@"%windir%\System32\kernel3*.dll").Should().BeTrue();
+        InstallQueue.PathExists(@"%windir%\System32\definitely-not-here-*.dll").Should().BeFalse();
+    }
+
     [Fact]
     public void Shipped_catalog_is_consistent()
     {

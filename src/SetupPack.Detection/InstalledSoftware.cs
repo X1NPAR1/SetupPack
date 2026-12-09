@@ -31,13 +31,15 @@ public static class InstalledSoftware
         {
             using var k = key.OpenSubKey(sub);
             var name = k?.GetValue("DisplayName")?.ToString();
-            if (string.IsNullOrWhiteSpace(name) || k!.GetValue("SystemComponent") is 1)
+            // SystemComponent entries are kept: runtimes such as the .NET Desktop Runtime and the
+            // VC++ minimum runtimes are registered that way and must still count as installed.
+            if (string.IsNullOrWhiteSpace(name))
             {
                 continue;
             }
 
-            var version = k.GetValue("DisplayVersion")?.ToString() ?? string.Empty;
-            into[$"{name}|{version}"] = new InstalledProgram(name.Trim(), version, k.GetValue("Publisher")?.ToString() ?? string.Empty);
+            var version = k!.GetValue("DisplayVersion")?.ToString() ?? string.Empty;
+            into[$"{name}|{version}"] = new InstalledProgram(name.Trim(), version, k!.GetValue("Publisher")?.ToString() ?? string.Empty);
         }
     }
 }

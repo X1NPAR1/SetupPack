@@ -1,23 +1,119 @@
-using System.Text;
+using System.ComponentModel;
+using System.IO;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using System.Windows.Threading;
+using SetupPack.App.ViewModels;
+using SetupPack.Performance;
 
 namespace SetupPack.App;
 
-/// <summary>
-/// Interaction logic for MainWindow.xaml
-/// </summary>
 public partial class MainWindow : Window
 {
+    private readonly MainViewModel _vm = new();
+
     public MainWindow()
     {
         InitializeComponent();
+        DataContext = _vm;
+        Loaded += async (_, _) =>
+        {
+            await _vm.LoadAsync();
+            if (App.ScreenshotDir is not null)
+            {
+                await CaptureAllAsync(App.ScreenshotDir);
+                Application.Current.Shutdown();
+            }
+        };
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        // Keep running in the tray while FPS monitoring is on.
+        if (_vm.Monitoring && App.ScreenshotDir is null)
+        {
+            e.Cancel = true;
+            Hide();
+            TrayNotifier.Show("SetupPack", Loc.T("Perf.Monitor"));
+        }
+
+        base.OnClosing(e);
+    }
+
+    /// <summary>Renders every page to PNG (used for the README). No system changes are made in this mode.</summary>
+    private async Task CaptureAllAsync(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        var lang = Loc.I.Language;
+        _vm.Sessions.Insert(0, new SessionViewModel(DemoSession()));
+        _vm.SelectedSession = _vm.Sessions[0];
+
+        foreach (var page in new[] { "Dashboard", "System", "Apps", "Optimize", "Performance", "Backup", "Settings" })
+        {
+            _vm.Page = page;
+            if (page == "Optimize")
+            {
+                await _vm.PreviewTweaksCommand.ExecuteAsync(null);
+            }
+
+            await SaveAsync(Path.Combine(dir, $"{lang}-{page.ToLowerInvariant()}.png"));
+        }
+
+        // Progress + results with a simulated installer (no system changes in screenshot mode).
+        _vm.Installer = new SimulatedInstaller();
+        foreach (var a in _vm.Apps.Where(a => !a.IsInstalled).Take(9))
+        {
+            a.IsSelected = true;
+        }
+
+        var run = _vm.RunAsync(install: true, tweaks: true);
+        await Task.Delay(1900);
+        await SaveAsync(Path.Combine(dir, $"{lang}-progress.png"));
+        await run;
+        _vm.Page = "Results";
+        await SaveAsync(Path.Combine(dir, $"{lang}-results.png"));
+    }
+
+    private async Task SaveAsync(string path)
+    {
+        await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+        await Task.Delay(350);
+        UpdateLayout();
+        var dpi = VisualTreeHelper.GetDpi(this);
+        var root = (FrameworkElement)Content;
+        var bmp = new RenderTargetBitmap(
+            (int)(root.ActualWidth * dpi.DpiScaleX), (int)(root.ActualHeight * dpi.DpiScaleY), 96 * dpi.DpiScaleX, 96 * dpi.DpiScaleY, PixelFormats.Pbgra32);
+        var bg = new DrawingVisual();
+        using (var dc = bg.RenderOpen())
+        {
+            dc.DrawRectangle((Brush)FindResource("Bg"), null, new Rect(0, 0, root.ActualWidth, root.ActualHeight));
+        }
+
+        bmp.Render(bg);
+        bmp.Render(root);
+        var enc = new PngBitmapEncoder();
+        enc.Frames.Add(BitmapFrame.Create(bmp));
+        await using var fs = File.Create(path);
+        enc.Save(fs);
+    }
+
+    /// <summary>Synthetic session shown only in screenshot mode, clearly named "Demo Game".</summary>
+    private static GameSession DemoSession()
+    {
+        var rnd = new Random(7);
+        var samples = new List<MetricSample>();
+        var frames = new List<double>();
+        for (var i = 0; i < 300; i++)
+        {
+            var chromeSpike = i % 37 == 0;
+            var fps = chromeSpike ? 55 + rnd.Next(15) : 160 + rnd.Next(25);
+            frames.AddRange(Enumerable.Repeat(1000.0 / fps, fps / 10));
+            samples.Add(new MetricSample(i, fps, 35, chromeSpike ? 97 : 70, chromeSpike ? 70 : 90, 70, 72, 4400, 60, 55, 10, chromeSpike, chromeSpike ? "chrome" : "Discord", chromeSpike ? 42 : 3));
+        }
+
+        var stats = FrameStats.From(frames);
+        var ctx = new SessionContext("Demo Game", 165, false, false, false, false, 40);
+        return new GameSession("Demo Game", DateTime.Now.AddHours(-2), DateTime.Now.AddMinutes(-5), stats, samples, Analyzer.Analyze(samples, stats, ctx));
     }
 }

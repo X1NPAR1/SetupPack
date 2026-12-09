@@ -1,0 +1,186 @@
+using System.Globalization;
+using System.IO;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Data;
+using System.Windows.Media;
+using SetupPack.Installer;
+
+namespace SetupPack.App;
+
+/// <summary>Per-user settings in %APPDATA%\SetupPack\settings.json.</summary>
+public static class Settings
+{
+    private static readonly string FilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SetupPack", "settings.json");
+
+    public static string? Get(string key)
+    {
+        try
+        {
+            return File.Exists(FilePath) && JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(FilePath)) is { } d && d.TryGetValue(key, out var v) ? v : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    public static void Save(string key, string value)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        var d = File.Exists(FilePath) ? JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(FilePath)) ?? [] : [];
+        d[key] = value;
+        File.WriteAllText(FilePath, JsonSerializer.Serialize(d));
+    }
+}
+
+/// <summary>System-tray icon with a balloon for session summaries.</summary>
+public static class TrayNotifier
+{
+    private static System.Windows.Forms.NotifyIcon? _icon;
+
+    public static void Init(Action open, Action exit)
+    {
+        _icon = new System.Windows.Forms.NotifyIcon
+        {
+            Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!),
+            Text = "SetupPack",
+            Visible = true,
+            ContextMenuStrip = new System.Windows.Forms.ContextMenuStrip(),
+        };
+        _icon.ContextMenuStrip.Items.Add("SetupPack", null, (_, _) => open());
+        _icon.ContextMenuStrip.Items.Add(Loc.T("Nav.Performance"), null, (_, _) => open());
+        _icon.ContextMenuStrip.Items.Add("Exit / Çıkış", null, (_, _) => exit());
+        _icon.DoubleClick += (_, _) => open();
+    }
+
+    public static void Show(string title, string text) => _icon?.ShowBalloonTip(8000, title, text, System.Windows.Forms.ToolTipIcon.Info);
+
+    public static void Dispose() => _icon?.Dispose();
+}
+
+/// <summary>Simulated installer used only in screenshot mode to render the progress UI without touching the system.</summary>
+public sealed class SimulatedInstaller : IPackageInstaller
+{
+    public async Task<WingetResult> InstallAsync(string wingetId, string? extraArgs, Action<double, double>? progress, CancellationToken ct)
+    {
+        const double total = 40;
+        for (var mb = 0.0; mb <= total; mb += 4)
+        {
+            progress?.Invoke(mb, total);
+            await Task.Delay(60, ct);
+        }
+
+        return new WingetResult(WingetOutcome.Installed, 0, string.Empty);
+    }
+}
+
+public sealed class BoolToVisibility : IValueConverter
+{
+    public bool Invert { get; set; }
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var b = value switch { bool x => x, int i => i > 0, string s => s.Length > 0, null => false, _ => true };
+        return b ^ Invert ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+public sealed class EqualsToVisibility : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        string.Equals(value?.ToString(), parameter?.ToString(), StringComparison.Ordinal) ? Visibility.Visible : Visibility.Collapsed;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+public sealed class EqualsToBool : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        string.Equals(value?.ToString(), parameter?.ToString(), StringComparison.Ordinal);
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is true ? parameter : Binding.DoNothing;
+}
+
+public sealed class NotBool : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is not true;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => value is not true;
+}
+
+/// <summary>Visible while 0 &lt; percent &lt; 100.</summary>
+public sealed class PercentVisibility : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is double d && d > 0 && d < 100 ? Visibility.Visible : Visibility.Collapsed;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+/// <summary>True when both bound values are equal strings (radio button selection from a list).</summary>
+public sealed class MatchConverter : IMultiValueConverter
+{
+    public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture) =>
+        values.Length == 2 && string.Equals(values[0]?.ToString(), values[1]?.ToString(), StringComparison.Ordinal);
+
+    public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+/// <summary>Maps a status/risk/severity token to a brush key from Theme.xaml.</summary>
+public sealed class StatusBrush : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var s = value?.ToString() ?? string.Empty;
+        var key = s switch
+        {
+            "Low" or "Info" or "Completed" or "✓" or "✓=" => "Ok",
+            "Medium" or "Warning" or "↷" or "Skipped" or "Downloading" or "Installing" => "Warn",
+            "High" or "Critical" or "✗" or "Failed" => "Err",
+            _ when s.StartsWith('✓') => "Ok",
+            _ => "Muted",
+        };
+        if (parameter as string == "soft")
+        {
+            key = key == "Muted" ? "CardHover" : key + "Soft";
+        }
+
+        return Application.Current.FindResource(key) as Brush ?? Brushes.Gray;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+/// <summary>Converts a percent (0-100) and an available width into a pixel width.</summary>
+public sealed class PercentWidth : IMultiValueConverter
+{
+    public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture) =>
+        values.Length == 2 && values[0] is double p && values[1] is double w ? Math.Max(0, w * Math.Clamp(p, 0, 100) / 100) : 0.0;
+
+    public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+/// <summary>Turns a FPS series into a polyline for a small chart (width 600, height 140).</summary>
+public sealed class SeriesToPoints : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var pts = new PointCollection();
+        if (value is IReadOnlyList<double> s && s.Count > 1)
+        {
+            var max = Math.Max(1, s.Max() * 1.1);
+            for (var i = 0; i < s.Count; i++)
+            {
+                pts.Add(new Point(i * 600.0 / (s.Count - 1), 140 - (s[i] / max * 140)));
+            }
+        }
+
+        return pts;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}

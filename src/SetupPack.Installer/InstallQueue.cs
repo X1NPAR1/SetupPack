@@ -52,7 +52,7 @@ public sealed class InstallQueue(IPackageInstaller installer, Func<IReadOnlyList
 
     public TimeSpan BaseDelay { get; init; } = TimeSpan.FromSeconds(2);
 
-    public ProgressTracker Tracker { get; } = new();
+    public ProgressTracker Tracker { get; init; } = new();
 
     public List<InstallJob> Jobs { get; } = [];
 
@@ -69,8 +69,21 @@ public sealed class InstallQueue(IPackageInstaller installer, Func<IReadOnlyList
     }
 
     public static bool IsInstalled(AppItem item, IReadOnlyList<string> installed) =>
-        item.Detect is { Length: > 0 } pattern
-        && installed.Any(n => Regex.IsMatch(n, pattern, RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1)));
+        (item.Detect is { Length: > 0 } pattern
+            && installed.Any(n => Regex.IsMatch(n, pattern, RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1))))
+        || (item.DetectFile is { Length: > 0 } file && PathExists(file));
+
+    public static bool PathExists(string pattern)
+    {
+        var path = Environment.ExpandEnvironmentVariables(pattern);
+        if (!path.Contains('*', StringComparison.Ordinal))
+        {
+            return File.Exists(path) || Directory.Exists(path);
+        }
+
+        var dir = Path.GetDirectoryName(path)!;
+        return Directory.Exists(dir) && Directory.EnumerateFileSystemEntries(dir, Path.GetFileName(path)).Any();
+    }
 
     public async Task RunAsync(CancellationToken ct)
     {

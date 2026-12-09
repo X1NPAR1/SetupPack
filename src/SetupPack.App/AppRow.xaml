@@ -1,0 +1,29 @@
+<UserControl x:Class="SetupPack.App.AppRow"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Margin="0,0,10,6" Padding="10,8" CornerRadius="8" Background="{StaticResource Bg}">
+        <DockPanel>
+            <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsSelected}" IsEnabled="{Binding IsInstalled, Converter={StaticResource NotBoolConv}}" Margin="0,0,10,0"/>
+            <Border DockPanel.Dock="Left" Width="30" Height="30" CornerRadius="7" Background="{StaticResource AccentSoft}" Margin="0,0,10,0">
+                <TextBlock Text="{Binding Initials}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <Border DockPanel.Dock="Right" Style="{StaticResource Pill}" Background="{Binding Status, Converter={StaticResource StatusBrush}, ConverterParameter=soft}">
+                <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{Binding Status, Converter={StaticResource StatusBrush}}"/>
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                <Grid Height="3" Margin="0,4,0,0" Background="{StaticResource Line}" x:Name="track" Visibility="{Binding Percent, Converter={StaticResource PctVis}}">
+                    <Border HorizontalAlignment="Left" Background="{StaticResource Brand}">
+                        <Border.Width>
+                            <MultiBinding Converter="{StaticResource PercentWidth}">
+                                <Binding Path="Percent"/>
+                                <Binding Path="ActualWidth" ElementName="track"/>
+                            </MultiBinding>
+                        </Border.Width>
+                    </Border>
+                </Grid>
+                <TextBlock Text="{Binding Detail}" Style="{StaticResource Mut}" FontSize="10.5" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Visibility="{Binding Detail, Converter={StaticResource Vis}}"/>
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</UserControl>

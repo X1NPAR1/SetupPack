@@ -9,10 +9,12 @@ OKÃ¢â€ â€™devam (%90+ kÃƒÂ¼ÃƒÂ§ÃƒÂ¼k adÃ„Â±m) | STOP
 - [x] Faz 2 core+detection+backup (21 test)
 - [x] Faz 3 installer (38 test, gerÃ§ek 7-Zip kur/kaldÄ±r OK)
 - [x] Faz 4 tweak motoru (46 test; gerçek HKCU uygula/geri al diff=0)
-- [ ] Faz 5 performance+reporting
+- [x] Faz 5 performance+reporting (55 test)
+- [ ] Faz 6 WPF UI + ekran görüntüleri
 
 
 ## Ertelenen (yÃ¶netici gerekli, kullanÄ±cÄ± dÃ¶nÃ¼nce tek UAC): gerÃ§ek tweak apply/revert diff, restore point, setup kur/kaldÄ±r testi. KullanÄ±cÄ± dÄ±ÅŸarÄ±da â€” UAC aÃ§ma!
 
 - Proje adÄ± SetupPack olarak deÄŸiÅŸtirildi (kullanÄ±cÄ± isteÄŸi). Eski F:\kurulum\XNPForge klasÃ¶rÃ¼ VS Code kilidi yÃ¼zÃ¼nden kaldÄ±, sonda silinecek. GitHub repo: X1NPAR1/SetupPack.
+
 
