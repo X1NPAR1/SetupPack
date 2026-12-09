@@ -4,6 +4,10 @@
     <ProjectReference Include="..\SetupPack.Core\SetupPack.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="8.0.1" />
+  </ItemGroup>
+
   <PropertyGroup>
     
     <ImplicitUsings>enable</ImplicitUsings>

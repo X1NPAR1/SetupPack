@@ -1,16 +1,18 @@
-# SetupPack ilerleme
+﻿# SetupPack ilerleme
 Plan: C:\Users\krmkr\.claude\plans\prompt-md-dosyas-n-oku-profesyonel-inherited-dragon.md
-## Limit kuralÄ± (usage-guard)
-Her faz baÅŸÄ±nda + uzun adÄ±m Ã¶ncesi/sonrasÄ±: `powershell -NoProfile -File .claude/skills/usage-guard/scripts/cli-usage.ps1` (USAGE_GUARD_DIR=F:\kurulum\SetupPack\.claude)
-OKâ†’devam (%90+ kÃ¼Ã§Ã¼k adÄ±m) | STOPâ†’adÄ±mÄ± bitir, commit, bu dosyayÄ± gÃ¼ncelle, arka planda `sleep <sn>; echo "KaldÄ±ÄŸÄ±n yerden profesyonel bir ÅŸekilde devam et"` | UNKNOWNâ†’bildir.
+## Limit kuralÃ„Â± (usage-guard)
+Her faz baÃ…Å¸Ã„Â±nda + uzun adÃ„Â±m ÃƒÂ¶ncesi/sonrasÃ„Â±: `powershell -NoProfile -File .claude/skills/usage-guard/scripts/cli-usage.ps1` (USAGE_GUARD_DIR=F:\kurulum\SetupPack\.claude)
+OKÃ¢â€ â€™devam (%90+ kÃƒÂ¼ÃƒÂ§ÃƒÂ¼k adÃ„Â±m) | STOPÃ¢â€ â€™adÃ„Â±mÃ„Â± bitir, commit, bu dosyayÃ„Â± gÃƒÂ¼ncelle, arka planda `sleep <sn>; echo "KaldÃ„Â±Ã„Å¸Ã„Â±n yerden profesyonel bir Ã…Å¸ekilde devam et"` | UNKNOWNÃ¢â€ â€™bildir.
 ## Durum
 - [x] Faz 0: usage-guard kuruldu (5%)
 - [x] Faz 1 iskelet
 - [x] Faz 2 core+detection+backup (21 test)
-- [x] Faz 3 installer (38 test, gerçek 7-Zip kur/kaldır OK)
-- [ ] Faz 4 tweak motoru
+- [x] Faz 3 installer (38 test, gerÃ§ek 7-Zip kur/kaldÄ±r OK)
+- [x] Faz 4 tweak motoru (46 test; gerçek HKCU uygula/geri al diff=0)
+- [ ] Faz 5 performance+reporting
 
 
-## Ertelenen (yönetici gerekli, kullanıcı dönünce tek UAC): gerçek tweak apply/revert diff, restore point, setup kur/kaldır testi. Kullanıcı dışarıda — UAC açma!
+## Ertelenen (yÃ¶netici gerekli, kullanÄ±cÄ± dÃ¶nÃ¼nce tek UAC): gerÃ§ek tweak apply/revert diff, restore point, setup kur/kaldÄ±r testi. KullanÄ±cÄ± dÄ±ÅŸarÄ±da â€” UAC aÃ§ma!
 
-- Proje adı SetupPack olarak değiştirildi (kullanıcı isteği). Eski F:\kurulum\XNPForge klasörü VS Code kilidi yüzünden kaldı, sonda silinecek. GitHub repo: X1NPAR1/SetupPack.
+- Proje adÄ± SetupPack olarak deÄŸiÅŸtirildi (kullanÄ±cÄ± isteÄŸi). Eski F:\kurulum\XNPForge klasÃ¶rÃ¼ VS Code kilidi yÃ¼zÃ¼nden kaldÄ±, sonda silinecek. GitHub repo: X1NPAR1/SetupPack.
+
