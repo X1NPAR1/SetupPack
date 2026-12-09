@@ -592,6 +592,7 @@ public partial class MainViewModel : ObservableObject
 
         LoadHistory();
         LoadProfiles();
+        LoadStartup();
         RefreshRunning();
         Profile = ProfileOptions.Contains(DefaultProfile) ? DefaultProfile : report.Hardware.IsLaptop ? "laptop" : "balanced";
         ApplyProfileSelection();

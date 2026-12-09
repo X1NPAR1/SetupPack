@@ -554,6 +554,34 @@
                         <ColumnDefinition Width="2*"/>
                     </Grid.ColumnDefinitions>
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                    <Border Style="{StaticResource CardBorder}" Padding="14,12">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,6">
+                                <Button DockPanel.Dock="Right" Command="{Binding LoadStartupCommand}" Padding="8,4" ToolTip="{Binding L[Gm.Refresh]}"><TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="12"/></Button>
+                                <TextBlock Style="{StaticResource Mut}" FontWeight="SemiBold" VerticalAlignment="Center"><Run Text="{Binding L[St.Title], Mode=OneWay}"/><Run Text="  ("/><Run Text="{Binding StartupEnabledCount, Mode=OneWay}"/><Run Text=" / "/><Run Text="{Binding StartupItems.Count, Mode=OneWay}"/><Run Text=")"/></TextBlock>
+                            </DockPanel>
+                            <TextBlock Text="{Binding L[St.Desc]}" Style="{StaticResource Mut}" Margin="0,0,0,6"/>
+                            <TextBlock Text="{Binding StartupStatus}" FontWeight="SemiBold" Foreground="{StaticResource Ok}" Margin="0,0,0,6" Visibility="{Binding StartupStatus, Converter={StaticResource Vis}}"/>
+                            <ItemsControl ItemsSource="{Binding StartupItems}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,8">
+                                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Enabled}" Command="{Binding DataContext.ToggleStartupCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                                <DockPanel>
+                                                    <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="22" Height="22" Margin="0,0,10,0"/>
+                                                    <StackPanel>
+                                                        <TextBlock FontWeight="SemiBold"><Run Text="{Binding Name, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Source, Mode=OneWay}" FontWeight="Normal" FontSize="11" Foreground="{StaticResource Muted}"/></TextBlock>
+                                                        <TextBlock Text="{Binding Command}" Style="{StaticResource Mut}" FontSize="11" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </CheckBox>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
                         <ItemsControl ItemsSource="{Binding TweakGroups}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -584,6 +612,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                    </StackPanel>
                     </ScrollViewer>
                     <Border Grid.Column="2" Style="{StaticResource CardBorder}" VerticalAlignment="Stretch">
                         <DockPanel>

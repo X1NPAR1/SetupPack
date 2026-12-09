@@ -71,7 +71,7 @@ public partial class MainViewModel
         AppHost.Tweaks.Tweaks.Concat(AppProfiles.SelectMany(p => AppProfileTweaks.Build(p.ToProfile() with
         {
             GpuHighPerformance = true, DisableFullscreenOptimizations = true, HighPriority = true, NetworkPriority = true, DefenderExclusion = true,
-        }))).ToList();
+        }))).Concat(StartupTweakDefs).ToList();
 
     public void LoadProfiles()
     {
