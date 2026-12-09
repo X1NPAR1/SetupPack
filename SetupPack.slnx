@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SetupPack.App/SetupPack.App.csproj" />
+    <Project Path="src/SetupPack.Backup/SetupPack.Backup.csproj" />
+    <Project Path="src/SetupPack.Core/SetupPack.Core.csproj" />
+    <Project Path="src/SetupPack.Detection/SetupPack.Detection.csproj" />
+    <Project Path="src/SetupPack.Installer/SetupPack.Installer.csproj" />
+    <Project Path="src/SetupPack.Performance/SetupPack.Performance.csproj" />
+    <Project Path="src/SetupPack.Reporting/SetupPack.Reporting.csproj" />
+    <Project Path="src/SetupPack.Tweaks/SetupPack.Tweaks.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SetupPack.Tests/SetupPack.Tests.csproj" />
+  </Folder>
+</Solution>

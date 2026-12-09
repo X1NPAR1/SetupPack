@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\SetupPack.Backup\SetupPack.Backup.csproj" />
+    <ProjectReference Include="..\SetupPack.Core\SetupPack.Core.csproj" />
+    <ProjectReference Include="..\SetupPack.Detection\SetupPack.Detection.csproj" />
+    <ProjectReference Include="..\SetupPack.Installer\SetupPack.Installer.csproj" />
+    <ProjectReference Include="..\SetupPack.Performance\SetupPack.Performance.csproj" />
+    <ProjectReference Include="..\SetupPack.Reporting\SetupPack.Reporting.csproj" />
+    <ProjectReference Include="..\SetupPack.Tweaks\SetupPack.Tweaks.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+</Project>
