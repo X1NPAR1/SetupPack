@@ -14,6 +14,8 @@ public enum WingetOutcome
 
 public sealed record WingetResult(WingetOutcome Outcome, int ExitCode, string Log);
 
+public sealed record UpgradeItem(string Name, string Id, string Version, string Available);
+
 /// <summary>
 /// Thin wrapper over the winget CLI. winget downloads from the manifest's official URL and checks the
 /// installer SHA256 from the manifest before running it, so every install is hash-verified.
@@ -125,6 +127,73 @@ public sealed partial class WingetClient(IProcessRunner runner)
         {
             return 0;
         }
+    }
+
+    /// <summary>Installed packages with a newer version available ("winget upgrade").</summary>
+    public async Task<List<UpgradeItem>> ListUpgradesAsync(CancellationToken ct = default)
+    {
+        var r = await runner.RunAsync("winget", $"upgrade --include-unknown {Common}", null, ct).ConfigureAwait(false);
+        return ParseUpgrades(r.StdOut);
+    }
+
+    public async Task<WingetResult> UpgradeAsync(string wingetId, Action<double, double>? progress, CancellationToken ct = default)
+    {
+        var r = await runner.RunAsync("winget", $"upgrade --id {wingetId} -e --silent --accept-package-agreements {Common}", line => ParseProgress(line, progress), ct).ConfigureAwait(false);
+        return new WingetResult(Classify(r.ExitCode), r.ExitCode, r.StdOut + r.StdErr);
+    }
+
+    /// <summary>
+    /// Parses winget's table output in any UI language: the header line above the "-----" line gives the
+    /// column start positions; rows are cut at those positions. Footer lines ("N upgrades available") are skipped.
+    /// </summary>
+    public static List<UpgradeItem> ParseUpgrades(string output)
+    {
+        var lines = output.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\r", "\n", StringComparison.Ordinal).Split('\n')
+            .Select(l => l.TrimEnd())
+            .Select(l => l.Contains('█', StringComparison.Ordinal) || l.Contains('▒', StringComparison.Ordinal) ? string.Empty : l)
+            .Where(l => l.Length > 0)
+            .ToList();
+        var dash = lines.FindIndex(l => l.Length > 20 && l.All(c => c == '-'));
+        if (dash < 1)
+        {
+            return [];
+        }
+
+        var header = lines[dash - 1];
+        var starts = new List<int>();
+        for (var i = 0; i < header.Length; i++)
+        {
+            if (header[i] != ' ' && (i == 0 || header[i - 1] == ' '))
+            {
+                starts.Add(i);
+            }
+        }
+
+        if (starts.Count < 4)
+        {
+            return [];
+        }
+
+        var result = new List<UpgradeItem>();
+        foreach (var line in lines.Skip(dash + 1))
+        {
+            if (line.Length < starts[3] + 1)
+            {
+                continue; // footer / notes
+            }
+
+            string Col(int c) => line.Length <= starts[c] ? string.Empty
+                : (c + 1 < starts.Count ? line[starts[c]..Math.Min(line.Length, starts[c + 1])] : line[starts[c]..]).Trim();
+            var id = Col(1);
+            if (id.Length == 0 || id.Contains(' ', StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            result.Add(new UpgradeItem(Col(0).TrimEnd('…'), id, Col(2), Col(3)));
+        }
+
+        return result;
     }
 
     public async Task<WingetResult> UninstallAsync(string wingetId, CancellationToken ct = default)

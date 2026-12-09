@@ -14,9 +14,18 @@ public enum InstallStatus
     Cancelled,
 }
 
-public sealed class InstallJob(AppItem item)
+public enum JobKind
+{
+    Install,
+    Upgrade,
+    Uninstall,
+}
+
+public sealed class InstallJob(AppItem item, JobKind kind = JobKind.Install)
 {
     public AppItem Item { get; } = item;
+
+    public JobKind Kind { get; } = kind;
 
     public InstallStatus Status { get; set; } = InstallStatus.Pending;
 
@@ -32,12 +41,21 @@ public sealed class InstallJob(AppItem item)
 public interface IPackageInstaller
 {
     Task<WingetResult> InstallAsync(string wingetId, string? extraArgs, Action<double, double>? progress, CancellationToken ct);
+
+    Task<WingetResult> UpgradeAsync(string wingetId, Action<double, double>? progress, CancellationToken ct) => InstallAsync(wingetId, null, progress, ct);
+
+    Task<WingetResult> UninstallAsync(string wingetId, CancellationToken ct) => Task.FromResult(new WingetResult(WingetOutcome.Installed, 0, string.Empty));
 }
 
 public sealed class WingetPackageInstaller(WingetClient client) : IPackageInstaller
 {
     public Task<WingetResult> InstallAsync(string wingetId, string? extraArgs, Action<double, double>? progress, CancellationToken ct)
         => client.InstallAsync(wingetId, extraArgs, progress, ct);
+
+    public Task<WingetResult> UpgradeAsync(string wingetId, Action<double, double>? progress, CancellationToken ct)
+        => client.UpgradeAsync(wingetId, progress, ct);
+
+    public Task<WingetResult> UninstallAsync(string wingetId, CancellationToken ct) => client.UninstallAsync(wingetId, ct);
 }
 
 /// <summary>
@@ -87,6 +105,17 @@ public sealed class InstallQueue(IPackageInstaller installer, Func<IReadOnlyList
         {
             Jobs.Add(new InstallJob(item));
             Tracker.Add(item.Id, item.SizeMb);
+        }
+    }
+
+    /// <summary>Queues upgrades or uninstalls (no dependency ordering; never skipped as "already installed").</summary>
+    public void PlanOperations(IEnumerable<AppItem> items, JobKind kind)
+    {
+        Jobs.Clear();
+        foreach (var item in items)
+        {
+            Jobs.Add(new InstallJob(item, kind));
+            Tracker.Add(item.Id, kind == JobKind.Uninstall ? 5 : item.SizeMb);
         }
     }
 
@@ -248,7 +277,7 @@ public sealed class InstallQueue(IPackageInstaller installer, Func<IReadOnlyList
                 break;
             }
 
-            if (IsInstalled(job.Item, installed))
+            if (job.Kind == JobKind.Install && IsInstalled(job.Item, installed))
             {
                 Update(job, InstallStatus.Skipped, 1, "Zaten kurulu / Already installed");
                 continue;
@@ -295,7 +324,7 @@ public sealed class InstallQueue(IPackageInstaller installer, Func<IReadOnlyList
         for (job.Attempts = 1; job.Attempts <= MaxAttempts; job.Attempts++)
         {
             Update(job, InstallStatus.Downloading, 0, string.Empty);
-            var result = await installer.InstallAsync(job.Item.WingetId, ArgsFor(job.Item, InstallRoot), (done, total) =>
+            Action<double, double> onProgress = (done, total) =>
             {
                 var frac = total <= 0 ? 0 : done / total;
                 if (frac >= 1 && job.Status == InstallStatus.Downloading)
@@ -305,7 +334,18 @@ public sealed class InstallQueue(IPackageInstaller installer, Func<IReadOnlyList
 
                 var overall = job.Status == InstallStatus.Installing ? DownloadShare + ((1 - DownloadShare) * 0.5) : frac * DownloadShare;
                 Update(job, job.Status, overall, total == 100 ? $"%{done:0}" : $"{done:0.0} / {total:0.0} MB");
-            }, ct).ConfigureAwait(false);
+            };
+            if (job.Kind == JobKind.Uninstall)
+            {
+                Update(job, InstallStatus.Installing, 0.5, "Kaldırılıyor / Uninstalling");
+            }
+
+            var result = job.Kind switch
+            {
+                JobKind.Upgrade => await installer.UpgradeAsync(job.Item.WingetId, onProgress, ct).ConfigureAwait(false),
+                JobKind.Uninstall => await installer.UninstallAsync(job.Item.WingetId, ct).ConfigureAwait(false),
+                _ => await installer.InstallAsync(job.Item.WingetId, ArgsFor(job.Item, InstallRoot), onProgress, ct).ConfigureAwait(false),
+            };
 
             switch (result.Outcome)
             {
