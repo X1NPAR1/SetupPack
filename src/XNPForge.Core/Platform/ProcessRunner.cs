@@ -13,36 +13,11 @@ public sealed class ProcessRunner : IProcessRunner
         CancellationToken cancellationToken = default)
     {
         using var process = new Process { StartInfo = CreateStartInfo(fileName, arguments) };
-        var stdout = new StringBuilder();
-        var stderr = new StringBuilder();
-        process.OutputDataReceived += (_, e) =>
-        {
-            if (e.Data is null)
-            {
-                return;
-            }
-
-            lock (stdout)
-            {
-                stdout.AppendLine(e.Data);
-            }
-
-            onOutput?.Invoke(e.Data);
-        };
-        process.ErrorDataReceived += (_, e) =>
-        {
-            if (e.Data is not null)
-            {
-                lock (stderr)
-                {
-                    stderr.AppendLine(e.Data);
-                }
-            }
-        };
-
         process.Start();
-        process.BeginOutputReadLine();
-        process.BeginErrorReadLine();
+
+        // winget and other CLIs redraw progress with '\r', so split on both '\r' and '\n'.
+        var stdoutTask = ReadSegmentsAsync(process.StandardOutput, onOutput);
+        var stderrTask = process.StandardError.ReadToEndAsync(CancellationToken.None);
         try
         {
             await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
@@ -61,7 +36,9 @@ public sealed class ProcessRunner : IProcessRunner
             throw;
         }
 
-        return new ProcessResult(process.ExitCode, stdout.ToString(), stderr.ToString());
+        var stdout = await stdoutTask.ConfigureAwait(false);
+        var stderr = await stderrTask.ConfigureAwait(false);
+        return new ProcessResult(process.ExitCode, stdout, stderr);
     }
 
     public static ProcessResult RunSync(string fileName, string arguments)
@@ -71,6 +48,41 @@ public sealed class ProcessRunner : IProcessRunner
         var errTask = process.StandardError.ReadToEndAsync();
         process.WaitForExit();
         return new ProcessResult(process.ExitCode, outTask.Result, errTask.Result);
+    }
+
+    private static async Task<string> ReadSegmentsAsync(StreamReader reader, Action<string>? onSegment)
+    {
+        var all = new StringBuilder();
+        var segment = new StringBuilder();
+        var buffer = new char[1024];
+        int read;
+        while ((read = await reader.ReadAsync(buffer).ConfigureAwait(false)) > 0)
+        {
+            all.Append(buffer, 0, read);
+            for (var i = 0; i < read; i++)
+            {
+                var c = buffer[i];
+                if (c is '\r' or '\n')
+                {
+                    if (segment.Length > 0)
+                    {
+                        onSegment?.Invoke(segment.ToString());
+                        segment.Clear();
+                    }
+                }
+                else
+                {
+                    segment.Append(c);
+                }
+            }
+        }
+
+        if (segment.Length > 0)
+        {
+            onSegment?.Invoke(segment.ToString());
+        }
+
+        return all.ToString();
     }
 
     private static ProcessStartInfo CreateStartInfo(string fileName, string arguments) => new(fileName, arguments)
