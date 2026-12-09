@@ -62,3 +62,4 @@ Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: WizardSilen
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
+Type: dirifempty; Name: "{app}"

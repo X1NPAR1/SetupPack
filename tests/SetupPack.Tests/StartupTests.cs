@@ -183,3 +183,14 @@ public class UnsupportedHardwareTests
         File.Delete(db);
     }
 }
+
+public class MsixDetectionTests
+{
+    [Fact]
+    [Trait("Category", "RealMachine")]
+    public void Store_packages_are_listed_for_detection()
+    {
+        var names = SetupPack.Detection.InstalledSoftware.List();
+        names.Should().Contain(p => p.Publisher == "MSIX", "Store/MSIX apps must be visible to detection");
+    }
+}

@@ -15,7 +15,31 @@ public static class InstalledSoftware
         Collect(RegistryHive.LocalMachine, RegistryView.Registry64, result);
         Collect(RegistryHive.LocalMachine, RegistryView.Registry32, result);
         Collect(RegistryHive.CurrentUser, RegistryView.Registry64, result);
+        CollectPackages(result);
         return result.Values.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>
+    /// MSIX / Store apps (NanaZip, WhatsApp, Xbox, …) have no Uninstall entry. Their package family name
+    /// (e.g. "40174MouriNaruto.NanaZip_…") is listed so detection patterns still match.
+    /// </summary>
+    private static void CollectPackages(Dictionary<string, InstalledProgram> into)
+    {
+        const string Repo = @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages";
+        using var key = Registry.CurrentUser.OpenSubKey(Repo);
+        if (key is null)
+        {
+            return;
+        }
+
+        foreach (var full in key.GetSubKeyNames())
+        {
+            var name = full.Split('_')[0];
+            var dot = name.IndexOf('.', StringComparison.Ordinal);
+            var friendly = dot > 0 ? name[(dot + 1)..] : name; // "40174MouriNaruto.NanaZip" -> "NanaZip"
+            into.TryAdd($"pkg|{name}", new InstalledProgram(friendly, full.Split('_').ElementAtOrDefault(1) ?? string.Empty, "MSIX"));
+            into.TryAdd($"pkgfull|{name}", new InstalledProgram(name, string.Empty, "MSIX"));
+        }
     }
 
     private static void Collect(RegistryHive hive, RegistryView view, Dictionary<string, InstalledProgram> into)

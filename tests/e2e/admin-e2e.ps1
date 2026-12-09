@@ -34,7 +34,7 @@ function Snapshot {
     }
     $o.Programs = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -EA SilentlyContinue | % DisplayName | ? { $_ } | Sort-Object) -join '|'
     $o.SetupPackKey = "$(Test-Path 'HKLM:\SOFTWARE\SetupPack')"
-    $o.ProgramFiles = "$(Test-Path "$env:ProgramFiles\SetupPack")"
+    $o.ProgramFiles = "$(@(Get-ChildItem "$env:ProgramFiles\SetupPack" -Recurse -File -Force -EA SilentlyContinue).Count)"
     return $o
 }
 
@@ -81,7 +81,8 @@ $p.WaitForExit()
 for ($i = 0; $i -lt 90 -and (Test-Path "$env:ProgramFiles\SetupPack"); $i++) { Start-Sleep 1 }
 Start-Sleep 2
 $res = [ordered]@{
-    ProgramFiles = Test-Path "$env:ProgramFiles\SetupPack"
+    # files, not the folder: an empty folder can briefly stay locked by Search/Defender on servers
+    ProgramFiles = @(Get-ChildItem "$env:ProgramFiles\SetupPack" -Recurse -File -Force -EA SilentlyContinue).Count -gt 0
     HklmKey      = Test-Path HKLM:\SOFTWARE\SetupPack
     StartMenu    = Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\SetupPack"
     Desktop      = Test-Path "$env:PUBLIC\Desktop\SetupPack.lnk"

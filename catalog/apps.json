@@ -9,7 +9,7 @@
     {"id": "ubisoft", "name": "Ubisoft Connect", "category": "Games", "wingetId": "Ubisoft.Connect", "detect": "Ubisoft Connect", "sizeMb": 120, "popular": true, "diskMb": 600},
     {"id": "battlenet", "name": "Battle.net", "category": "Games", "wingetId": "Blizzard.BattleNet", "detect": "Battle\\.net", "sizeMb": 5, "extraArgs": "--location \"C:\\Program Files (x86)\\Battle.net\"", "popular": true, "diskMb": 700},
     {"id": "gog", "name": "GOG Galaxy", "category": "Games", "wingetId": "GOG.Galaxy", "detect": "GOG GALAXY", "sizeMb": 250, "popular": true, "diskMb": 600},
-    {"id": "xbox", "name": "Xbox", "category": "Games", "wingetId": "9MV0B5HZVK9Z", "detect": "^Xbox$", "sizeMb": 90, "popular": true, "diskMb": 300},
+    {"id": "xbox", "name": "Xbox", "category": "Games", "wingetId": "9MV0B5HZVK9Z", "detect": "^Xbox$|^GamingApp$", "sizeMb": 90, "popular": true, "diskMb": 300},
     {"id": "minecraft", "name": "Minecraft Launcher", "category": "Games", "wingetId": "Mojang.MinecraftLauncher", "detect": "Minecraft Launcher", "sizeMb": 20, "dependsOn": ["java21"], "popular": true, "diskMb": 300},
     {"id": "chrome", "name": "Google Chrome", "category": "Browsers", "wingetId": "Google.Chrome", "detect": "^Google Chrome$", "sizeMb": 110, "popular": true, "diskMb": 500},
     {"id": "firefox", "name": "Mozilla Firefox", "category": "Browsers", "wingetId": "Mozilla.Firefox", "detect": "Mozilla Firefox", "sizeMb": 60, "popular": true, "diskMb": 500},
