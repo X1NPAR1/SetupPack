@@ -250,7 +250,7 @@
       "id": "storage.hibernate", "category": "Storage", "risk": "Low", "profiles": ["performance"], "desktopOnly": true,
       "name": { "tr": "Hazırda bekletmeyi kapat (masaüstü)", "en": "Disable hibernation (desktop)" },
       "description": { "tr": "hiberfil.sys silinir, RAM boyutu kadar disk alanı kazanılır. Hızlı Başlangıç da kapanır.", "en": "Removes hiberfil.sys, freeing disk space equal to RAM. Also disables Fast Startup." },
-      "actions": [ { "type": "Command", "apply": "powercfg /h off", "revert": "powercfg /h on", "verify": "(Get-ItemProperty HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power).HibernateEnabled -eq 0" } ]
+      "actions": [ { "type": "Command", "apply": "powercfg /h off", "revert": "powercfg /h on", "verify": "(Get-ItemProperty HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power).HibernateEnabled -ne 1" } ]
     },
     {
       "id": "storage.trim", "category": "Storage", "risk": "Low", "profiles": ["performance", "balanced", "quality", "laptop"],

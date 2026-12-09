@@ -72,6 +72,7 @@ $relaunched = Get-Process SetupPack -EA SilentlyContinue
 L "app started again after silent update: $([bool]$relaunched)"
 if (-not $relaunched) { Fail 'app was not relaunched after silent update' }
 $relaunched | Stop-Process -Force -EA SilentlyContinue
+for ($i = 0; $i -lt 20 -and (Get-Process SetupPack -EA SilentlyContinue); $i++) { Get-Process SetupPack -EA SilentlyContinue | Stop-Process -Force -EA SilentlyContinue; Start-Sleep 1 }
 Start-Sleep 2
 
 $p = Start-Process "$env:ProgramFiles\SetupPack\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru
@@ -87,7 +88,11 @@ $res = [ordered]@{
     RunValue     = [bool](Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -EA SilentlyContinue).SetupPack
 }
 L "uninstall: exit=$($p.ExitCode) residue=$(($res.GetEnumerator() | % { "$($_.Key)=$($_.Value)" }) -join ' ')"
-if ($p.ExitCode -ne 0 -or ($res.Values -contains $true)) { Fail 'uninstall left residue' }
+if ($p.ExitCode -ne 0 -or ($res.Values -contains $true)) {
+    if ($res.ProgramFiles) { Get-ChildItem "$env:ProgramFiles\SetupPack" -Recurse -Force -EA SilentlyContinue | Select-Object -First 30 | % { L "  left: $($_.FullName)" } }
+    Get-Process | ? { $_.Path -like "$env:ProgramFiles\SetupPack*" } | % { L "  running: $($_.ProcessName) $($_.Id)" }
+    Fail 'uninstall left residue'
+}
 
 # 3) before/after snapshot
 L '--- 3) system state diff ---'
