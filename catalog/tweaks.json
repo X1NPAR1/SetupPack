@@ -1,0 +1,286 @@
+{
+  "profiles": [
+    { "id": "performance", "icon": "🚀", "name": { "tr": "Maksimum Performans", "en": "Maximum Performance" }, "description": { "tr": "En yüksek FPS ve en düşük gecikme. Görsel efektler kapalı, gereksiz Windows özellikleri kapalı.", "en": "Highest FPS and lowest latency. Visual effects and Windows extras off." } },
+    { "id": "balanced", "icon": "⚖", "name": { "tr": "Dengeli (Önerilen)", "en": "Balanced (Recommended)" }, "description": { "tr": "Performans + günlük kullanım konforu. Gizlilik ve oyun ayarları açık, görsel efektler korunur.", "en": "Performance plus everyday comfort. Privacy and gaming tweaks, visuals kept." } },
+    { "id": "quality", "icon": "🎨", "name": { "tr": "Kalite", "en": "Quality" }, "description": { "tr": "Görsel kalite, animasyonlar ve saydamlık açık; yine de gizlilik ve oyun modu ayarlanır.", "en": "Visual quality, animations and transparency on; privacy and game mode still tuned." } },
+    { "id": "laptop", "icon": "🔋", "name": { "tr": "Dizüstü / Pil", "en": "Laptop / Battery" }, "description": { "tr": "Pil ömrü ve sıcaklık. Dengeli güç planı, arka plan uygulamaları kapalı.", "en": "Battery life and thermals. Balanced plan, background apps off." } }
+  ],
+  "tweaks": [
+    {
+      "id": "power.ultimate", "category": "CPU", "risk": "Low", "profiles": ["performance"], "desktopOnly": true,
+      "name": { "tr": "Nihai Performans güç planı", "en": "Ultimate Performance power plan" },
+      "description": { "tr": "Gizli Nihai Performans planını oluşturur ve etkinleştirir. İşlemci boşta düşük frekansa inmez, gecikme azalır. Masaüstü için; daha fazla elektrik tüketir.", "en": "Creates and activates the hidden Ultimate Performance plan. The CPU stays at high clocks, lowering latency. Desktop only; uses more power." },
+      "source": "Microsoft: powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61",
+      "actions": [ { "type": "PowerPlan", "plan": "ultimate" } ]
+    },
+    {
+      "id": "power.high", "category": "CPU", "risk": "Low", "profiles": ["balanced", "quality"], "desktopOnly": true,
+      "name": { "tr": "Yüksek Performans güç planı", "en": "High Performance power plan" },
+      "description": { "tr": "Yüksek Performans planını etkinleştirir. Masaüstünde oyun ve uygulama açılışlarını hızlandırır.", "en": "Activates the High Performance plan for snappier games and apps on desktops." },
+      "source": "Microsoft power plans",
+      "actions": [ { "type": "PowerPlan", "plan": "high" } ]
+    },
+    {
+      "id": "power.balancedplan", "category": "CPU", "risk": "Low", "profiles": ["laptop"],
+      "name": { "tr": "Dengeli güç planı (dizüstü)", "en": "Balanced power plan (laptop)" },
+      "description": { "tr": "Pil ömrü için Dengeli planı kullanır.", "en": "Uses the Balanced plan for battery life." },
+      "actions": [ { "type": "PowerPlan", "plan": "balanced" } ]
+    },
+    {
+      "id": "cpu.minstate", "category": "CPU", "risk": "Low", "profiles": ["performance"], "desktopOnly": true,
+      "name": { "tr": "Minimum işlemci durumu %100 (prizde)", "en": "Minimum processor state 100% (plugged in)" },
+      "description": { "tr": "Prizdeyken işlemcinin frekans düşürmesini engeller, ani yük artışlarında takılmayı azaltır.", "en": "Prevents down-clocking on AC power, reducing stutter on sudden load." },
+      "actions": [ { "type": "PowerSetting", "subgroup": "SUB_PROCESSOR", "setting": "PROCTHROTTLEMIN", "ac": 100, "dc": 5 } ]
+    },
+    {
+      "id": "cpu.coreparking", "category": "CPU", "risk": "Low", "profiles": ["performance", "balanced"], "desktopOnly": true,
+      "name": { "tr": "Çekirdek park etmeyi kapat", "en": "Disable core parking" },
+      "description": { "tr": "Tüm çekirdekler her zaman hazır tutulur; oyunlarda çekirdek uyanma gecikmesi olmaz.", "en": "Keeps all cores unparked so games never wait for a core to wake." },
+      "actions": [ { "type": "PowerSetting", "subgroup": "SUB_PROCESSOR", "setting": "CPMINCORES", "ac": 100, "dc": 100 } ]
+    },
+    {
+      "id": "power.usbsuspend", "category": "CPU", "risk": "Low", "profiles": ["performance", "balanced"], "desktopOnly": true,
+      "name": { "tr": "USB seçici askıya almayı kapat", "en": "Disable USB selective suspend" },
+      "description": { "tr": "Fare, klavye ve kulaklığın uyku nedeniyle kopmasını ve gecikmesini önler.", "en": "Prevents mice, keyboards and headsets from sleeping and lagging." },
+      "actions": [ { "type": "PowerSetting", "subgroup": "2a737441-1930-4402-8d77-b2bebba308a3", "setting": "48e6b7a6-50f5-4782-a5d4-53bb8f07e226", "ac": 0, "dc": 0 } ]
+    },
+    {
+      "id": "power.pcieaspm", "category": "CPU", "risk": "Low", "profiles": ["performance"], "desktopOnly": true,
+      "name": { "tr": "PCIe bağlantı güç yönetimini kapat", "en": "Disable PCIe Link State Power Management" },
+      "description": { "tr": "GPU ve NVMe bağlantısının güç tasarrufuna geçip uyanırken gecikme yaratmasını engeller.", "en": "Stops GPU/NVMe links from entering power-saving states that add wake latency." },
+      "actions": [ { "type": "PowerSetting", "subgroup": "SUB_PCIEXPRESS", "setting": "ASPM", "ac": 0, "dc": 0 } ]
+    },
+    {
+      "id": "cpu.priority", "category": "CPU", "risk": "Medium", "profiles": ["performance"],
+      "name": { "tr": "Ön plan uygulamasına işlemci önceliği", "en": "Foreground CPU priority boost" },
+      "description": { "tr": "Win32PrioritySeparation = 38: odaktaki oyuna kısa ve değişken zaman dilimi verir. Etkisi sisteme göre değişir.", "en": "Win32PrioritySeparation = 38: short, variable quanta favouring the focused game. Effect varies by system." },
+      "source": "Microsoft Docs: Win32PrioritySeparation",
+      "actions": [ { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl", "name": "Win32PrioritySeparation", "value": 38, "kind": "DWord" } ]
+    },
+    {
+      "id": "cpu.mmcss", "category": "CPU", "risk": "Low", "profiles": ["performance", "balanced"],
+      "name": { "tr": "Oyunlar için MMCSS önceliği", "en": "MMCSS priority for games" },
+      "description": { "tr": "Multimedia Class Scheduler'da 'Games' görevine yüksek GPU ve CPU önceliği verir.", "en": "Gives the 'Games' MMCSS task high GPU/CPU priority." },
+      "actions": [
+        { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "GPU Priority", "value": 8, "kind": "DWord" },
+        { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "Priority", "value": 6, "kind": "DWord" },
+        { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "Scheduling Category", "value": "High", "kind": "String" },
+        { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "SystemResponsiveness", "value": 10, "kind": "DWord" }
+      ]
+    },
+
+    {
+      "id": "game.mode", "category": "GPU", "risk": "Low", "profiles": ["performance", "balanced", "quality", "laptop"],
+      "name": { "tr": "Windows Oyun Modu açık", "en": "Windows Game Mode on" },
+      "description": { "tr": "Oyun açıkken Windows Update sürücü kurulumlarını ve bildirimleri erteler, kaynakları oyuna ayırır.", "en": "While gaming, Windows defers driver installs and notifications and prioritises the game." },
+      "actions": [ { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\GameBar", "name": "AutoGameModeEnabled", "value": 1, "kind": "DWord" } ]
+    },
+    {
+      "id": "game.dvr", "category": "GPU", "risk": "Low", "profiles": ["performance", "balanced", "laptop"],
+      "name": { "tr": "Xbox Game DVR arka plan kaydını kapat", "en": "Disable Xbox Game DVR background recording" },
+      "description": { "tr": "Arka planda sürekli video kaydı tutulmasını kapatır; GPU kodlayıcı ve disk yükü azalır.", "en": "Turns off always-on background capture, freeing the GPU encoder and disk." },
+      "actions": [
+        { "type": "Registry", "path": "HKCU\\System\\GameConfigStore", "name": "GameDVR_Enabled", "value": 0, "kind": "DWord" },
+        { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR", "name": "AppCaptureEnabled", "value": 0, "kind": "DWord" }
+      ]
+    },
+    {
+      "id": "gpu.hags", "category": "GPU", "risk": "Low", "profiles": ["performance", "balanced", "quality"], "minBuild": 19041, "needsReboot": true,
+      "name": { "tr": "Donanım hızlandırmalı GPU zamanlaması (HAGS)", "en": "Hardware-accelerated GPU scheduling (HAGS)" },
+      "description": { "tr": "GPU bellek yönetimini ekran kartına bırakır; CPU yükünü ve gecikmeyi azaltır. DLSS Frame Generation için gereklidir. Yeniden başlatma ister.", "en": "Lets the GPU manage its own memory scheduling; lowers CPU overhead and latency. Required for DLSS Frame Generation. Needs reboot." },
+      "source": "Microsoft DirectX blog",
+      "actions": [ { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers", "name": "HwSchMode", "value": 2, "kind": "DWord" } ]
+    },
+    {
+      "id": "gpu.windowedopt", "category": "GPU", "risk": "Low", "profiles": ["performance", "balanced", "quality"], "minBuild": 22000,
+      "name": { "tr": "Pencereli oyunlar için optimizasyonlar", "en": "Optimizations for windowed games" },
+      "description": { "tr": "DX10/11 pencereli oyunlarda flip-model sunum kullanır: daha düşük gecikme, VRR ve Auto HDR desteği.", "en": "Uses flip-model presentation for DX10/11 windowed games: lower latency, VRR and Auto HDR." },
+      "actions": [ { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences", "name": "DirectXUserGlobalSettings", "value": "SwapEffectUpgradeEnable=1;", "kind": "String" } ]
+    },
+
+    {
+      "id": "input.mouseaccel", "category": "Display", "risk": "Low", "profiles": ["performance", "balanced"],
+      "name": { "tr": "Fare hızlandırmayı kapat", "en": "Disable mouse acceleration" },
+      "description": { "tr": "'İşaretçi hassasiyetini artır' kapatılır; nişan alma tutarlı olur. Oturum yeniden açılınca tam etkinleşir.", "en": "Turns off 'Enhance pointer precision' for consistent aim. Fully effective after sign-in." },
+      "actions": [
+        { "type": "Registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseSpeed", "value": "0", "kind": "String" },
+        { "type": "Registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseThreshold1", "value": "0", "kind": "String" },
+        { "type": "Registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseThreshold2", "value": "0", "kind": "String" }
+      ]
+    },
+    {
+      "id": "visual.performance", "category": "Visual", "risk": "Low", "profiles": ["performance"],
+      "name": { "tr": "Görsel efektleri en iyi performansa ayarla", "en": "Visual effects: best performance" },
+      "description": { "tr": "Animasyonlar, saydamlık ve pencere efektleri kapanır. Eski donanımda masaüstü daha akıcı olur.", "en": "Animations, transparency and window effects off. Smoother desktop on older hardware." },
+      "actions": [
+        { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects", "name": "VisualFXSetting", "value": 2, "kind": "DWord" },
+        { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "EnableTransparency", "value": 0, "kind": "DWord" },
+        { "type": "Registry", "path": "HKCU\\Control Panel\\Desktop\\WindowMetrics", "name": "MinAnimate", "value": "0", "kind": "String" }
+      ]
+    },
+    {
+      "id": "visual.quality", "category": "Visual", "risk": "Low", "profiles": ["quality"],
+      "name": { "tr": "Görsel efektleri en iyi görünüme ayarla", "en": "Visual effects: best appearance" },
+      "description": { "tr": "Animasyonlar, gölgeler ve saydamlık açılır.", "en": "Animations, shadows and transparency on." },
+      "actions": [
+        { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects", "name": "VisualFXSetting", "value": 1, "kind": "DWord" },
+        { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "EnableTransparency", "value": 1, "kind": "DWord" }
+      ]
+    },
+
+    {
+      "id": "privacy.telemetry", "category": "Privacy", "risk": "Low", "profiles": ["performance", "balanced", "quality", "laptop"],
+      "name": { "tr": "Telemetriyi en düşük seviyeye indir", "en": "Reduce telemetry to minimum" },
+      "description": { "tr": "Tanılama verisi 'Gerekli' seviyeye çekilir (Home/Pro'nun izin verdiği en düşük seviye) ve Connected User Experiences servisi elle başlatmaya alınır.", "en": "Diagnostic data set to 'Required' (lowest allowed on Home/Pro); Connected User Experiences service set to manual." },
+      "actions": [
+        { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "name": "AllowTelemetry", "value": 1, "kind": "DWord" },
+        { "type": "Service", "service": "DiagTrack", "startMode": "Manual" }
+      ]
+    },
+    {
+      "id": "privacy.adid", "category": "Privacy", "risk": "Low", "profiles": ["performance", "balanced", "quality", "laptop"],
+      "name": { "tr": "Reklam kimliğini kapat", "en": "Disable advertising ID" },
+      "description": { "tr": "Uygulamaların size özel reklam için kimlik kullanmasını engeller.", "en": "Stops apps using an advertising ID for personalised ads." },
+      "actions": [ { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo", "name": "Enabled", "value": 0, "kind": "DWord" } ]
+    },
+    {
+      "id": "privacy.suggestions", "category": "Privacy", "risk": "Low", "profiles": ["performance", "balanced", "quality", "laptop"],
+      "name": { "tr": "Önerilen içerik, ipuçları ve otomatik uygulama kurulumunu kapat", "en": "Disable suggestions, tips and silent app installs" },
+      "description": { "tr": "Başlat menüsü reklamları, Ayarlar'daki öneriler, kilit ekranı ipuçları ve sessizce kurulan sponsorlu uygulamalar kapanır.", "en": "Start menu ads, Settings suggestions, tips and silently installed sponsored apps are turned off." },
+      "actions": [
+        { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SystemPaneSuggestionsEnabled", "value": 0, "kind": "DWord" },
+        { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SilentInstalledAppsEnabled", "value": 0, "kind": "DWord" },
+        { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SoftLandingEnabled", "value": 0, "kind": "DWord" },
+        { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338388Enabled", "value": 0, "kind": "DWord" },
+        { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338389Enabled", "value": 0, "kind": "DWord" },
+        { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-353694Enabled", "value": 0, "kind": "DWord" }
+      ]
+    },
+    {
+      "id": "privacy.bingsearch", "category": "Privacy", "risk": "Low", "profiles": ["performance", "balanced", "laptop"],
+      "name": { "tr": "Başlat aramasında Bing/web sonuçlarını kapat", "en": "Disable Bing web results in Start search" },
+      "description": { "tr": "Başlat menüsünde arama yalnızca bilgisayarı tarar; daha hızlı ve internete veri gönderilmez.", "en": "Start search only searches your PC: faster and nothing sent online." },
+      "actions": [ { "type": "Registry", "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer", "name": "DisableSearchBoxSuggestions", "value": 1, "kind": "DWord" } ]
+    },
+    {
+      "id": "privacy.widgets", "category": "Privacy", "risk": "Low", "profiles": ["performance", "balanced", "laptop"], "minBuild": 22000,
+      "name": { "tr": "Widget'lar ve haber akışını kapat", "en": "Disable Widgets and news feed" },
+      "description": { "tr": "Arka planda çalışan Widget/haber sürecini kapatır, RAM ve ağ tüketimi azalır.", "en": "Stops the background Widgets/news process, saving RAM and network." },
+      "actions": [ { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh", "name": "AllowNewsAndInterests", "value": 0, "kind": "DWord" } ]
+    },
+    {
+      "id": "privacy.copilot", "category": "Privacy", "risk": "Low", "profiles": ["performance", "balanced", "laptop"],
+      "name": { "tr": "Windows Copilot'u kapat", "en": "Turn off Windows Copilot" },
+      "description": { "tr": "Görev çubuğundaki Copilot ve arka plan bileşenini politika ile kapatır.", "en": "Disables the taskbar Copilot via policy." },
+      "actions": [ { "type": "Registry", "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot", "name": "TurnOffWindowsCopilot", "value": 1, "kind": "DWord" } ]
+    },
+    {
+      "id": "privacy.backgroundapps", "category": "Privacy", "risk": "Low", "profiles": ["performance", "laptop"],
+      "name": { "tr": "Arka plan Store uygulamalarını kapat", "en": "Disable background Store apps" },
+      "description": { "tr": "Store uygulamalarının kapalıyken arka planda çalışmasını engeller. Bildirim almak istediğiniz uygulamalar etkilenebilir.", "en": "Stops Store apps running in the background. Apps you want notifications from may be affected." },
+      "actions": [ { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications", "name": "GlobalUserDisabled", "value": 1, "kind": "DWord" } ]
+    },
+    {
+      "id": "network.deliveryopt", "category": "Network", "risk": "Low", "profiles": ["performance", "balanced", "quality", "laptop"],
+      "name": { "tr": "Güncellemelerin P2P paylaşımını kapat", "en": "Disable Delivery Optimization P2P upload" },
+      "description": { "tr": "Windows Update dosyalarının internetteki diğer bilgisayarlara yüklenmesini durdurur; upload bant genişliği ve ping korunur.", "en": "Stops uploading Windows Update data to other PCs, saving upload bandwidth and ping." },
+      "actions": [ { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization", "name": "DODownloadMode", "value": 0, "kind": "DWord" } ]
+    },
+    {
+      "id": "network.throttling", "category": "Network", "risk": "Medium", "profiles": ["performance"],
+      "name": { "tr": "Ağ kısıtlamasını (NetworkThrottlingIndex) kaldır", "en": "Remove network throttling (NetworkThrottlingIndex)" },
+      "description": { "tr": "Multimedia oynatılırken Windows'un ağ paketlerini sınırlamasını kaldırır. Ölçülebilir etkisi çoğu sistemde küçüktür; ping garantisi verilmez.", "en": "Removes the packet throttling Windows applies during multimedia playback. Measurable effect is small on most systems; no ping guarantee." },
+      "source": "Microsoft Docs: MMCSS NetworkThrottlingIndex",
+      "actions": [ { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "NetworkThrottlingIndex", "value": 4294967295, "kind": "DWord" } ]
+    },
+    {
+      "id": "network.adapterpower", "category": "Network", "risk": "Low", "profiles": ["performance", "balanced"], "desktopOnly": true,
+      "name": { "tr": "Ağ kartı güç tasarrufunu kapat", "en": "Disable network adapter power saving" },
+      "description": { "tr": "Ağ kartının güç tasarrufu için kapanmasını engeller; bağlantı kopmaları ve ani ping artışları azalır.", "en": "Prevents the NIC from powering down, reducing dropouts and ping spikes." },
+      "actions": [ { "type": "Command",
+        "apply": "Get-NetAdapter -Physical | Disable-NetAdapterPowerManagement -NoRestart -EA SilentlyContinue",
+        "revert": "Get-NetAdapter -Physical | Enable-NetAdapterPowerManagement -NoRestart -EA SilentlyContinue",
+        "verify": "@(Get-NetAdapter -Physical | Get-NetAdapterPowerManagement -EA SilentlyContinue | ? { $_.AllowComputerToTurnOffDevice -eq 'Enabled' }).Count -eq 0" } ]
+    },
+    {
+      "id": "network.dns", "category": "Network", "risk": "Low", "profiles": ["performance"],
+      "name": { "tr": "Hızlı DNS (Cloudflare 1.1.1.1)", "en": "Fast DNS (Cloudflare 1.1.1.1)" },
+      "description": { "tr": "Bağlı ağ kartlarının DNS'ini Cloudflare'e ayarlar; site açılışlarında ad çözümleme hızlanabilir. Önceki ayar (DHCP/statik) saklanır ve geri yüklenir.", "en": "Sets connected adapters' DNS to Cloudflare; name lookups may be faster. Previous DHCP/static settings are restored on revert." },
+      "actions": [ { "type": "Dns", "servers": "cloudflare" } ]
+    },
+
+    {
+      "id": "services.fax", "category": "Services", "risk": "Low", "profiles": ["performance", "balanced", "laptop"],
+      "name": { "tr": "Faks servisi → Elle", "en": "Fax service → Manual" },
+      "description": { "tr": "Faks kullanılmıyorsa servis yalnızca gerektiğinde başlar.", "en": "Fax only starts when needed." },
+      "actions": [ { "type": "Service", "service": "Fax", "startMode": "Manual" } ]
+    },
+    {
+      "id": "services.maps", "category": "Services", "risk": "Low", "profiles": ["performance", "balanced", "laptop"],
+      "name": { "tr": "İndirilen Haritalar Yöneticisi → Elle", "en": "Downloaded Maps Manager → Manual" },
+      "description": { "tr": "Çevrimdışı harita servisi açılışta başlamaz.", "en": "Offline maps service no longer starts at boot." },
+      "actions": [ { "type": "Service", "service": "MapsBroker", "startMode": "Manual" } ]
+    },
+    {
+      "id": "services.retaildemo", "category": "Services", "risk": "Low", "profiles": ["performance", "balanced", "laptop"],
+      "name": { "tr": "Mağaza Demo servisi → Elle", "en": "Retail Demo service → Manual" },
+      "description": { "tr": "Mağaza vitrin modu servisi ev kullanıcısı için gereksizdir.", "en": "Store demo mode is not needed at home." },
+      "actions": [ { "type": "Service", "service": "RetailDemo", "startMode": "Manual" } ]
+    },
+    {
+      "id": "services.wer", "category": "Services", "risk": "Low", "profiles": ["performance"],
+      "name": { "tr": "Hata Raporlama servisi → Elle", "en": "Error Reporting service → Manual" },
+      "description": { "tr": "Windows Hata Raporlama yalnızca bir çökme olduğunda başlar.", "en": "Windows Error Reporting only starts when a crash happens." },
+      "actions": [ { "type": "Service", "service": "WerSvc", "startMode": "Manual" } ]
+    },
+
+    {
+      "id": "update.noautoreboot", "category": "Update", "risk": "Low", "profiles": ["performance", "balanced", "quality"],
+      "name": { "tr": "Oturum açıkken otomatik yeniden başlatma yok", "en": "No auto-restart while signed in" },
+      "description": { "tr": "Güncellemeler kurulmaya devam eder, ancak oyun oynarken bilgisayar kendiliğinden yeniden başlamaz. Güncellemeler KAPATILMAZ.", "en": "Updates still install but the PC won't restart on its own while you play. Updates are NOT disabled." },
+      "actions": [ { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "name": "NoAutoRebootWithLoggedOnUsers", "value": 1, "kind": "DWord" } ]
+    },
+    {
+      "id": "storage.sense", "category": "Storage", "risk": "Low", "profiles": ["performance", "balanced", "quality", "laptop"],
+      "name": { "tr": "Depolama Algısı açık", "en": "Storage Sense on" },
+      "description": { "tr": "Geçici dosyalar ve geri dönüşüm kutusu otomatik temizlenir.", "en": "Automatically cleans temp files and the recycle bin." },
+      "actions": [ { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy", "name": "01", "value": 1, "kind": "DWord" } ]
+    },
+    {
+      "id": "storage.hibernate", "category": "Storage", "risk": "Low", "profiles": ["performance"], "desktopOnly": true,
+      "name": { "tr": "Hazırda bekletmeyi kapat (masaüstü)", "en": "Disable hibernation (desktop)" },
+      "description": { "tr": "hiberfil.sys silinir, RAM boyutu kadar disk alanı kazanılır. Hızlı Başlangıç da kapanır.", "en": "Removes hiberfil.sys, freeing disk space equal to RAM. Also disables Fast Startup." },
+      "actions": [ { "type": "Command", "apply": "powercfg /h off", "revert": "powercfg /h on", "verify": "(Get-ItemProperty HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power).HibernateEnabled -eq 0" } ]
+    },
+    {
+      "id": "storage.trim", "category": "Storage", "risk": "Low", "profiles": ["performance", "balanced", "quality", "laptop"],
+      "name": { "tr": "SSD TRIM'i doğrula ve aç", "en": "Verify and enable SSD TRIM" },
+      "description": { "tr": "SSD'lerin performansını koruyan TRIM komutunun açık olduğundan emin olur.", "en": "Ensures TRIM, which keeps SSDs fast, is enabled." },
+      "actions": [ { "type": "Command", "apply": "fsutil behavior set DisableDeleteNotify 0 | Out-Null", "verify": "[bool]((fsutil behavior query DisableDeleteNotify) -match 'NTFS DisableDeleteNotify = 0')" } ]
+    },
+    {
+      "id": "storage.cleanup", "category": "Storage", "risk": "Low", "profiles": ["performance", "balanced", "quality", "laptop"],
+      "name": { "tr": "Geçici dosyaları ve güncelleme önbelleğini temizle", "en": "Clean temp files and update cache" },
+      "description": { "tr": "Kullanıcı/Windows Temp klasörleri ve Windows Update indirme önbelleği temizlenir. Silinen geçici dosyalar geri getirilemez (zararsızdır).", "en": "Clears user/Windows temp folders and the Windows Update download cache. Deleted temp files cannot be restored (harmless)." },
+      "actions": [ { "type": "Command", "apply": "Remove-Item \"$env:TEMP\\*\",\"$env:windir\\Temp\\*\" -Recurse -Force -EA SilentlyContinue; Stop-Service wuauserv -Force -EA SilentlyContinue; Remove-Item \"$env:windir\\SoftwareDistribution\\Download\\*\" -Recurse -Force -EA SilentlyContinue; Start-Service wuauserv -EA SilentlyContinue" } ]
+    },
+
+    {
+      "id": "expert.vbs", "category": "Expert", "risk": "High", "expert": true, "profiles": ["performance"], "needsReboot": true,
+      "name": { "tr": "VBS / Bellek Bütünlüğü (HVCI) kapat", "en": "Disable VBS / Memory Integrity (HVCI)" },
+      "description": { "tr": "⚠ GÜVENLİĞİ DÜŞÜRÜR. Sanallaştırma tabanlı güvenlik kapatılır; bazı oyunlarda %5-10 FPS artışı ölçülmüştür, ancak çekirdek seviyesindeki saldırılara karşı koruma azalır. Bazı anti-cheat'ler (ör. Vanguard, FACEIT) VBS gerektirebilir.", "en": "⚠ LOWERS SECURITY. Turns off virtualization-based security; 5-10% FPS gains measured in some games, but kernel attack protection is reduced. Some anti-cheats (Vanguard, FACEIT) may require VBS." },
+      "source": "Microsoft: Options to optimize gaming performance in Windows 11",
+      "actions": [
+        { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard", "name": "EnableVirtualizationBasedSecurity", "value": 0, "kind": "DWord" },
+        { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity", "name": "Enabled", "value": 0, "kind": "DWord" }
+      ]
+    },
+    {
+      "id": "expert.mpo", "category": "Expert", "risk": "High", "expert": true, "profiles": ["performance"], "needsReboot": true,
+      "name": { "tr": "Multi-Plane Overlay (MPO) kapat", "en": "Disable Multi-Plane Overlay (MPO)" },
+      "description": { "tr": "⚠ Sadece ekran titremesi/siyah ekran yaşıyorsanız. MPO kapatılır; bazı sistemlerde titreme düzelir, bazılarında güç tüketimi artar.", "en": "⚠ Only if you see flicker/black screens. Disables MPO; fixes flicker on some systems, raises power use on others." },
+      "source": "NVIDIA support article 5157",
+      "actions": [ { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm", "name": "OverlayTestMode", "value": 5, "kind": "DWord" } ]
+    }
+  ]
+}

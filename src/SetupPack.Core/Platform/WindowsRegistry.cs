@@ -48,7 +48,7 @@ public sealed class WindowsRegistry : IRegistry
         return (hive, sub);
     }
 
-    internal static object Coerce(object value, Kind kind) => kind switch
+    public static object Coerce(object value, Kind kind) => kind switch
     {
         Kind.DWord => unchecked((int)Convert.ToUInt32(Convert.ToInt64(value.ToString(), System.Globalization.CultureInfo.InvariantCulture) & 0xFFFFFFFF)),
         Kind.QWord => Convert.ToInt64(value.ToString(), System.Globalization.CultureInfo.InvariantCulture),
