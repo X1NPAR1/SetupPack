@@ -595,6 +595,7 @@ public partial class MainViewModel : ObservableObject
         LoadStartup();
         RefreshBoost();
         RefreshRunning();
+        Bg.Fire(ScanLibraryAsync(), "ScanLibraryAsync()");
         Profile = ProfileOptions.Contains(DefaultProfile) ? DefaultProfile : report.Hardware.IsLaptop ? "laptop" : "balanced";
         ApplyProfileSelection();
         var tweakState = RefreshTweakStateAsync(); // runs in the background

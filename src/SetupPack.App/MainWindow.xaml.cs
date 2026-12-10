@@ -70,6 +70,7 @@ public partial class MainWindow : Window
     private async Task CaptureAllAsync(string dir)
     {
         Directory.CreateDirectory(dir);
+        TrayNotifier.Render(Path.Combine(dir, $"{Loc.I.Language}-tray.png"));
         var lang = Loc.I.Language;
         var demoBefore = DemoSession();
         var demoAfter = demoBefore with

@@ -185,19 +185,71 @@ public static class TrayNotifier
 {
     private static System.Windows.Forms.NotifyIcon? _icon;
 
-    public static void Init(Action open, Action exit)
+    public const string RepoUrl = "https://github.com/X1NPAR1/SetupPack";
+
+    /// <summary>Pages reachable from the tray menu, in top-bar order.</summary>
+    public static readonly string[] Pages = ["Dashboard", "Apps", "Downloads", "Drivers", "Optimize", "Games", "Performance", "Tools", "System", "Backup", "Results", "Settings"];
+
+    /// <param name="open">Shows the window on the given page (null keeps the current page).</param>
+    public static void Init(Action<string?> open, Action exit)
     {
+        var menu = new System.Windows.Forms.ContextMenuStrip { ShowImageMargin = false, Font = new System.Drawing.Font("Segoe UI", 9.5f) };
         _icon = new System.Windows.Forms.NotifyIcon
         {
             Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!),
             Text = "SetupPack",
             Visible = true,
-            ContextMenuStrip = new System.Windows.Forms.ContextMenuStrip(),
+            ContextMenuStrip = menu,
         };
-        _icon.ContextMenuStrip.Items.Add("SetupPack", null, (_, _) => open());
-        _icon.ContextMenuStrip.Items.Add(Loc.T("Nav.Performance"), null, (_, _) => open());
-        _icon.ContextMenuStrip.Items.Add(Loc.T("Tray.Exit"), null, (_, _) => exit());
-        _icon.DoubleClick += (_, _) => open();
+
+        // labels are rebuilt on every open so a language change shows up without restarting
+        menu.Opening += (_, _) => Fill(menu, open, exit);
+        menu.Items.Add("SetupPack"); // a menu with no items never raises Opening
+        _icon.DoubleClick += (_, _) => open(null);
+    }
+
+    /// <summary>Screenshot mode: draws the tray menu to a PNG.</summary>
+    public static void Render(string path)
+    {
+        using var menu = new System.Windows.Forms.ContextMenuStrip { ShowImageMargin = false, Font = new System.Drawing.Font("Segoe UI", 9.5f) };
+        Fill(menu, _ => { }, () => { });
+        var size = menu.GetPreferredSize(System.Drawing.Size.Empty);
+        menu.Size = size;
+        using var bmp = new System.Drawing.Bitmap(size.Width, size.Height);
+        menu.DrawToBitmap(bmp, new System.Drawing.Rectangle(System.Drawing.Point.Empty, size));
+        bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+    }
+
+    private static void Fill(System.Windows.Forms.ContextMenuStrip menu, Action<string?> open, Action exit)
+    {
+        {
+            menu.Items.Clear();
+            var head = menu.Items.Add(Loc.T("Tray.Open"), null, (_, _) => open(null));
+            head.Font = new System.Drawing.Font(menu.Font, System.Drawing.FontStyle.Bold);
+            menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+            foreach (var page in Pages)
+            {
+                menu.Items.Add(Loc.T("Nav." + page), null, (_, _) => open(page));
+            }
+
+            menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+            menu.Items.Add(Loc.T("Tray.GitHub"), null, (_, _) => OpenUrl(RepoUrl));
+            menu.Items.Add(Loc.T("Tray.Releases"), null, (_, _) => OpenUrl(RepoUrl + "/releases"));
+            menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+            menu.Items.Add(Loc.T("Tray.Exit"), null, (_, _) => exit());
+        }
+    }
+
+    public static void OpenUrl(string url)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true })?.Dispose();
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            Log.Error("Could not open " + url, ex);
+        }
     }
 
     public static void Show(string title, string text) => _icon?.ShowBalloonTip(8000, title, text, System.Windows.Forms.ToolTipIcon.Info);

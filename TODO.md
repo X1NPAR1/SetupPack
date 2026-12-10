@@ -7,7 +7,7 @@ v2.76.0 yayında (Latest). Hedef: v2.77.0 (her şey test edilmiş, tag → CI E2
 - [x] A1 güvenilirlik (catch'ler, Fire yardımcısı, ScreenshotMode MessageBox)
 - [x] A2 İngilizce tutarlılık (ternary/sabit metinler → Loc)
 - [x] A3 kullanılmayan Loc anahtarları + risk rozetleri, Loc denetim testi
-- [ ] D14 oyun kütüphanesi tespiti (Steam/Epic/GOG/Riot/Battle.net)
+- [x] D14 oyun kütüphanesi tespiti (Steam/Epic/GOG/Riot/Battle.net)
 - [ ] D11 GPU sıcaklık/kullanım (nvidia-smi / sayaç)
 - [ ] C7 kişisel dosya yedekleme
 - [ ] C8 sürücü yedeği listesi + geri yükleme
@@ -17,6 +17,7 @@ v2.76.0 yayında (Latest). Hedef: v2.77.0 (her şey test edilmiş, tag → CI E2
 - [ ] D13 oyun açılınca otomatik hızlandırma
 - [ ] D15 standby RAM temizleyici
 - [ ] E16 Mavi ekran (BSOD) geçmişi sayfası: Minidump + Olay Günlüğü (BugCheck 1001, Kernel-Power 41), hata kodu + TR/EN açıklama + olası neden (sürücü adı), tarih listesi, "Genel kontrol" butonu (sfc/DISM/chkdsk taraması, sürücü yaşı, RAM teşhisi önerisi)
+- [x] T1 tepsi menüsü (sayfalar, GitHub, kapat)
 - [ ] B4 koyu tema + sistem + vurgu
 - [ ] B5 erişilebilirlik
 - [ ] B6 sihirbaz 5 adım

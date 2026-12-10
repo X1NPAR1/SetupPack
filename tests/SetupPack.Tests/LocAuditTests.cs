@@ -52,6 +52,25 @@ public partial class LocAuditTests
         unused.Should().BeEmpty();
     }
 
+    [Fact]
+    public void Tray_menu_pages_exist_and_have_labels()
+    {
+        var app = AppDir();
+        var (defined, _) = Load();
+        var support = File.ReadAllText(Path.Combine(app, "Support.cs"));
+        var xaml = File.ReadAllText(Path.Combine(app, "MainWindow.xaml"));
+        var pages = TrayPages().Match(support).Groups[1].Value.Split(',').Select(p => p.Trim().Trim('"')).ToList();
+        pages.Should().HaveCountGreaterThan(10);
+        foreach (var p in pages)
+        {
+            defined.Should().Contain("Nav." + p);
+            xaml.Should().Contain("ConverterParameter=" + p, $"tray item {p} must open a real page");
+        }
+    }
+
+    [GeneratedRegex(@"string\[\] Pages = \[([^\]]+)\]")]
+    private static partial Regex TrayPages();
+
     [GeneratedRegex("""\["([A-Za-z0-9.]+)"\] = \(""")]
     private static partial Regex DefinedKey();
 

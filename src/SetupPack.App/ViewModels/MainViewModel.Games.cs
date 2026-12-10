@@ -63,6 +63,27 @@ public partial class MainViewModel
 
     public ObservableCollection<RunningApp> RunningApps { get; } = [];
 
+    /// <summary>Games found in Steam, Epic, GOG, Riot and Battle.net libraries; "Add" makes a profile for the game's exe.</summary>
+    public ObservableCollection<RunningApp> LibraryGames { get; } = [];
+
+    [ObservableProperty]
+    private string _libraryStatus = string.Empty;
+
+    [RelayCommand]
+    private async Task ScanLibraryAsync()
+    {
+        LibraryStatus = Loc.T("Gm.LibraryScanning");
+        var games = await Task.Run(Detection.GameLibrary.Scan);
+        LibraryGames.Clear();
+        foreach (var g in games.Where(g => g.Exe is not null))
+        {
+            var size = g.SizeBytes > 0 ? $" · {g.SizeBytes / 1073741824.0:0.#} GB" : string.Empty;
+            LibraryGames.Add(new RunningApp(g.Name, g.Store + size, g.Exe!, ExeIcon.Get(g.Exe!)));
+        }
+
+        LibraryStatus = Loc.F("Gm.LibraryFound", LibraryGames.Count, string.Join(", ", games.Select(g => g.Store).Distinct()));
+    }
+
     [ObservableProperty]
     private string _profileStatus = string.Empty;
 

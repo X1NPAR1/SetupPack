@@ -102,8 +102,13 @@ public partial class App : Application
         if (!AppHost.ScreenshotMode)
         {
             TrayNotifier.Init(
-                () =>
+                page =>
                 {
+                    if (page is not null && window.DataContext is ViewModels.MainViewModel vm)
+                    {
+                        vm.Page = page;
+                    }
+
                     window.Show();
                     window.WindowState = WindowState.Normal;
                     window.Activate();
