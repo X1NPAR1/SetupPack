@@ -3,7 +3,8 @@
 Son güncelleme: 2026-12-10 04:56. Kullanıcı kuralı: iş bitince veya limit %95'te / 05:30'da `shutdown -s -f -t 10`.
 Kullanıcıyla her zaman Türkçe konuş. Her zaman `-c Release` ile derle/test et (VS Code Debug obj'yi siliyor).
 
-## ⚠ ENGEL (04:57)
+## ✅ Çözüldü (05:01): gh tarayıcı ile giriş yapıldı, main + v2.76.0 etiketi push edildi, CI GitHub'da çalışıyor.
+## (eski) ENGEL (04:57)
 - GitHub CLI token geçersiz: önce kullanıcı `gh auth login -h github.com` yapmalı.
 - Sonra: `git push origin main` ve `git push origin v2.76.0` (etiket yerelde hazır) → CI yayınlar.
 
