@@ -75,7 +75,7 @@ public partial class MainViewModel
         Updating = true;
         try
         {
-            var progress = new Progress<double>(p => UpdateStatus = (en ? "Downloading update… " : "Güncelleme indiriliyor… ") + $"%{p:0}");
+            var progress = new Progress<double>(p => UpdateStatus = (en ? "Downloading update… " : "Güncelleme indiriliyor… ") + Loc.Pct(p));
             var setup = await new UpdateService(UpdateHttp).DownloadAsync(UpdateAvailable, progress);
             UpdateStatus = en ? "✓ Verified (SHA256). Installing…" : "✓ Doğrulandı (SHA256). Kuruluyor…";
             UpdateService.InstallAndRestart(setup);

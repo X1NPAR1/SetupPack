@@ -73,7 +73,7 @@ public partial class AppItemViewModel(AppItem item, bool installed) : Observable
         InstallStatus.Skipped => Localized.Language == "en" ? "Skipped" : "Atlandı",
         InstallStatus.Failed => Localized.Language == "en" ? "Error" : "Hata",
         InstallStatus.Cancelled => Localized.Language == "en" ? "Cancelled" : "İptal edildi",
-        InstallStatus.Pending when Detail.Contains('/') => Detail.Split('/')[Localized.Language == "en" ? 1 : 0].Trim(),
+        InstallStatus.Pending when Detail.Length > 0 => Detail,
         _ => IsInstalled ? Loc.T("Apps.Installed") : Loc.T("Apps.Missing1"),
     };
 
@@ -126,7 +126,7 @@ public sealed record PreviewRow(string Tweak, string Target, string Current, str
 
 public sealed record FindingRow(string Text, string Evidence, double Confidence)
 {
-    public string ConfidenceText => $"%{Confidence * 100:0}";
+    public string ConfidenceText => Loc.Pct(Confidence * 100);
 }
 
 public partial class SessionViewModel(GameSession s) : ObservableObject

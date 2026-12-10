@@ -25,7 +25,16 @@ public static class AppHost
 
     public static string DataDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "SetupPack");
 
-    public static string ReportsDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SetupPack Raporları");
+    public static string ReportsDir
+    {
+        get
+        {
+            // keep the folder older versions created; otherwise name it in the UI language
+            var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            var tr = Path.Combine(docs, "SetupPack Raporları");
+            return Directory.Exists(tr) || Core.Models.Localized.Language != "en" ? tr : Path.Combine(docs, "SetupPack Reports");
+        }
+    }
 
     public static AppCatalog Apps { get; } = AppCatalog.Load(FindCatalog("apps.json"));
 

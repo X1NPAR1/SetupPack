@@ -129,7 +129,7 @@ public partial class MainViewModel
             {
                 vm.Status = InstallStatus.Pending;
                 vm.Percent = 0;
-                vm.Detail = "Sırada / Queued";
+                vm.Detail = Loc.T("Dl.Queued");
                 RunItems.Add(vm);
             }
         }

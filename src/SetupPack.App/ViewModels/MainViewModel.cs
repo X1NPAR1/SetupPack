@@ -340,7 +340,7 @@ public partial class MainViewModel : ObservableObject
         }
 
         var results = await AppHost.CreateEngine().RevertAsync(AllTweaks);
-        BackupMessage = $"✓ {results.Count(r => r.Outcome == TweakOutcome.Reverted)} / {results.Count}";
+        BackupMessage = Loc.F("Bak.RevertedN", results.Count(r => r.Outcome == TweakOutcome.Reverted), results.Count);
         LoadBackups();
         await RefreshTweakStateAsync();
     }
@@ -354,7 +354,7 @@ public partial class MainViewModel : ObservableObject
         }
 
         var results = await AppHost.CreateEngine().RevertAsync(AllTweaks, SelectedJournal.TweakId);
-        BackupMessage = $"✓ {results.Count}";
+        BackupMessage = Loc.F("Bak.RevertedN", results.Count(r => r.Outcome == TweakOutcome.Reverted), results.Count);
         LoadBackups();
     }
 

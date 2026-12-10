@@ -5,8 +5,8 @@ v2.76.0 yayında (Latest). Hedef: v2.77.0 (her şey test edilmiş, tag → CI E2
 
 ## v2.77.0
 - [x] A1 güvenilirlik (catch'ler, Fire yardımcısı, ScreenshotMode MessageBox)
-- [ ] A2 İngilizce tutarlılık (ternary/sabit metinler → Loc)
-- [ ] A3 kullanılmayan Loc anahtarları + risk rozetleri, Loc denetim testi
+- [x] A2 İngilizce tutarlılık (ternary/sabit metinler → Loc)
+- [x] A3 kullanılmayan Loc anahtarları + risk rozetleri, Loc denetim testi
 - [ ] D14 oyun kütüphanesi tespiti (Steam/Epic/GOG/Riot/Battle.net)
 - [ ] D11 GPU sıcaklık/kullanım (nvidia-smi / sayaç)
 - [ ] C7 kişisel dosya yedekleme

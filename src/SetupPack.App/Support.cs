@@ -196,7 +196,7 @@ public static class TrayNotifier
         };
         _icon.ContextMenuStrip.Items.Add("SetupPack", null, (_, _) => open());
         _icon.ContextMenuStrip.Items.Add(Loc.T("Nav.Performance"), null, (_, _) => open());
-        _icon.ContextMenuStrip.Items.Add("Exit / Çıkış", null, (_, _) => exit());
+        _icon.ContextMenuStrip.Items.Add(Loc.T("Tray.Exit"), null, (_, _) => exit());
         _icon.DoubleClick += (_, _) => open();
     }
 

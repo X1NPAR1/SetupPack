@@ -123,7 +123,7 @@ public partial class MainViewModel
         DnsRows.Clear();
         foreach (var r in results)
         {
-            DnsRows.Add(new DnsRow(r.Provider.Name, r.Provider.Primary, r.Usable ? $"{r.AvgMs:0} ms" : "—", $"%{r.SuccessRate:0}",
+            DnsRows.Add(new DnsRow(r.Provider.Name, r.Provider.Primary, r.Usable ? $"{r.AvgMs:0} ms" : "—", Loc.Pct(r.SuccessRate),
                 r == _fastestDns, current.Contains(r.Provider.Primary), r.Provider.Id));
         }
 
@@ -176,7 +176,7 @@ public partial class MainViewModel
             var r = await NetTools.PingAsync(host, 10);
             var quality = r.LossPercent >= 100 ? "✗" : r.AvgMs < 40 && r.JitterMs < 5 && r.LossPercent == 0 ? (en ? "Excellent" : "Mükemmel")
                 : r.AvgMs < 80 && r.LossPercent < 2 ? (en ? "Good" : "İyi") : (en ? "Weak" : "Zayıf");
-            PingRows.Add(new PingRow(name, r.LossPercent >= 100 ? "—" : $"{r.AvgMs:0} ms", $"{r.JitterMs:0.0} ms", $"%{r.LossPercent:0}", quality));
+            PingRows.Add(new PingRow(name, r.LossPercent >= 100 ? "—" : $"{r.AvgMs:0} ms", $"{r.JitterMs:0.0} ms", Loc.Pct(r.LossPercent), quality));
         }
 
         PingStatus = en ? "✓ Done" : "✓ Tamamlandı";

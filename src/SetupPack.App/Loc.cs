@@ -11,6 +11,9 @@ public sealed class Loc : INotifyPropertyChanged
     private static readonly Dictionary<string, (string Tr, string En)> S = new()
     {
         ["Nav.Dashboard"] = ("Ana Sayfa", "Home"),
+        ["Dl.Queued"] = ("Sırada", "Queued"),
+        ["Tray.Exit"] = ("Çıkış", "Exit"),
+        ["Bak.RevertedN"] = ("✓ {0} / {1} ayar geri alındı", "✓ {0} / {1} settings reverted"),
         ["Nav.System"] = ("Sistem", "System"),
         ["Nav.Apps"] = ("Uygulamalar", "Apps"),
         ["Nav.Drivers"] = ("Sürücüler", "Drivers"),
@@ -103,7 +106,6 @@ public sealed class Loc : INotifyPropertyChanged
         ["Dl.Peak"] = ("en yüksek", "peak"),
         ["Dl.Queue"] = ("Sırada", "Up next"),
         ["Dl.QueueEmpty"] = ("Sırada bekleyen uygulama yok.", "Nothing queued."),
-        ["Dl.Failed"] = ("Başarısız", "Failed"),
         ["Dl.Completed"] = ("Tamamlananlar", "Completed"),
         ["Dl.LastDays"] = ("· son gün:", "· last days:"),
         ["Dl.NoHistory"] = ("Bu süre içinde tamamlanan indirme yok.", "No completed downloads in this period."),
@@ -145,7 +147,6 @@ public sealed class Loc : INotifyPropertyChanged
         ["Nav.Backup"] = ("Yedekler", "Backups"),
         ["Nav.Results"] = ("Rapor", "Report"),
         ["Nav.Settings"] = ("Ayarlar", "Settings"),
-        ["Tagline"] = ("Kur · Hazırla · Hızlandır", "Install · Prepare · Boost"),
         ["Dash.Title"] = ("Bilgisayarınız hazır mı?", "Is your PC ready?"),
         ["Dash.Health"] = ("Sistem sağlığı", "System health"),
         ["Dash.Missing"] = ("Eksik bileşen", "Missing components"),
@@ -164,7 +165,6 @@ public sealed class Loc : INotifyPropertyChanged
         ["Sys.Displays"] = ("Monitörler", "Displays"),
         ["Sys.Board"] = ("Anakart / BIOS", "Motherboard / BIOS"),
         ["Sys.State"] = ("Mevcut durum", "Current state"),
-        ["Sys.Export"] = ("Raporu dışa aktar", "Export report"),
         ["Apps.Missing"] = ("Eksik bileşenler", "Missing components"),
         ["Apps.MissingDesc"] = ("Oyun ve programların çalışması için gereken runtime'lar. Eksik olanlar otomatik seçildi.", "Runtimes games and apps need. Missing ones are pre-selected."),
         ["Apps.Bundles"] = ("Hazır paketler", "Bundles"),
@@ -174,16 +174,11 @@ public sealed class Loc : INotifyPropertyChanged
         ["Apps.Selected"] = ("seçili", "selected"),
         ["Apps.Installed"] = ("Kurulu", "Installed"),
         ["Apps.Missing1"] = ("Eksik", "Missing"),
-        ["Opt.Profiles"] = ("Profil seçin", "Choose a profile"),
-        ["Opt.Tweaks"] = ("Ayarlar", "Tweaks"),
         ["Opt.Expert"] = ("Uzman modu (yüksek riskli ayarlar)", "Expert mode (high-risk tweaks)"),
         ["Opt.Preview"] = ("Önizle", "Preview"),
         ["Opt.Apply"] = ("Uygula", "Apply"),
         ["Opt.PreviewTitle"] = ("Değişecek ayarlar", "Changes to be made"),
-        ["Opt.Current"] = ("Mevcut", "Current"),
-        ["Opt.New"] = ("Yeni", "New"),
         ["Opt.Applied"] = ("Zaten uygulanmış", "Already applied"),
-        ["Opt.Incompatible"] = ("Uyumsuz", "Incompatible"),
         ["Perf.Monitor"] = ("Arka plan FPS izleme", "Background FPS monitoring"),
         ["Perf.MonitorDesc"] = ("PresentMon (Intel, ETW) ile çalışır: oyuna enjeksiyon yok, anti-cheat güvenli. Tüm veriler yereldir.", "Runs on PresentMon (Intel, ETW): no injection, anti-cheat safe. All data stays local."),
         ["Perf.Start"] = ("İzlemeyi başlat", "Start monitoring"),
@@ -207,10 +202,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["Res.RebootNow"] = ("Şimdi yeniden başlat", "Restart now"),
         ["Res.Empty"] = ("Henüz bir işlem yapılmadı. Gösterge panelinden 'Tek Tıkla Hazırla'yı başlatın.", "Nothing has run yet. Start 'One-Click Setup' from the dashboard."),
         ["Set.Language"] = ("Dil", "Language"),
-        ["Set.Theme"] = ("Tema", "Theme"),
-        ["Set.Retention"] = ("Oturum verisi saklama (gün)", "Session data retention (days)"),
         ["Set.Privacy"] = ("Gizlilik: SetupPack hiçbir veriyi internete göndermez. İndirmeler yalnızca resmi kaynaklardan (winget manifest SHA256 doğrulamalı) yapılır.", "Privacy: SetupPack sends no data anywhere. Downloads come only from official sources (winget manifest SHA256-verified)."),
-        ["Set.About"] = ("Hakkında", "About"),
         ["Bar.Ready"] = ("Hazır", "Ready"),
         ["Bar.Remaining"] = ("Kalan", "Remaining"),
         ["Bar.Speed"] = ("Hız", "Speed"),
@@ -241,7 +233,6 @@ public sealed class Loc : INotifyPropertyChanged
         ["Scan.Rescan"] = ("Yeniden tara", "Rescan"),
         ["Scan.Running"] = ("", ""),
         ["Step.RestoreLong"] = ("Geri yükleme noktası oluşturuluyor… (Windows bunu 1-2 dakikada tamamlar)", "Creating a restore point… (Windows takes 1-2 minutes)"),
-        ["Opt.Live"] = ("Uygulama durumu", "Apply status"),
         ["Step.Backup"] = ("Registry yedeği alınıyor", "Backing up registry"),
         ["Step.Install"] = ("Uygulamalar kuruluyor", "Installing apps"),
         ["Step.Tweaks"] = ("Optimizasyonlar uygulanıyor", "Applying optimizations"),
@@ -260,6 +251,14 @@ public sealed class Loc : INotifyPropertyChanged
     public string this[string key] => S.TryGetValue(key, out var v) ? (Localized.Language == "en" ? v.En : v.Tr) : key;
 
     public static string T(string key) => I[key];
+
+    /// <summary>Percent in the UI language: "%42" in Turkish, "42%" in English.</summary>
+    public static string Pct(double value) => Core.Models.Localized.Language == "en" ? $"{value:0}%" : $"%{value:0}";
+
+    /// <summary>Localized text with {0}, {1}… placeholders filled in.</summary>
+#pragma warning disable CA1863 // format strings change with the language
+    public static string F(string key, params object[] args) => string.Format(System.Globalization.CultureInfo.CurrentCulture, I[key], args);
+#pragma warning restore CA1863
 
     public void SetLanguage(string lang)
     {

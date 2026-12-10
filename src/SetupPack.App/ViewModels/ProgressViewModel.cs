@@ -94,7 +94,7 @@ public partial class ProgressViewModel : ObservableObject
         }
 
         Percent = s.Percent;
-        PercentText = $"%{s.Percent:0}";
+        PercentText = Loc.Pct(s.Percent);
         SizeText = $"{s.DoneMb:0.0} / {s.TotalMb:0.0} MB";
         SpeedText = s.SpeedMbPerSec > 0.01 ? $"{s.SpeedMbPerSec:0.0} MB/s" : "—";
         var en = Core.Models.Localized.Language == "en";
