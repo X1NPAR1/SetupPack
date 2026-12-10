@@ -50,7 +50,7 @@ public partial class MainViewModel
                 ? (Localized.Language == "en" ? "✓ All apps are up to date." : "✓ Tüm uygulamalar güncel.")
                 : (Localized.Language == "en" ? $"{Upgrades.Count} update(s) available." : $"{Upgrades.Count} güncelleme mevcut.");
         }
-        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or System.IO.IOException or UnauthorizedAccessException or System.Net.Http.HttpRequestException)
         {
             UpgradesStatus = "✗ " + ex.Message;
             Log.Error("winget upgrade list failed", ex);
@@ -153,7 +153,7 @@ public partial class MainViewModel
             OnPropertyChanged(nameof(MissingCount));
             if (kind == JobKind.Upgrade)
             {
-                _ = LoadUpgradesAsync();
+                Bg.Fire(LoadUpgradesAsync(), "LoadUpgradesAsync()");
             }
         }
     }

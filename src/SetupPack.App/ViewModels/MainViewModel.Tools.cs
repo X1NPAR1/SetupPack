@@ -95,7 +95,7 @@ public partial class MainViewModel
         await ScanCleanupAsync();
         CleanStatus = (Localized.Language == "en" ? $"✓ Freed {FormatMb(freed / 1048576.0)}" : $"✓ {FormatMb(freed / 1048576.0)} boşaltıldı")
             + (notes.Count > 0 ? " · " + string.Join(" · ", notes) : string.Empty);
-        _ = RescanAsync();
+        Bg.Fire(RescanAsync(), "RescanAsync()");
     }
 
     // ---------- DNS benchmark ----------
@@ -278,7 +278,7 @@ public partial class MainViewModel
             return;
         }
 
-        _ = SetMaintenanceAsync(value);
+        Bg.Fire(SetMaintenanceAsync(value), "SetMaintenanceAsync(value)");
     }
 
     private async Task SetMaintenanceAsync(bool on)

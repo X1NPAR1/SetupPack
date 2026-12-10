@@ -58,11 +58,11 @@ public partial class MainViewModel
         if (r.Outcome is TweakOutcome.Applied or TweakOutcome.AlreadyApplied)
         {
             Warnings.Remove(row);
-            _ = RescanAsync();
+            Bg.Fire(RescanAsync(), "RescanAsync()");
         }
         else
         {
-            System.Windows.MessageBox.Show(r.Message, "SetupPack", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+            Ui.Error(r.Message);
         }
 
         LoadBackups();

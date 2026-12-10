@@ -57,7 +57,7 @@ public partial class MainViewModel
                 Progress.End();
             }
 
-            System.Windows.MessageBox.Show(ex.Message, "SetupPack", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            Ui.Error(ex.Message, ex);
         }
     }
 
@@ -297,7 +297,7 @@ public partial class MainViewModel
         {
             ReportPath = HtmlReport.Save(report, AppHost.ReportsDir);
         }
-        catch (IOException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             ReportPath = HtmlReport.Save(report, Path.GetTempPath());
         }

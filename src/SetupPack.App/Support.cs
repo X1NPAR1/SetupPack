@@ -122,6 +122,38 @@ public static class ScanCache
     }
 }
 
+/// <summary>Fire-and-forget with an observer: any exception is logged instead of being lost.</summary>
+public static class Bg
+{
+    public static async void Fire(Task task, string what)
+    {
+        try
+        {
+            await task;
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Background task failed: " + what, ex);
+        }
+    }
+}
+
+/// <summary>User-facing error popups; silent (log only) in screenshot mode.</summary>
+public static class Ui
+{
+    public static void Error(string message, Exception? ex = null)
+    {
+        Log.Error(message, ex);
+        if (!AppHost.ScreenshotMode)
+        {
+            MessageBox.Show(message, "SetupPack", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+}
+
 /// <summary>Per-user settings in %APPDATA%\SetupPack\settings.json.</summary>
 public static class Settings
 {

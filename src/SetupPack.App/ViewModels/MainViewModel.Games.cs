@@ -108,7 +108,7 @@ public partial class MainViewModel
 
                     RunningApps.Add(new RunningApp(p.ProcessName, AppHost.ScreenshotMode ? Path.GetFileName(path) : p.MainWindowTitle, path, ExeIcon.Get(path)));
                 }
-                catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+                catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or UnauthorizedAccessException)
                 {
                     // protected or exited process
                 }
@@ -189,7 +189,7 @@ public partial class MainViewModel
                     {
                         p.PriorityClass = ProcessPriorityClass.High;
                     }
-                    catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+                    catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or UnauthorizedAccessException)
                     {
                     }
                 }

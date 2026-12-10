@@ -85,7 +85,7 @@ public partial class MainViewModel
                 ? (Localized.Language == "en" ? "✓ No driver updates available from Windows Update." : "✓ Windows Update'te bekleyen sürücü güncellemesi yok.")
                 : (Localized.Language == "en" ? $"{DriverUpdates.Count} driver update(s) found." : $"{DriverUpdates.Count} sürücü güncellemesi bulundu.");
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or System.IO.IOException or UnauthorizedAccessException or System.Management.ManagementException)
         {
             DriverStatus = "✗ " + ex.Message;
         }

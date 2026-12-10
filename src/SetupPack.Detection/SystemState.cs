@@ -55,7 +55,7 @@ public static partial class SystemInspector
             using var s = new System.Management.ManagementObjectSearcher(@"root\Microsoft\Windows\DeviceGuard", "SELECT VirtualizationBasedSecurityStatus FROM Win32_DeviceGuard");
             vbs = s.Get().Cast<System.Management.ManagementObject>().Any(o => Convert.ToInt32(o["VirtualizationBasedSecurityStatus"]) == 2);
         }
-        catch (System.Management.ManagementException)
+        catch (Exception ex) when (ex is System.Management.ManagementException or System.Runtime.InteropServices.COMException or UnauthorizedAccessException)
         {
         }
 

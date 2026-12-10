@@ -46,7 +46,7 @@ public sealed class DriverService(IProcessRunner runner)
                 list.Add(new ProblemDevice(o["Name"]?.ToString() ?? o["DeviceID"]?.ToString() ?? "?", o["DeviceID"]?.ToString() ?? string.Empty, o["PNPClass"]?.ToString() ?? "?", code));
             }
         }
-        catch (ManagementException)
+        catch (Exception ex) when (ex is ManagementException or System.Runtime.InteropServices.COMException or UnauthorizedAccessException)
         {
         }
 

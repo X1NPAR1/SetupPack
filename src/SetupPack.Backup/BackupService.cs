@@ -29,7 +29,7 @@ public sealed class BackupService(IProcessRunner runner, IRegistry registry)
                 ? new BackupResult(true, "OK")
                 : new BackupResult(false, $"SystemRestore.CreateRestorePoint returned {result}");
         }
-        catch (ManagementException ex)
+        catch (Exception ex) when (ex is ManagementException or System.Runtime.InteropServices.COMException or UnauthorizedAccessException)
         {
             return new BackupResult(false, ex.Message);
         }
@@ -55,7 +55,7 @@ public sealed class BackupService(IProcessRunner runner, IRegistry registry)
                 .Select(o => (Convert.ToInt32(o["SequenceNumber"]), o["Description"]?.ToString() ?? string.Empty, ManagementDateTimeConverter.ToDateTime(o["CreationTime"].ToString())))
                 .OrderByDescending(x => x.Item1).ToList();
         }
-        catch (ManagementException)
+        catch (Exception ex) when (ex is ManagementException or System.Runtime.InteropServices.COMException or UnauthorizedAccessException)
         {
             return [];
         }

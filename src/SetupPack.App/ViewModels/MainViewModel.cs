@@ -302,7 +302,7 @@ public partial class MainViewModel : ObservableObject
         catch (Exception ex) when (ex is InvalidOperationException or IOException or System.Net.Http.HttpRequestException or System.ComponentModel.Win32Exception)
         {
             _monitor = null;
-            MessageBox.Show(ex.Message, "SetupPack");
+            Ui.Error(ex.Message, ex);
         }
     }
 
@@ -491,7 +491,7 @@ public partial class MainViewModel : ObservableObject
             Loading = false;
             await LoadFromAsync(cached.Report, cached.Installed);
             LastScan = cached.Time;
-            _ = RescanAsync();
+            Bg.Fire(RescanAsync(), "RescanAsync()");
             return;
         }
 
@@ -536,7 +536,7 @@ public partial class MainViewModel : ObservableObject
             OnPropertyChanged(nameof(Machine));
             SelectionChanged();
             LastScan = DateTime.Now;
-            _ = RefreshTweakStateAsync();
+            Bg.Fire(RefreshTweakStateAsync(), "RefreshTweakStateAsync()");
         }
         finally
         {
@@ -587,7 +587,7 @@ public partial class MainViewModel : ObservableObject
         LoadGpuDrivers();
         if (AutoScanDrivers || AppHost.ScreenshotMode)
         {
-            _ = ScanDriversAsync();
+            Bg.Fire(ScanDriversAsync(), "ScanDriversAsync()");
         }
 
         LoadHistory();
@@ -631,17 +631,17 @@ public partial class MainViewModel : ObservableObject
         }
         else
         {
-            _ = LoadUpgradesAsync();
+            Bg.Fire(LoadUpgradesAsync(), "LoadUpgradesAsync()");
         }
 
         if (!AppHost.ScreenshotMode)
         {
-            _ = LoadMaintenanceStateAsync();
+            Bg.Fire(LoadMaintenanceStateAsync(), "LoadMaintenanceStateAsync()");
         }
 
         if (AutoUpdate && !AppHost.ScreenshotMode)
         {
-            _ = CheckUpdatesAsync();
+            Bg.Fire(CheckUpdatesAsync(), "CheckUpdatesAsync()");
         }
 
         if (AutoMonitor && !AppHost.ScreenshotMode && AppHost.IsAdmin)
