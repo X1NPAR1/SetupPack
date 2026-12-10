@@ -1,18 +1,16 @@
-## SetupPack v2.75.0
+## SetupPack v2.76.0
 
-**Yenilikler**
-- 🔄 **Uygulama güncellemeleri:** kurulu programların yeni sürümleri (winget upgrade) listelenir, seçilenler tek tıkla güncellenir — İndirilenler sayfasında duraklat / iptal / öne al ile
-- 🗑️ **Kaldır:** kurulu uygulamalar kartlarından kaldırılabilir
-- 🚀 **Başlangıç uygulamaları:** Windows ile başlayan programları aç/kapat (Görev Yöneticisi ile aynı mekanizma, geri alınabilir)
-- 🖥️ **Ekran Hz "Düzelt":** monitör düşük Hz'de kaldıysa uyarıdaki **Düzelt** butonu en yüksek Hz'i seçer (geri alınabilir); diğer uyarılarda da tek tık düzeltme
-- 📊 **Önce / sonra FPS karşılaştırması:** iki oyun oturumunu seç, ortalama FPS, %1 / %0.1 low, kare süresi ve takılma farkını yüzde olarak gör
-- 📦 **Profil dışa / içe aktar (.sppack):** seçili uygulamalar, ayarlar, oyun profilleri ve kurulum konumu başka bilgisayara taşınır
-- 🧱 **Tek örnek:** program ikinci kez açılınca açık pencere öne gelir (tekrar UAC sormaz)
-- 📝 **Günlük (log) ve hata yakalama:** beklenmeyen hatalar gösterilir ve kaydedilir; Ayarlar'dan klasör açılır
-- 🧹 FPS oturumları için saklama süresi (varsayılan 30 gün)
-- ✅ Bu sürüm, yayınlanmadan önce **temiz bir Windows sanal makinesinde yönetici olarak** uçtan uca test edildi: tüm sistem ayarları uygulandı → doğrulandı → geri alındı (fark yok), winget kurulum/kaldırma, önceki sürümden **sessiz otomatik güncelleme** ve kalıntısız kaldırma.
+**Yeni: Araçlar sayfası ve Oyun hızlandırıcı — 9 yeni özellik**
+1. 🧹 **Disk temizliği** — 13 kategori gerçek boyutuyla ölçülür (Temp, Windows Update önbelleği, tarayıcı önbellekleri, DirectX/NVIDIA/AMD gölgelendirici önbelleği, çökme dökümleri, Geri Dönüşüm Kutusu…). Sadece dosyalar silinir; kullanımdaki dosyalar ve açık tarayıcıların önbelleği atlanır.
+2. 🌐 **DNS hız testi** — Cloudflare, Google, Quad9, AdGuard, OpenDNS ve mevcut DNS'inize gerçek DNS sorgusu gönderilip süre ölçülür; en hızlısı tek tıkla uygulanır (geri alınabilir).
+3. 📶 **Ping / gecikme testi** — Steam, Riot, Discord, Epic ve diğerlerine ortalama ping, jitter ve paket kaybı.
+4. ⚡ **İnternet hız testi** — Cloudflare'den 50 MB indirilerek gerçek indirme hızı (Mbps).
+5. 📁 **Büyük dosyalar** — seçilen diskteki en büyük 50 dosya, "klasörde göster" ile.
+6. 🔋 **Pil sağlığı** — dizüstülerde tasarım / tam şarj kapasitesi, yıpranma yüzdesi ve döngü sayısı.
+7. 🗓️ **Haftalık otomatik bakım** — Görev Zamanlayıcı ile her pazar geçici dosyaları ve önbellekleri sessizce temizler.
+8. 🧾 **Sistem raporu** — donanım, Windows, uyarılar, başlangıç uygulamaları ve eksik bileşenler tek HTML dosyasında.
+9. 🚀 **Oyun hızlandırıcı** — oynamadan önce seçtiğiniz arka plan programlarını kapatır ve Yüksek Performans planına geçer; "Bitir" ile güç planı geri yüklenir.
 
-**What's new**
-- App updates (winget upgrade) and uninstall through the download queue · startup apps manager · one-click "Fix" for low refresh rate and other warnings · before/after FPS comparison · .sppack profile export/import · single instance · logging and crash handling · FPS session retention · releases are now gated by an admin end-to-end test on a clean Windows VM.
+**New:** Tools page — disk cleanup with real sizes, DNS benchmark (apply fastest, revertible), ping/jitter/loss test, internet speed test, large file finder, battery health, weekly automatic maintenance, HTML system report — and a Game Booster on the Games page.
 
-**Kurulum / Install:** `SetupPack-Setup-2.75.0.exe` — SetupPack 2.74.0 kullanıyorsanız güncelleme otomatik olarak teklif edilir. / If you run 2.74.0, the update is offered automatically.
+Bu sürüm de yayınlanmadan önce temiz bir Windows sanal makinesinde yönetici olarak uçtan uca test edildi. SetupPack 2.75.0 kullanıyorsanız güncelleme otomatik olarak teklif edilir.

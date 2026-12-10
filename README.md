@@ -15,7 +15,7 @@
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows">
   <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet">
   <img alt="Lisans MIT" src="https://img.shields.io/badge/lisans-MIT-green">
-  <img alt="Testler" src="https://img.shields.io/badge/test-121%20geçti-brightgreen">
+  <img alt="Testler" src="https://img.shields.io/badge/test-135%20geçti-brightgreen">
 </p>
 
 ---
@@ -45,6 +45,8 @@ SetupPack, DriverPack tarzı bir "her şeyi tek seferde kur" aracı. Ondan fark�
 | 📦 **Profil taşıma (.sppack)** | Seçili uygulamalar, ayarlar, oyun profilleri ve kurulum konumu başka bilgisayara aktarılır |
 | 🔄 **Otomatik güncelleme** | GitHub Releases'tan yeni sürüm denetlenir, SHA256 ile doğrulanır, onayla sessizce kurulur ve uygulama yeniden başlar |
 | ⚡ **Anında açılış** | Son tarama önbellekten yüklenir, sistem arka planda taranır; tek örnek çalışır |
+| 🧰 **Araçlar** | **Disk temizliği** (13 kategori, gerçek boyut), **DNS hız testi** (en hızlısını uygula), **ping / jitter / paket kaybı**, **internet hız testi**, **büyük dosyalar**, **pil sağlığı**, **haftalık otomatik bakım**, **HTML sistem raporu** |
+| 🚀 **Oyun hızlandırıcı** | Seçtiğiniz arka plan programlarını kapatır, Yüksek Performans planına geçer; Bitir ile eski plan geri gelir |
 | ⚙️ **Ayarlar** | Windows ile başlat, tepsiye küçült, bildirimler, varsayılan profil, kurulum konumu, başlamadan onay, açılışta sürücü tarama, geçmiş süresi, otomatik FPS izleme |
 | 📊 **Alt ilerleme çubuğu** | Pencerenin en altında soldan sağa dolan çubuk: **%**, indirilen/toplam MB, **hız (MB/s)**, **tahmini kalan süre**, adım ve kurulan öğe |
 | 🚀 **CPU hızlandırma** | Nihai/Yüksek Performans güç planı, çekirdek park etme kapalı, minimum işlemci durumu, ön plan önceliği, MMCSS oyun önceliği |
@@ -74,15 +76,19 @@ SetupPack, DriverPack tarzı bir "her şeyi tek seferde kur" aracı. Ondan fark�
 |---|---|
 | ![Sihirbaz](docs/screenshots/tr-wizard2.png) | ![Oyunlar](docs/screenshots/tr-games.png) |
 
-| Sistem bilgisi | Ayarlar |
+| Araçlar | Sistem bilgisi |
 |---|---|
-| ![Sistem](docs/screenshots/tr-system.png) | ![Ayarlar](docs/screenshots/tr-settings.png) |
+| ![Araçlar](docs/screenshots/tr-tools.png) | ![Sistem](docs/screenshots/tr-system.png) |
+
+| Ayarlar | Oyun hızlandırıcı ve profiller |
+|---|---|
+| ![Ayarlar](docs/screenshots/tr-settings.png) | ![Oyunlar](docs/screenshots/tr-games.png) |
 
 > Performans ekranındaki "Demo Game" oturumu, ekran görüntüsü için üretilmiş örnek veridir. İlerleme ekranı ise simüle edilmiş bir kurulumla çekilmiştir; gerçek kullanımda değerler winget indirmesinden gelir.
 
 ## 📥 Kurulum
 
-1. [Releases](https://github.com/X1NPAR1/SetupPack/releases/latest) sayfasından **`SetupPack-Setup-2.75.0.exe`** dosyasını indirin.
+1. [Releases](https://github.com/X1NPAR1/SetupPack/releases/latest) sayfasından **`SetupPack-Setup-2.76.0.exe`** dosyasını indirin.
 2. Kurulumu çalıştırın. Program yalnızca kurulum ile çalışır, taşınabilir (portable) sürüm yoktur.
 3. SetupPack'i başlatın. Sistem değişiklikleri için yönetici izni (UAC) ister.
 
@@ -128,7 +134,7 @@ Ayrıntılar: [ARCHITECTURE](docs/ARCHITECTURE.md) · [ADR](docs/ADR) · [TWEAKS
 ```powershell
 git clone https://github.com/X1NPAR1/SetupPack
 cd SetupPack
-dotnet test                 # 121 test
+dotnet test                 # 135 test
 ./build.ps1                 # artifacts\SetupPack-Setup-1.0.0.exe
 ```
 

@@ -476,6 +476,45 @@
                             <TextBlock Text="{Binding L[Gm.Title]}" Style="{StaticResource H1}"/>
                         </DockPanel>
                         <TextBlock Text="{Binding L[Gm.Desc]}" Style="{StaticResource Mut}" FontSize="13" Margin="0,6,0,18"/>
+                        <!-- Game Booster -->
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button Command="{Binding RefreshBoostCommand}" Padding="8,5" Margin="0,0,8,0" ToolTip="{Binding L[Gm.Refresh]}"><TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="12"/></Button>
+                                        <Button Style="{StaticResource Primary}" Content="{Binding L[Bst.Start]}" Command="{Binding StartBoostCommand}" Visibility="{Binding BoostActive, Converter={StaticResource NotVis}}"/>
+                                        <Button Style="{StaticResource Danger}" Content="{Binding L[Bst.End]}" Command="{Binding EndBoostCommand}" Visibility="{Binding BoostActive, Converter={StaticResource Vis}}"/>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding L[Bst.Title]}" Style="{StaticResource H2}" Margin="0"/>
+                                        <TextBlock Text="{Binding L[Bst.Desc]}" Style="{StaticResource Mut}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <CheckBox Content="{Binding L[Bst.Plan]}" IsChecked="{Binding BoostPlan}" Margin="0,10,0,4"/>
+                                <TextBlock Text="{Binding BoostStatus}" FontWeight="SemiBold" Foreground="{StaticResource Ok}" Margin="0,4,0,4" Visibility="{Binding BoostStatus, Converter={StaticResource Vis}}"/>
+                                <ItemsControl ItemsSource="{Binding BoostRows}" Margin="0,6,0,0">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Margin="0,0,10,6" Padding="10,6" CornerRadius="8" Background="{StaticResource Bg}">
+                                                <DockPanel>
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Memory}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                    <CheckBox IsChecked="{Binding IsSelected}">
+                                                        <DockPanel>
+                                                            <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="20" Height="20" Margin="0,0,8,0"/>
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                                <TextBlock Text="{Binding Title}" Style="{StaticResource Mut}" FontSize="11" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" MaxWidth="260"/>
+                                                            </StackPanel>
+                                                        </DockPanel>
+                                                    </CheckBox>
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
                         <TextBlock Text="{Binding ProfileStatus}" FontWeight="SemiBold" Margin="0,0,0,8" Visibility="{Binding ProfileStatus, Converter={StaticResource Vis}}"/>
                         <Border Style="{StaticResource CardBorder}" Visibility="{Binding AppProfiles.Count, Converter={StaticResource NotVis}}">
                             <TextBlock Text="{Binding L[Gm.Empty]}" Style="{StaticResource Mut}" FontSize="13"/>

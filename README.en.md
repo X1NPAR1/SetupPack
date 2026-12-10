@@ -15,7 +15,7 @@
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows">
   <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-121%20passing-brightgreen">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-135%20passing-brightgreen">
 </p>
 
 ---
@@ -45,6 +45,8 @@ SetupPack is a DriverPack-style "install everything at once" tool, but broader i
 | 📦 **Profile transfer (.sppack)** | Selected apps, tweaks, game profiles and install location move to another PC |
 | 🔄 **Auto-update** | Checks GitHub Releases, verifies SHA256, installs silently with your consent and restarts |
 | ⚡ **Instant start** | Opens from the last scan and rescans in the background; single instance |
+| 🧰 **Tools** | **Disk cleanup** (13 categories, real sizes), **DNS benchmark** (apply fastest), **ping / jitter / packet loss**, **internet speed test**, **large files**, **battery health**, **weekly automatic maintenance**, **HTML system report** |
+| 🚀 **Game Booster** | Closes the background programs you pick and switches to High Performance; End restores the previous plan |
 | ⚙️ **Settings** | Start with Windows, minimize to tray, notifications, default profile, install location, confirm before start, scan drivers at start-up, history length, auto FPS monitoring |
 | 📊 **Bottom progress bar** | A full-width bar at the bottom of the window that fills left to right: **%**, downloaded/total MB, **speed (MB/s)**, **estimated time remaining**, current step and item |
 | 🚀 **CPU boost** | Ultimate/High Performance power plan, core parking off, minimum processor state, foreground priority, MMCSS game priority |
@@ -74,15 +76,19 @@ SetupPack is a DriverPack-style "install everything at once" tool, but broader i
 |---|---|
 | ![Wizard](docs/screenshots/en-wizard2.png) | ![Games](docs/screenshots/en-games.png) |
 
-| System info | Settings |
+| Tools | System info |
 |---|---|
-| ![System](docs/screenshots/en-system.png) | ![Settings](docs/screenshots/en-settings.png) |
+| ![Tools](docs/screenshots/en-tools.png) | ![System](docs/screenshots/en-system.png) |
+
+| Settings | Game Booster and profiles |
+|---|---|
+| ![Settings](docs/screenshots/en-settings.png) | ![Games](docs/screenshots/en-games.png) |
 
 > The "Demo Game" session on the performance screen is sample data generated for the screenshot. The progress screen was captured with a simulated install; in real use the values come from the winget download.
 
 ## 📥 Installation
 
-1. Download **`SetupPack-Setup-2.75.0.exe`** from [Releases](https://github.com/X1NPAR1/SetupPack/releases/latest).
+1. Download **`SetupPack-Setup-2.76.0.exe`** from [Releases](https://github.com/X1NPAR1/SetupPack/releases/latest).
 2. Run the installer. SetupPack only runs when installed this way; there is no portable build.
 3. Start SetupPack. It asks for administrator permission (UAC) to change the system.
 
@@ -128,7 +134,7 @@ Details: [ARCHITECTURE](docs/ARCHITECTURE.md) · [ADR](docs/ADR) · [TWEAKS](doc
 ```powershell
 git clone https://github.com/X1NPAR1/SetupPack
 cd SetupPack
-dotnet test                 # 121 tests
+dotnet test                 # 135 tests
 ./build.ps1                 # artifacts\SetupPack-Setup-1.0.0.exe
 ```
 
