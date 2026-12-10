@@ -90,7 +90,13 @@ public partial class MainWindow : Window
             _vm.AddRunningCommand.Execute(demoApp);
         }
 
-        foreach (var page in new[] { "Dashboard", "System", "Apps", "Drivers", "Games", "Optimize", "Performance", "Backup", "Settings" })
+        await _vm.ScanCleanupCommand.ExecuteAsync(null);
+        await _vm.BenchmarkDnsCommand.ExecuteAsync(null);
+        await _vm.RunPingCommand.ExecuteAsync(null);
+        await _vm.RunSpeedTestCommand.ExecuteAsync(null);
+        await _vm.CheckBatteryCommand.ExecuteAsync(null);
+
+        foreach (var page in new[] { "Dashboard", "System", "Apps", "Drivers", "Games", "Tools", "Optimize", "Performance", "Backup", "Settings" })
         {
             _vm.Page = page;
             if (page == "Optimize")

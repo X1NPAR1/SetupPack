@@ -18,6 +18,7 @@
             <local:NotBool x:Key="NotBoolConv"/>
             <local:PercentVisibility x:Key="PctVis"/>
             <local:StepVisibility x:Key="StepVis"/>
+            <local:BytesText x:Key="BytesText"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

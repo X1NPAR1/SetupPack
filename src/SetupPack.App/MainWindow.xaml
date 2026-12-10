@@ -49,6 +49,7 @@
                     <RadioButton Style="{StaticResource TopNav}" Tag="&#xE945;" Content="{Binding L[Nav.Optimize]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Optimize}"/>
                     <RadioButton Style="{StaticResource TopNav}" Tag="&#xE7FC;" Content="{Binding L[Nav.Games]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Games}"/>
                     <RadioButton Style="{StaticResource TopNav}" Tag="&#xE9D9;" Content="{Binding L[Nav.Performance]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Performance}"/>
+                    <RadioButton Style="{StaticResource TopNav}" Tag="&#xE90F;" Content="{Binding L[Nav.Tools]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Tools}"/>
                     <RadioButton Style="{StaticResource TopNav}" Tag="&#xE7F8;" Content="{Binding L[Nav.System]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=System}"/>
                     <RadioButton Style="{StaticResource TopNav}" Tag="&#xE777;" Content="{Binding L[Nav.Backup]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Backup}"/>
                     <RadioButton Style="{StaticResource TopNav}" Tag="&#xE9F9;" Content="{Binding L[Nav.Results]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Results}"/>
@@ -543,6 +544,191 @@
                     </DockPanel>
                 </Border>
             </Grid>
+
+            <!-- TOOLS -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=Tools}">
+                <StackPanel Margin="32,28,32,24">
+                    <TextBlock Text="{Binding L[Nav.Tools]}" Style="{StaticResource H1}" Margin="0,0,0,18"/>
+
+                    <!-- 1 cleanup -->
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="{Binding L[Tl.Scan]}" Command="{Binding ScanCleanupCommand}" Margin="0,0,8,0"/>
+                                    <Button Style="{StaticResource Primary}" Command="{Binding CleanCommand}">
+                                        <TextBlock Foreground="White" FontWeight="SemiBold"><Run Text="{Binding L[Tl.Clean], Mode=OneWay}"/><Run Text=" ("/><Run Text="{Binding CleanTotalText, Mode=OneWay}"/><Run Text=")"/></TextBlock>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding L[Tl.CleanTitle]}" Style="{StaticResource H2}" Margin="0"/>
+                                    <TextBlock Text="{Binding L[Tl.CleanDesc]}" Style="{StaticResource Mut}"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <TextBlock Text="{Binding CleanStatus}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" Margin="0,8,0,4" Visibility="{Binding CleanStatus, Converter={StaticResource Vis}}"/>
+                            <ItemsControl ItemsSource="{Binding CleanRows}" Margin="0,8,0,0">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,0,10,6" Padding="10,8" CornerRadius="8" Background="{StaticResource Bg}">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Info}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                                <CheckBox IsChecked="{Binding IsSelected}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                        <TextBlock Text="{Binding Description}" Style="{StaticResource Mut}" FontSize="11"/>
+                                                    </StackPanel>
+                                                </CheckBox>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <!-- 2 DNS -->
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <Button Content="{Binding L[Tl.Test]}" Command="{Binding BenchmarkDnsCommand}" Margin="0,0,8,0" Padding="12,6"/>
+                                            <Button Style="{StaticResource Primary}" Content="{Binding L[Tl.ApplyFastest]}" Command="{Binding ApplyFastestDnsCommand}" Padding="12,6" Visibility="{Binding DnsRows.Count, Converter={StaticResource Vis}}"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding L[Tl.DnsTitle]}" Style="{StaticResource H2}" Margin="0" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding L[Tl.DnsDesc]}" Style="{StaticResource Mut}" Margin="0,4,0,6"/>
+                                    <TextBlock Text="{Binding DnsStatus}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" Visibility="{Binding DnsStatus, Converter={StaticResource Vis}}"/>
+                                    <ItemsControl ItemsSource="{Binding DnsRows}" Margin="0,6,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,6">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="1.4*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                        <StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Name}" FontWeight="SemiBold"/><TextBlock Text="  ★" Foreground="{StaticResource Ok}" Visibility="{Binding Fastest, Converter={StaticResource Vis}}"/><TextBlock Text="  •" Foreground="{StaticResource Accent}" ToolTip="current" Visibility="{Binding Current, Converter={StaticResource Vis}}"/></StackPanel>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Servers}" Style="{StaticResource Mut}" FontSize="12"/>
+                                                        <TextBlock Grid.Column="2" Text="{Binding Avg}" FontWeight="Bold"/>
+                                                        <TextBlock Grid.Column="3" Text="{Binding Success}" Style="{StaticResource Mut}" FontSize="12"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 4 speed -->
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{Binding L[Tl.Start]}" Command="{Binding RunSpeedTestCommand}" Padding="12,6"/>
+                                        <TextBlock Text="{Binding L[Tl.SpeedTitle]}" Style="{StaticResource H2}" Margin="0" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding L[Tl.SpeedDesc]}" Style="{StaticResource Mut}" Margin="0,4,0,6"/>
+                                    <TextBlock Text="{Binding SpeedText}" FontSize="30" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
+                                    <Grid x:Name="speedTrack" Height="6" Background="{StaticResource Line}" Margin="0,6,0,0">
+                                        <Border HorizontalAlignment="Left" Background="{StaticResource Brand}" CornerRadius="3">
+                                            <Border.Width>
+                                                <MultiBinding Converter="{StaticResource PercentWidth}">
+                                                    <Binding Path="SpeedProgress"/>
+                                                    <Binding Path="ActualWidth" ElementName="speedTrack"/>
+                                                </MultiBinding>
+                                            </Border.Width>
+                                        </Border>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 6 battery + 7 maintenance + 8 report -->
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="{Binding L[Tl.Check]}" Command="{Binding CheckBatteryCommand}" Padding="12,6"/>
+                                        <TextBlock Text="{Binding L[Tl.BatteryTitle]}" Style="{StaticResource H2}" Margin="0" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding BatteryText}" Margin="0,6,0,0" Visibility="{Binding BatteryText, Converter={StaticResource Vis}}"/>
+                                    <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Margin="0,12,0,0" Padding="0,12,0,0">
+                                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding MaintenanceEnabled}">
+                                            <StackPanel><TextBlock Text="{Binding L[Tl.MaintTitle]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Tl.MaintDesc]}" Style="{StaticResource Mut}"/></StackPanel>
+                                        </CheckBox>
+                                    </Border>
+                                    <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Margin="0,12,0,0" Padding="0,12,0,0">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="{Binding L[Tl.Export]}" Command="{Binding ExportSystemReportCommand}" Padding="12,6"/>
+                                            <StackPanel><TextBlock Text="{Binding L[Tl.ReportTitle]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Tl.ReportDesc]}" Style="{StaticResource Mut}"/></StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <!-- 3 ping -->
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{Binding L[Tl.Start]}" Command="{Binding RunPingCommand}" Padding="12,6"/>
+                                        <TextBlock Text="{Binding L[Tl.PingTitle]}" Style="{StaticResource H2}" Margin="0" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding L[Tl.PingDesc]}" Style="{StaticResource Mut}" Margin="0,4,0,6"/>
+                                    <TextBlock Text="{Binding PingStatus}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" Visibility="{Binding PingStatus, Converter={StaticResource Vis}}"/>
+                                    <ItemsControl ItemsSource="{Binding PingRows}" Margin="0,6,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,6">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Avg}" FontWeight="Bold"/>
+                                                        <TextBlock Grid.Column="2" Style="{StaticResource Mut}" FontSize="12"><Run Text="± "/><Run Text="{Binding Jitter, Mode=OneWay}"/></TextBlock>
+                                                        <TextBlock Grid.Column="3" Text="{Binding Loss}" Style="{StaticResource Mut}" FontSize="12"/>
+                                                        <TextBlock Grid.Column="4" Text="{Binding Quality}" Foreground="{StaticResource Ok}" FontWeight="SemiBold"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 5 large files -->
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <ComboBox ItemsSource="{Binding Drives}" SelectedItem="{Binding LargeDrive}" MinWidth="70" Margin="0,0,8,0"/>
+                                            <Button Content="{Binding L[Tl.Find]}" Command="{Binding FindLargeFilesCommand}" Padding="12,6"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding L[Tl.LargeTitle]}" Style="{StaticResource H2}" Margin="0" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding LargeStatus}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" Margin="0,6,0,0" Visibility="{Binding LargeStatus, Converter={StaticResource Vis}}"/>
+                                    <ItemsControl ItemsSource="{Binding LargeFiles}" Margin="0,6,0,0" MaxHeight="320">
+                                        <ItemsControl.Template><ControlTemplate><ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer></ControlTemplate></ItemsControl.Template>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,5">
+                                                    <DockPanel>
+                                                        <Button DockPanel.Dock="Right" Command="{Binding DataContext.OpenFileLocationCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="8,3"><TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="12"/></Button>
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Bytes, Converter={StaticResource BytesText}}" FontWeight="Bold" Margin="8,0" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center" FontSize="12"/>
+                                                    </DockPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
 
             <!-- OPTIMIZE -->
             <Grid Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=Optimize}">

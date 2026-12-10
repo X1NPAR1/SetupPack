@@ -28,6 +28,14 @@ public partial class App : Application
             ex.SetObserved();
         };
         Log.Prune();
+
+        // Weekly maintenance from Task Scheduler: no UI, clean the safe categories, log, exit.
+        if (Array.IndexOf(args, "--maintenance") >= 0)
+        {
+            RunMaintenance();
+            Shutdown();
+            return;
+        }
         var shot = Array.IndexOf(args, "--screenshots");
         if (shot >= 0 && shot + 1 < args.Length)
         {
@@ -121,6 +129,22 @@ public partial class App : Application
     {
         TrayNotifier.Dispose();
         base.OnExit(e);
+    }
+
+    /// <summary>Categories the unattended weekly run may clean (no browsers, no Recycle Bin).</summary>
+    public static readonly string[] MaintenanceTargets = ["temp.user", "temp.windows", "wu.cache", "thumbs", "dumps", "shader.dx"];
+
+    private static void RunMaintenance()
+    {
+        long freed = 0;
+        foreach (var t in SetupPack.Tweaks.Cleaner.Targets.Where(t => MaintenanceTargets.Contains(t.Id)))
+        {
+            var r = SetupPack.Tweaks.Cleaner.Clean(t);
+            freed += r.FreedBytes;
+            Log.Info($"Maintenance clean {t.Id}: freed {r.FreedBytes} deleted {r.Deleted} skipped {r.Skipped}");
+        }
+
+        Log.Info($"Maintenance done: freed {freed / 1048576.0:0.0} MB");
     }
 
     /// <summary>Setup writes HKLM\SOFTWARE\SetupPack\InstallPath; the app only runs from that folder.</summary>

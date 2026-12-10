@@ -633,6 +633,11 @@ public partial class MainViewModel : ObservableObject
             _ = LoadUpgradesAsync();
         }
 
+        if (!AppHost.ScreenshotMode)
+        {
+            _ = LoadMaintenanceStateAsync();
+        }
+
         if (AutoUpdate && !AppHost.ScreenshotMode)
         {
             _ = CheckUpdatesAsync();
