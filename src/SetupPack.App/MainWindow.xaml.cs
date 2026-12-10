@@ -71,6 +71,7 @@ public partial class MainWindow : Window
     {
         Directory.CreateDirectory(dir);
         TrayNotifier.Render(Path.Combine(dir, $"{Loc.I.Language}-tray.png"));
+        await _vm.RefreshGpuAsync();
         var lang = Loc.I.Language;
         var demoBefore = DemoSession();
         var demoAfter = demoBefore with

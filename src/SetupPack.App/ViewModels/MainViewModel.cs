@@ -595,6 +595,8 @@ public partial class MainViewModel : ObservableObject
         LoadStartup();
         RefreshBoost();
         RefreshRunning();
+        StartGpuSensors();
+        Bg.Fire(RefreshGpuAsync(), "RefreshGpuAsync()");
         Bg.Fire(ScanLibraryAsync(), "ScanLibraryAsync()");
         Profile = ProfileOptions.Contains(DefaultProfile) ? DefaultProfile : report.Hardware.IsLaptop ? "laptop" : "balanced";
         ApplyProfileSelection();

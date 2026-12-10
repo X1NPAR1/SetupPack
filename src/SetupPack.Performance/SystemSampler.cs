@@ -5,7 +5,7 @@ namespace SetupPack.Performance;
 
 /// <summary>
 /// Samples CPU / GPU / RAM / disk through Windows performance counters once per call (~1 s cadence).
-/// Temperatures are not exposed by Windows without a kernel driver, so they are reported as 0 (unknown).
+/// GPU temperature and VRAM come from <see cref="GpuSensors"/>; CPU temperature needs a kernel driver and is reported as 0 (unknown).
 /// </summary>
 public sealed class SystemSampler : IDisposable
 {
@@ -40,16 +40,17 @@ public sealed class SystemSampler : IDisposable
     {
         var cores = _cores.Select(c => Math.Min(100, Next(c))).ToList();
         var (top, topCpu) = TopProcess(excludePids);
+        var gpu = GpuSensors.Read();
         return new MetricSample(
             seconds,
             fps,
             Math.Min(100, Next(_cpuTotal)),
             cores.Count > 0 ? cores.Max() : 0,
             GpuUtilization(),
-            0,
+            gpu.TempC,
             0,
             _baseMhz * Next(_cpuPerf) / 100.0,
-            0,
+            gpu.VramUsedPct,
             RamUsedPercent(),
             Math.Clamp(100 - Next(_diskIdle), 0, 100),
             stutter,

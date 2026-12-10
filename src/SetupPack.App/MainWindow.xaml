@@ -952,6 +952,40 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=Performance}">
                 <StackPanel Margin="32,28,32,24">
                     <TextBlock Text="{Binding L[Nav.Performance]}" Style="{StaticResource H1}" Margin="0,0,0,18"/>
+                    <!-- live GPU sensors -->
+                    <Border Style="{StaticResource CardBorder}" AutomationProperties.Name="{Binding L[Gpu.Title]}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding L[Gpu.Title]}" Style="{StaticResource H2}"/>
+                            <TextBlock Text="{Binding GpuSensorNote}" Style="{StaticResource Mut}" Margin="0,0,0,10"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="{StaticResource Bg}" CornerRadius="10" Padding="14,10" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding L[Gpu.Temp]}" Style="{StaticResource Mut}" FontSize="11.5"/>
+                                    <TextBlock Text="{Binding GpuTempText}" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Background="{StaticResource Bg}" CornerRadius="10" Padding="14,10" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding L[Gpu.Load]}" Style="{StaticResource Mut}" FontSize="11.5"/>
+                                    <TextBlock Text="{Binding GpuLoadText}" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Background="{StaticResource Bg}" CornerRadius="10" Padding="14,10" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding L[Gpu.Vram]}" Style="{StaticResource Mut}" FontSize="11.5"/>
+                                    <TextBlock Text="{Binding GpuVramText}" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="3" Background="{StaticResource Bg}" CornerRadius="10" Padding="14,10" Margin="0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding L[Gpu.Fan]}" Style="{StaticResource Mut}" FontSize="11.5"/>
+                                    <TextBlock Text="{Binding GpuFanText}" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
                     <Border Style="{StaticResource CardBorder}">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Command="{Binding ToggleMonitorCommand}" VerticalAlignment="Center">
