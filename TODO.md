@@ -3,6 +3,10 @@
 Son güncelleme: 2026-12-10 04:56. Kullanıcı kuralı: iş bitince veya limit %95'te / 05:30'da `shutdown -s -f -t 10`.
 Kullanıcıyla her zaman Türkçe konuş. Her zaman `-c Release` ile derle/test et (VS Code Debug obj'yi siliyor).
 
+## ⚠ ENGEL (04:57)
+- GitHub CLI token geçersiz: önce kullanıcı `gh auth login -h github.com` yapmalı.
+- Sonra: `git push origin main` ve `git push origin v2.76.0` (etiket yerelde hazır) → CI yayınlar.
+
 ## v2.76.0 (bu oturum)
 - [x] Araçlar sayfası: disk temizliği, DNS hız testi (+en hızlıyı uygula), ping/jitter/kayıp, hız testi, büyük dosyalar, pil sağlığı, haftalık bakım (--maintenance), sistem raporu
 - [x] Oyun hızlandırıcı (anti-cheat ve launcher yardımcıları korumalı)
