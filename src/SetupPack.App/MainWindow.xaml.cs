@@ -72,6 +72,7 @@ public partial class MainWindow : Window
         Directory.CreateDirectory(dir);
         TrayNotifier.Render(Path.Combine(dir, $"{Loc.I.Language}-tray.png"));
         await _vm.RefreshGpuAsync();
+        await _vm.LoadCrashesCommand.ExecuteAsync(null);
         var lang = Loc.I.Language;
         var demoBefore = DemoSession();
         var demoAfter = demoBefore with
@@ -98,7 +99,7 @@ public partial class MainWindow : Window
         await _vm.RunSpeedTestCommand.ExecuteAsync(null);
         await _vm.CheckBatteryCommand.ExecuteAsync(null);
 
-        foreach (var page in new[] { "Dashboard", "System", "Apps", "Drivers", "Games", "Tools", "Optimize", "Performance", "Backup", "Settings" })
+        foreach (var page in new[] { "Dashboard", "System", "Apps", "Drivers", "Games", "Tools", "Optimize", "Performance", "Crashes", "Backup", "Settings" })
         {
             _vm.Page = page;
             if (page == "Optimize")

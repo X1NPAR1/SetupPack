@@ -154,11 +154,11 @@
                 <ControlTemplate TargetType="RadioButton">
                     <Grid Background="Transparent" Margin="2,0">
                         <Border x:Name="hover" CornerRadius="8" Margin="0,12" Background="{StaticResource CardHover}" Opacity="0"/>
-                        <StackPanel Orientation="Horizontal" Margin="9,0" VerticalAlignment="Center">
-                            <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource Icons}" FontSize="14" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <StackPanel Orientation="Horizontal" Margin="6,0" VerticalAlignment="Center">
+                            <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource Icons}" FontSize="14" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" Margin="0,0,5,0"/>
                             <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
                         </StackPanel>
-                        <Border x:Name="line" Height="3" CornerRadius="2" VerticalAlignment="Bottom" Margin="10,0" Background="{StaticResource Brand}" RenderTransformOrigin="0.5,0.5">
+                        <Border x:Name="line" Height="3" CornerRadius="2" VerticalAlignment="Bottom" Margin="7,0" Background="{StaticResource Brand}" RenderTransformOrigin="0.5,0.5">
                             <Border.RenderTransform><ScaleTransform x:Name="sx" ScaleX="0"/></Border.RenderTransform>
                         </Border>
                     </Grid>

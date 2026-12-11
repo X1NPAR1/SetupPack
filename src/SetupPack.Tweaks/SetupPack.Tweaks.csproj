@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\SetupPack.Core\SetupPack.Core.csproj" />
     <ProjectReference Include="..\SetupPack.Backup\SetupPack.Backup.csproj" />
+    <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="8.0.1" />
   </ItemGroup>
 
   <PropertyGroup>

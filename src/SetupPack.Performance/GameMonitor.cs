@@ -35,6 +35,9 @@ public sealed class GameMonitor(Func<SessionContext> context, int baseMhz) : IAs
     private PresentMonSession? _pm;
     private CancellationTokenSource? _cts;
 
+    /// <summary>A game was detected (≥ 20 frames/s for 10 s); the argument is its exe name.</summary>
+    public event Action<string>? SessionStarted;
+
     public event Action<GameSession>? SessionEnded;
 
     public event Action<string, double>? Live;
@@ -43,6 +46,31 @@ public sealed class GameMonitor(Func<SessionContext> context, int baseMhz) : IAs
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "SetupPack", "sessions");
 
     public bool Running => _cts is { IsCancellationRequested: false };
+
+    /// <summary>Sampling period; tests shorten it.</summary>
+    internal TimeSpan Tick { get; init; } = TimeSpan.FromSeconds(1);
+
+    /// <summary>False in tests: sessions are not written to disk.</summary>
+    internal bool Persist { get; init; } = true;
+
+    /// <summary>Tests: run the detection loop without PresentMon and feed frames with <see cref="Feed"/>.</summary>
+    internal Task? LoopTask { get; private set; }
+
+    internal int Ticks;
+
+    internal void StartDetached()
+    {
+        _cts = new CancellationTokenSource();
+        LoopTask = Task.Run(() => LoopAsync(_cts.Token));
+    }
+
+    internal void Feed(FrameEvent e)
+    {
+        if (!NotGames.Contains(e.Application))
+        {
+            _frames.Enqueue(e);
+        }
+    }
 
     public async Task StartAsync()
     {
@@ -133,68 +161,90 @@ public sealed class GameMonitor(Func<SessionContext> context, int baseMhz) : IAs
 
     private async Task LoopAsync(CancellationToken ct)
     {
-        using var sampler = new SystemSampler(baseMhz);
-        string? game = null;
-        var gamePids = new HashSet<int>();
-        var start = DateTime.Now;
-        var frameTimes = new List<double>();
-        var samples = new List<MetricSample>();
-        var quietSeconds = 0;
-        var candidate = new Dictionary<string, int>();
-
-        while (!ct.IsCancellationRequested)
+        // performance counters can take minutes to open on some PCs: detect games right away and add system metrics once ready
+        var samplerTask = Task.Run(() => new SystemSampler(baseMhz), ct);
+        SystemSampler? sampler = null;
+        try
         {
-            await Task.Delay(1000, ct).ConfigureAwait(false);
-            var batch = new List<FrameEvent>();
-            while (_frames.TryDequeue(out var f))
-            {
-                batch.Add(f);
-            }
+            await DetectLoopAsync().ConfigureAwait(false);
+        }
+        finally
+        {
+            (sampler ?? (samplerTask.IsCompletedSuccessfully ? samplerTask.Result : null))?.Dispose();
+        }
 
-            if (game is null)
+        async Task DetectLoopAsync()
+        {
+            string? game = null;
+            var gamePids = new HashSet<int>();
+            var start = DateTime.Now;
+            var frameTimes = new List<double>();
+            var samples = new List<MetricSample>();
+            var quietSeconds = 0;
+            var candidate = new Dictionary<string, int>();
+
+            while (!ct.IsCancellationRequested)
             {
-                var busiest = batch.GroupBy(b => b.Application).Select(g => (App: g.Key, Count: g.Count())).OrderByDescending(x => x.Count).FirstOrDefault();
-                if (busiest.Count >= 20)
+                await Task.Delay(Tick, ct).ConfigureAwait(false);
+                Interlocked.Increment(ref Ticks);
+                var batch = new List<FrameEvent>();
+                while (_frames.TryDequeue(out var f))
                 {
-                    candidate[busiest.App] = candidate.GetValueOrDefault(busiest.App) + 1;
-                    if (candidate[busiest.App] >= 10)
+                    batch.Add(f);
+                }
+
+                if (game is null)
+                {
+                    var busiest = batch.GroupBy(b => b.Application).Select(g => (App: g.Key, Count: g.Count())).OrderByDescending(x => x.Count).FirstOrDefault();
+                    if (busiest.Count >= 20)
                     {
-                        game = busiest.App;
-                        gamePids = batch.Where(b => b.Application == game).Select(b => b.ProcessId).ToHashSet();
-                        start = DateTime.Now;
-                        frameTimes.Clear();
-                        samples.Clear();
+                        candidate[busiest.App] = candidate.GetValueOrDefault(busiest.App) + 1;
+                        if (candidate[busiest.App] >= 10)
+                        {
+                            game = busiest.App;
+                            gamePids = batch.Where(b => b.Application == game).Select(b => b.ProcessId).ToHashSet();
+                            start = DateTime.Now;
+                            frameTimes.Clear();
+                            samples.Clear();
+                            candidate.Clear();
+                            SessionStarted?.Invoke(game);
+                        }
+                    }
+                    else
+                    {
                         candidate.Clear();
                     }
+
+                    continue;
                 }
-                else
+
+                var mine = batch.Where(b => b.Application == game).Select(b => b.FrameTimeMs).ToList();
+                if (mine.Count == 0)
                 {
-                    candidate.Clear();
+                    if (++quietSeconds >= 10)
+                    {
+                        Finish(game, start, frameTimes, samples);
+                        game = null;
+                        quietSeconds = 0;
+                    }
+
+                    continue;
                 }
 
-                continue;
-            }
-
-            var mine = batch.Where(b => b.Application == game).Select(b => b.FrameTimeMs).ToList();
-            if (mine.Count == 0)
-            {
-                if (++quietSeconds >= 10)
+                quietSeconds = 0;
+                var median = frameTimes.Count > 30 ? frameTimes.Skip(Math.Max(0, frameTimes.Count - 600)).Order().ElementAt(Math.Min(frameTimes.Count, 600) / 2) : mine.Average();
+                var stutter = mine.Any(m => m > median * 2);
+                frameTimes.AddRange(mine);
+                var fps = mine.Count * 1000.0 / Math.Max(1, mine.Sum());
+                if (sampler is null && samplerTask.IsCompletedSuccessfully)
                 {
-                    Finish(game, start, frameTimes, samples);
-                    game = null;
-                    quietSeconds = 0;
+                    sampler = samplerTask.Result;
                 }
 
-                continue;
+                var seconds = (DateTime.Now - start).TotalSeconds;
+                samples.Add(sampler?.Sample(seconds, fps, stutter, gamePids) ?? new MetricSample(seconds, fps, 0, 0, 0, 0, 0, 0, 0, 0, 0, stutter));
+                Live?.Invoke(game, fps);
             }
-
-            quietSeconds = 0;
-            var median = frameTimes.Count > 30 ? frameTimes.Skip(Math.Max(0, frameTimes.Count - 600)).Order().ElementAt(Math.Min(frameTimes.Count, 600) / 2) : mine.Average();
-            var stutter = mine.Any(m => m > median * 2);
-            frameTimes.AddRange(mine);
-            var fps = mine.Count * 1000.0 / Math.Max(1, mine.Sum());
-            samples.Add(sampler.Sample((DateTime.Now - start).TotalSeconds, fps, stutter, gamePids));
-            Live?.Invoke(game, fps);
         }
     }
 
@@ -202,7 +252,11 @@ public sealed class GameMonitor(Func<SessionContext> context, int baseMhz) : IAs
     {
         var stats = FrameStats.From(frameTimes);
         var session = new GameSession(Path.GetFileNameWithoutExtension(game), start, DateTime.Now, stats, samples.ToList(), Analyzer.Analyze(samples, stats, context() with { Game = game }));
-        Save(session);
+        if (Persist)
+        {
+            Save(session);
+        }
+
         SessionEnded?.Invoke(session);
     }
 }

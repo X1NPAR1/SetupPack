@@ -188,7 +188,7 @@ public static class TrayNotifier
     public const string RepoUrl = "https://github.com/X1NPAR1/SetupPack";
 
     /// <summary>Pages reachable from the tray menu, in top-bar order.</summary>
-    public static readonly string[] Pages = ["Dashboard", "Apps", "Downloads", "Drivers", "Optimize", "Games", "Performance", "Tools", "System", "Backup", "Results", "Settings"];
+    public static readonly string[] Pages = ["Dashboard", "Apps", "Downloads", "Drivers", "Optimize", "Games", "Performance", "Tools", "System", "Crashes", "Backup", "Results", "Settings"];
 
     /// <param name="open">Shows the window on the given page (null keeps the current page).</param>
     public static void Init(Action<string?> open, Action exit)

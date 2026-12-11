@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SetupPack.Core\SetupPack.Core.csproj" />
+    <InternalsVisibleTo Include="SetupPack.Tests" />
   </ItemGroup>
 
   <ItemGroup>

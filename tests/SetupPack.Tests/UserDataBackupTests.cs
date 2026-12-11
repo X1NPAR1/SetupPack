@@ -50,7 +50,7 @@ public sealed class UserDataBackupTests : IDisposable
         }
 
         using var cts = new CancellationTokenSource();
-        var p = new Progress<UserBackupProgress>(x =>
+        var p = new SyncProgress(x =>
         {
             if (x.Files >= 3)
             {
@@ -64,4 +64,10 @@ public sealed class UserDataBackupTests : IDisposable
     [Fact]
     public void Default_sources_exist_on_this_machine() =>
         UserDataBackup.DefaultSources().Should().Contain(s => s.Id == "documents").And.OnlyContain(s => Directory.Exists(s.Path));
+
+    /// <summary>Reports on the calling thread (Progress&lt;T&gt; posts to the thread pool, too late for a deterministic test).</summary>
+    private sealed class SyncProgress(Action<UserBackupProgress> report) : IProgress<UserBackupProgress>
+    {
+        public void Report(UserBackupProgress value) => report(value);
+    }
 }

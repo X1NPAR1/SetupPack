@@ -15,9 +15,9 @@ v2.76.0 yayında (Latest). Hedef: v2.77.0 (her şey test edilmiş, tag → CI E2
 - [x] C9 Windows Update etkin saatler
 - [x] C10 JAVA_HOME seçimi
 - [x] D12 HDR + VRR
-- [ ] D13 oyun açılınca otomatik hızlandırma
-- [ ] D15 standby RAM temizleyici
-- [ ] E16 Mavi ekran (BSOD) geçmişi sayfası: Minidump + Olay Günlüğü (BugCheck 1001, Kernel-Power 41), hata kodu + TR/EN açıklama + olası neden (sürücü adı), tarih listesi, "Genel kontrol" butonu (sfc/DISM/chkdsk taraması, sürücü yaşı, RAM teşhisi önerisi)
+- [x] D13 oyun açılınca otomatik hızlandırma
+- [x] D15 standby RAM temizleyici
+- [x] E16 Mavi ekran (BSOD) geçmişi sayfası: Minidump + Olay Günlüğü (BugCheck 1001, Kernel-Power 41), hata kodu + TR/EN açıklama + olası neden (sürücü adı), tarih listesi, "Genel kontrol" butonu (sfc/DISM/chkdsk taraması, sürücü yaşı, RAM teşhisi önerisi)
 - [x] T1 tepsi menüsü (sayfalar, GitHub, kapat)
 - [ ] B4 koyu tema + sistem + vurgu
 - [ ] B5 erişilebilirlik

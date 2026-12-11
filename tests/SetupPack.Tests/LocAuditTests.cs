@@ -7,7 +7,7 @@ namespace SetupPack.Tests;
 public partial class LocAuditTests
 {
     // keys built at runtime ("Risk." + level), so they never appear literally
-    private static readonly string[] DynamicPrefixes = ["Risk.", "Ub.desktop", "Ub.documents", "Ub.pictures", "Ub.videos", "Ub.music", "Ub.savedgames"];
+    private static readonly string[] DynamicPrefixes = ["Risk.", "Ub.desktop", "Ub.documents", "Ub.pictures", "Ub.videos", "Ub.music", "Ub.savedgames", "Hc.Step.", "Hc.disk", "Hc.dirty", "Hc.dism", "Hc.sfc"];
 
     private static string AppDir()
     {

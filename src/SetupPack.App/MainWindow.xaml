@@ -51,6 +51,7 @@
                     <RadioButton Style="{StaticResource TopNav}" Tag="&#xE9D9;" Content="{Binding L[Nav.Performance]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Performance}"/>
                     <RadioButton Style="{StaticResource TopNav}" Tag="&#xE90F;" Content="{Binding L[Nav.Tools]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Tools}"/>
                     <RadioButton Style="{StaticResource TopNav}" Tag="&#xE7F8;" Content="{Binding L[Nav.System]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=System}"/>
+                    <RadioButton Style="{StaticResource TopNav}" Tag="&#xE7BA;" Content="{Binding L[Nav.Crashes]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Crashes}"/>
                     <RadioButton Style="{StaticResource TopNav}" Tag="&#xE777;" Content="{Binding L[Nav.Backup]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Backup}"/>
                     <RadioButton Style="{StaticResource TopNav}" Tag="&#xE9F9;" Content="{Binding L[Nav.Results]}" IsChecked="{Binding Page, Converter={StaticResource EqBool}, ConverterParameter=Results}"/>
                 </StackPanel>
@@ -491,6 +492,9 @@
                                     </StackPanel>
                                 </DockPanel>
                                 <CheckBox Content="{Binding L[Bst.Plan]}" IsChecked="{Binding BoostPlan}" Margin="0,10,0,4"/>
+                                <CheckBox IsChecked="{Binding AutoBoost}" Margin="0,4,0,4" ToolTip="{Binding L[Bst.AutoDesc]}">
+                                    <TextBlock><Run Text="{Binding L[Bst.Auto], Mode=OneWay}" FontWeight="SemiBold"/><Run Text="  "/><Run Text="{Binding L[Bst.AutoDesc], Mode=OneWay}" Foreground="{StaticResource Muted}"/></TextBlock>
+                                </CheckBox>
                                 <TextBlock Text="{Binding BoostStatus}" FontWeight="SemiBold" Foreground="{StaticResource Ok}" Margin="0,4,0,4" Visibility="{Binding BoostStatus, Converter={StaticResource Vis}}"/>
                                 <ItemsControl ItemsSource="{Binding BoostRows}" Margin="0,6,0,0">
                                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -651,6 +655,25 @@
                             </StackPanel>
                         </Border>
                     </Grid>
+
+                    <!-- standby memory -->
+                    <Border Style="{StaticResource CardBorder}" AutomationProperties.Name="{Binding L[Mem.Title]}">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{Binding L[Mem.Purge]}" Command="{Binding PurgeStandbyCommand}" VerticalAlignment="Top"/>
+                                <Button DockPanel.Dock="Right" Command="{Binding RefreshMemoryCommand}" Padding="8,5" Margin="0,0,8,0" VerticalAlignment="Top" ToolTip="{Binding L[Gm.Refresh]}"><TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="12"/></Button>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding L[Mem.Title]}" Style="{StaticResource H2}" Margin="0"/>
+                                    <TextBlock Text="{Binding L[Mem.Desc]}" Style="{StaticResource Mut}" TextWrapping="Wrap" Margin="0,4,12,8"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <TextBlock Text="{Binding MemoryText}" FontSize="15" FontWeight="SemiBold"/>
+                            <CheckBox IsChecked="{Binding AutoPurge}" Margin="0,10,0,0">
+                                <TextBlock><Run Text="{Binding L[Mem.Auto], Mode=OneWay}" FontWeight="SemiBold"/><Run Text="  "/><Run Text="{Binding L[Mem.AutoDesc], Mode=OneWay}" Foreground="{StaticResource Muted}"/></TextBlock>
+                            </CheckBox>
+                            <TextBlock Text="{Binding MemoryStatus}" Style="{StaticResource Mut}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
 
                     <!-- 1 cleanup -->
                     <Border Style="{StaticResource CardBorder}">
@@ -1170,6 +1193,80 @@
             </ScrollViewer>
 
             <!-- BACKUP -->
+            <!-- crashes: blue screens and unexpected shutdowns -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=Crashes}">
+                <StackPanel Margin="32,28,32,24">
+                    <DockPanel Margin="0,0,0,6">
+                        <Button DockPanel.Dock="Right" Command="{Binding LoadCrashesCommand}" Padding="8,5" VerticalAlignment="Center" ToolTip="{Binding L[Gm.Refresh]}"><TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="12"/></Button>
+                        <TextBlock Text="{Binding L[Cr.Title]}" Style="{StaticResource H1}"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding L[Cr.Desc]}" Style="{StaticResource Mut}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,14"/>
+
+                    <!-- summary -->
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding CrashSummary}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding CrashAdvice}" Style="{StaticResource Mut}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- general check -->
+                    <Border Style="{StaticResource CardBorder}" AutomationProperties.Name="{Binding L[Hc.Title]}">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{Binding L[Hc.Run]}" Command="{Binding RunHealthCheckCommand}" VerticalAlignment="Top"/>
+                                <Button DockPanel.Dock="Right" Content="{Binding L[Hc.MemTest]}" Command="{Binding RunMemoryDiagnosticCommand}" Margin="0,0,8,0" VerticalAlignment="Top" ToolTip="{Binding L[Hc.MemTestTip]}"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding L[Hc.Title]}" Style="{StaticResource H2}" Margin="0"/>
+                                    <TextBlock Text="{Binding L[Hc.Desc]}" Style="{StaticResource Mut}" TextWrapping="Wrap" Margin="0,4,12,8"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <ProgressBar Height="5" IsIndeterminate="True" Margin="0,0,0,8" Visibility="{Binding HealthBusy, Converter={StaticResource Vis}}"/>
+                            <ItemsControl ItemsSource="{Binding HealthRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="0,7" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Left" Text="{Binding Icon}" Width="26" FontSize="15" Foreground="{Binding Status, Converter={StaticResource StatusBrush}}"/>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Mut}" FontSize="11.5" TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{Binding HealthStatus}" Style="{StaticResource Mut}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- events -->
+                    <TextBlock Text="{Binding L[Cr.List]}" Style="{StaticResource H2}" Margin="0,8,0,8"/>
+                    <TextBlock Text="{Binding L[Cr.None]}" Style="{StaticResource Mut}" Visibility="{Binding CrashRows.Count, Converter={StaticResource NotVis}}"/>
+                    <ItemsControl ItemsSource="{Binding CrashRows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource CardBorder}" Padding="16,12" Margin="0,0,0,8">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="10" Background="{Binding Severity, Converter={StaticResource StatusBrush}, ConverterParameter=soft}" Margin="0,0,14,0" VerticalAlignment="Top">
+                                            <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{Binding Severity, Converter={StaticResource StatusBrush}}"/>
+                                        </Border>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding When}" Style="{StaticResource Mut}" VerticalAlignment="Top"/>
+                                        <StackPanel>
+                                            <TextBlock FontWeight="SemiBold" TextWrapping="Wrap"><Run Text="{Binding Title, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Code, Mode=OneWay}" Foreground="{StaticResource Muted}" FontFamily="Consolas"/></TextBlock>
+                                            <TextBlock Text="{Binding What}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <TextBlock TextWrapping="Wrap" Margin="0,3,0,0"><Run Text="{Binding DataContext.L[Cr.Cause], RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource Muted}"/><Run Text=" "/><Run Text="{Binding Cause, Mode=OneWay}" Foreground="{StaticResource Muted}"/></TextBlock>
+                                            <TextBlock Text="{Binding Extra}" Style="{StaticResource Mut}" FontSize="11" FontFamily="Consolas" TextWrapping="Wrap" Margin="0,3,0,0" Visibility="{Binding Extra.Length, Converter={StaticResource Vis}}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
             <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=Backup}">
                 <StackPanel Margin="32,28,32,24">
                     <TextBlock Text="{Binding L[Nav.Backup]}" Style="{StaticResource H1}" Margin="0,0,0,18"/>

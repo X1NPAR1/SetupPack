@@ -275,6 +275,7 @@ public partial class MainViewModel : ObservableObject
             await _monitor.DisposeAsync();
             _monitor = null;
             Monitoring = false;
+            await OnGameEndedAsync();
             LiveText = string.Empty;
             return;
         }
@@ -283,9 +284,15 @@ public partial class MainViewModel : ObservableObject
         _monitor = new GameMonitor(
             () => new SessionContext(string.Empty, hw?.Displays.FirstOrDefault()?.CurrentHz ?? 60, hw?.OnBattery ?? false, false, false, hw?.Ram.LikelyXmpOff ?? false, hw?.Gpus.FirstOrDefault()?.DriverAgeDays ?? 0),
             hw?.Cpu.MaxClockMhz ?? 3000);
-        _monitor.Live += (game, fps) => Application.Current.Dispatcher.Invoke(() => LiveText = $"● {game}: {fps:0} FPS");
+        _monitor.Live += (game, fps) => Application.Current.Dispatcher.Invoke(() =>
+        {
+            LiveText = $"● {game}: {fps:0} FPS";
+            OnGameTick();
+        });
+        _monitor.SessionStarted += game => Application.Current.Dispatcher.Invoke(() => Bg.Fire(OnGameStartedAsync(game), "OnGameStartedAsync()"));
         _monitor.SessionEnded += s => Application.Current.Dispatcher.Invoke(() =>
         {
+            Bg.Fire(OnGameEndedAsync(), "OnGameEndedAsync()");
             var vm = new SessionViewModel(s);
             Sessions.Insert(0, vm);
             SelectedSession = vm;
@@ -602,6 +609,8 @@ public partial class MainViewModel : ObservableObject
         StartGpuSensors();
         LoadSystemTweaks();
         LoadDisplayFeatures();
+        RefreshMemory();
+        Bg.Fire(LoadCrashesAsync(), "LoadCrashesAsync()");
         Bg.Fire(LoadUserBackupSourcesAsync(), "LoadUserBackupSourcesAsync()");
         Bg.Fire(RefreshGpuAsync(), "RefreshGpuAsync()");
         Bg.Fire(ScanLibraryAsync(), "ScanLibraryAsync()");
