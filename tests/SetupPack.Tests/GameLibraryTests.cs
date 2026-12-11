@@ -80,6 +80,6 @@ public sealed class GameLibraryTests : IDisposable
     {
         var games = GameLibrary.Scan();
         games.Should().OnlyHaveUniqueItems(g => g.InstallDir.ToUpperInvariant());
-        games.Should().OnlyContain(g => Directory.Exists(g.InstallDir));
+        games.All(g => Directory.Exists(g.InstallDir)).Should().BeTrue("every listed game folder exists (an empty list is fine on a clean machine)");
     }
 }

@@ -150,3 +150,107 @@ public class RealSystemTweakTests
         SystemTweaks.BroadcastEnvironmentChange();
     }
 }
+
+public class DisplayFeatureTests(Xunit.Abstractions.ITestOutputHelper output)
+{
+    [Theory]
+    [InlineData(null, "VRROptimizeEnable=1;SwapEffectUpgradeEnable=1;")]
+    [InlineData("SwapEffectUpgradeEnable=0;AutoHDREnable=1;", "SwapEffectUpgradeEnable=1;AutoHDREnable=1;VRROptimizeEnable=1;")]
+    [InlineData("vrroptimizeenable=0;", "vrroptimizeenable=1;SwapEffectUpgradeEnable=1;")]
+    public void Vrr_merges_without_losing_other_settings(string? before, string after) =>
+        SystemTweaks.MergeDxSettings(before, ("VRROptimizeEnable", "1"), ("SwapEffectUpgradeEnable", "1")).Should().Be(after);
+
+    [Fact]
+    public async Task Vrr_round_trip_restores_other_options()
+    {
+        const string Dx = @"HKCU\Software\Microsoft\DirectX\UserGpuPreferences";
+        var reg = new FakeRegistry();
+        reg.Write(Dx, "DirectXUserGlobalSettings", "AutoHDREnable=1;", RegistryValueKind.String);
+        var db = Path.Combine(Path.GetTempPath(), $"sp-{Guid.NewGuid():N}.db");
+        using (var j = new ChangeJournal(db))
+        {
+            var engine = new TweakEngine(j, reg, new FakeServices(), new FakePowercfg());
+            (await engine.ApplyAsync(SystemTweaks.Vrr("AutoHDREnable=1;"), new MachineContext(22631, true, false), "s")).Outcome.Should().Be(TweakOutcome.Applied);
+            reg.Read(Dx, "DirectXUserGlobalSettings").Value.Should().Be("AutoHDREnable=1;VRROptimizeEnable=1;SwapEffectUpgradeEnable=1;");
+            await engine.RevertAsync(SystemTweaks.RevertDefinitions().ToList(), SystemTweaks.VrrId);
+            reg.Read(Dx, "DirectXUserGlobalSettings").Value.Should().Be("AutoHDREnable=1;");
+        }
+
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        File.Delete(db);
+    }
+
+    [Fact]
+    public void Hdr_query_reads_real_monitors()
+    {
+        var list = SetupPack.Detection.HdrControl.List();
+        output.WriteLine("last error: " + SetupPack.Detection.HdrControl.LastError);
+        foreach (var d in list)
+        {
+            output.WriteLine($"{d.Name}: supported={d.Supported} enabled={d.Enabled}");
+        }
+
+        if (Environment.GetEnvironmentVariable("CI") is null)
+        {
+            list.Should().NotBeEmpty("this PC has a monitor attached");
+            list.Should().OnlyContain(d => d.Name.Length > 0);
+        }
+    }
+}
+
+public class HdrToggleTests
+{
+    /// <summary>Opt-in (SP_HDR_TOGGLE=1): switches HDR on a real HDR monitor and back to how it was.</summary>
+    [Fact]
+    public async Task Real_hdr_toggle_and_restore()
+    {
+        if (Environment.GetEnvironmentVariable("SP_HDR_TOGGLE") != "1")
+        {
+            return;
+        }
+
+        var d = SetupPack.Detection.HdrControl.List().First(x => x.Supported);
+        var original = d.Enabled;
+        try
+        {
+            SetupPack.Detection.HdrControl.Set(d, !original).Should().BeTrue();
+            await Task.Delay(3000);
+            SetupPack.Detection.HdrControl.List().First(x => x.Name == d.Name).Enabled.Should().Be(!original);
+        }
+        finally
+        {
+            SetupPack.Detection.HdrControl.Set(d, original);
+            await Task.Delay(3000);
+        }
+
+        SetupPack.Detection.HdrControl.List().First(x => x.Name == d.Name).Enabled.Should().Be(original);
+    }
+}
+
+[Trait("Category", "RealSystem")]
+public class RealVrrTests
+{
+    [Fact]
+    public async Task Real_vrr_round_trip_in_hkcu()
+    {
+        if (Environment.GetEnvironmentVariable("SP_REAL") != "1")
+        {
+            return;
+        }
+
+        var before = SystemTweaks.CurrentDxSettings();
+        var db = Path.Combine(Path.GetTempPath(), $"sp-real-{Guid.NewGuid():N}.db");
+        using (var j = new ChangeJournal(db))
+        {
+            var engine = new TweakEngine(j, new SetupPack.Core.Platform.WindowsRegistry(), new FakeServices(), new FakePowercfg());
+            (await engine.ApplyAsync(SystemTweaks.Vrr(before), new MachineContext(Environment.OSVersion.Version.Build, true, false), "real")).Outcome
+                .Should().BeOneOf(TweakOutcome.Applied, TweakOutcome.AlreadyApplied);
+            SystemTweaks.VrrEnabled().Should().BeTrue();
+            await engine.RevertAsync(SystemTweaks.RevertDefinitions().ToList(), SystemTweaks.VrrId);
+        }
+
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        File.Delete(db);
+        SystemTweaks.CurrentDxSettings().Should().Be(before, "the original value (or its absence) is restored");
+    }
+}

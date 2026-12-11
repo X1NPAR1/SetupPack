@@ -601,6 +601,7 @@ public partial class MainViewModel : ObservableObject
         RefreshRunning();
         StartGpuSensors();
         LoadSystemTweaks();
+        LoadDisplayFeatures();
         Bg.Fire(LoadUserBackupSourcesAsync(), "LoadUserBackupSourcesAsync()");
         Bg.Fire(RefreshGpuAsync(), "RefreshGpuAsync()");
         Bg.Fire(ScanLibraryAsync(), "ScanLibraryAsync()");

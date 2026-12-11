@@ -71,8 +71,61 @@ public static class SystemTweaks
         };
     }
 
+    public const string VrrId = "display.vrr";
+    private const string DxPrefs = @"HKCU\Software\Microsoft\DirectX\UserGpuPreferences";
+
+    /// <summary>
+    /// Windows "Optimizations for windowed games" + "Variable refresh rate" (DirectXUserGlobalSettings). The value is a
+    /// "Key=Value;" list shared with other graphics options, so existing entries are kept and only these two are set.
+    /// </summary>
+    public static TweakDefinition Vrr(string? currentGlobalSettings, bool enable = true) => new()
+    {
+        Id = VrrId,
+        Category = "Display",
+        Name = new Localized("Değişken yenileme hızı (VRR) ve pencereli oyun iyileştirmesi", "Variable refresh rate (VRR) and windowed game optimizations"),
+        Description = new Localized("G-SYNC/FreeSync monitörlerde VRR'yi DirectX 11/10 oyunlara da açar ve pencereli oyunlarda gecikmeyi düşürür.", "Extends VRR to DirectX 11/10 games on G-SYNC/FreeSync monitors and lowers latency in windowed games."),
+        Risk = RiskLevel.Low,
+        Actions =
+        [
+            new TweakAction
+            {
+                Type = TweakActionType.Registry, Path = DxPrefs, Name = "DirectXUserGlobalSettings", Kind = Core.Abstractions.RegistryValueKind.String,
+                Value = Json(MergeDxSettings(currentGlobalSettings, ("VRROptimizeEnable", enable ? "1" : "0"), ("SwapEffectUpgradeEnable", enable ? "1" : "0"))),
+            },
+        ],
+    };
+
+    /// <summary>Sets keys in a "A=1;B=2;" string, keeping everything else in place.</summary>
+    public static string MergeDxSettings(string? current, params (string Key, string Value)[] set)
+    {
+        var pairs = (current ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries)
+            .Select(p => p.Split('=', 2)).Where(p => p.Length == 2).Select(p => (Key: p[0].Trim(), Value: p[1].Trim())).ToList();
+        foreach (var (k, v) in set)
+        {
+            var i = pairs.FindIndex(p => p.Key.Equals(k, StringComparison.OrdinalIgnoreCase));
+            if (i >= 0)
+            {
+                pairs[i] = (pairs[i].Key, v);
+            }
+            else
+            {
+                pairs.Add((k, v));
+            }
+        }
+
+        return string.Concat(pairs.Select(p => $"{p.Key}={p.Value};"));
+    }
+
+    public static string? CurrentDxSettings()
+    {
+        using var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\DirectX\UserGpuPreferences");
+        return k?.GetValue("DirectXUserGlobalSettings") as string;
+    }
+
+    public static bool VrrEnabled() => CurrentDxSettings()?.Contains("VRROptimizeEnable=1", StringComparison.OrdinalIgnoreCase) == true;
+
     /// <summary>Placeholders with the real ids so the journal can always revert them.</summary>
-    public static IEnumerable<TweakDefinition> RevertDefinitions() => [ActiveHours(8, 23), JavaHome(@"C:\Java", string.Empty)];
+    public static IEnumerable<TweakDefinition> RevertDefinitions() => [ActiveHours(8, 23), JavaHome(@"C:\Java", string.Empty), Vrr(null)];
 
     public static (int Start, int End)? CurrentActiveHours()
     {

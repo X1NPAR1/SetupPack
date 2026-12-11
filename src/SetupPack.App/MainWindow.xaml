@@ -1034,6 +1034,36 @@
                             </StackPanel>
                         </DockPanel>
                     </Border>
+                    <!-- HDR and VRR -->
+                    <Border Style="{StaticResource CardBorder}" AutomationProperties.Name="{Binding L[Hdr.Title]}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding L[Hdr.Title]}" Style="{StaticResource H2}"/>
+                            <TextBlock Text="{Binding L[Hdr.Desc]}" Style="{StaticResource Mut}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                            <ItemsControl ItemsSource="{Binding HdrDisplays}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="0,8" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                                            <DockPanel>
+                                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Enabled}" IsEnabled="{Binding Supported}" AutomationProperties.Name="{Binding Name}"/>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding Info}" Style="{StaticResource Mut}" FontSize="11.5"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <DockPanel Margin="0,8,0,0">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding VrrOn}" AutomationProperties.Name="{Binding L[Vrr.Title]}"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding L[Vrr.Title]}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding L[Vrr.Desc]}" Style="{StaticResource Mut}" FontSize="11.5" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <TextBlock Text="{Binding DisplayFeatureStatus}" Style="{StaticResource Mut}" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
                     <!-- before/after comparison -->
                     <Border Style="{StaticResource CardBorder}">
                         <StackPanel>

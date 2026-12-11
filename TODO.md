@@ -14,7 +14,7 @@ v2.76.0 yayında (Latest). Hedef: v2.77.0 (her şey test edilmiş, tag → CI E2
 - [x] C8 sürücü yedeği listesi + geri yükleme
 - [x] C9 Windows Update etkin saatler
 - [x] C10 JAVA_HOME seçimi
-- [ ] D12 HDR + VRR
+- [x] D12 HDR + VRR
 - [ ] D13 oyun açılınca otomatik hızlandırma
 - [ ] D15 standby RAM temizleyici
 - [ ] E16 Mavi ekran (BSOD) geçmişi sayfası: Minidump + Olay Günlüğü (BugCheck 1001, Kernel-Power 41), hata kodu + TR/EN açıklama + olası neden (sürücü adı), tarih listesi, "Genel kontrol" butonu (sfc/DISM/chkdsk taraması, sürücü yaşı, RAM teşhisi önerisi)
