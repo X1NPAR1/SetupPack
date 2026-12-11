@@ -1,16 +1,19 @@
-## SetupPack v2.76.0
+## SetupPack v2.77.0
 
-**Yeni: Araçlar sayfası ve Oyun hızlandırıcı — 9 yeni özellik**
-1. 🧹 **Disk temizliği** — 13 kategori gerçek boyutuyla ölçülür (Temp, Windows Update önbelleği, tarayıcı önbellekleri, DirectX/NVIDIA/AMD gölgelendirici önbelleği, çökme dökümleri, Geri Dönüşüm Kutusu…). Sadece dosyalar silinir; kullanımdaki dosyalar ve açık tarayıcıların önbelleği atlanır.
-2. 🌐 **DNS hız testi** — Cloudflare, Google, Quad9, AdGuard, OpenDNS ve mevcut DNS'inize gerçek DNS sorgusu gönderilip süre ölçülür; en hızlısı tek tıkla uygulanır (geri alınabilir).
-3. 📶 **Ping / gecikme testi** — Steam, Riot, Discord, Epic ve diğerlerine ortalama ping, jitter ve paket kaybı.
-4. ⚡ **İnternet hız testi** — Cloudflare'den 50 MB indirilerek gerçek indirme hızı (Mbps).
-5. 📁 **Büyük dosyalar** — seçilen diskteki en büyük 50 dosya, "klasörde göster" ile.
-6. 🔋 **Pil sağlığı** — dizüstülerde tasarım / tam şarj kapasitesi, yıpranma yüzdesi ve döngü sayısı.
-7. 🗓️ **Haftalık otomatik bakım** — Görev Zamanlayıcı ile her pazar geçici dosyaları ve önbellekleri sessizce temizler.
-8. 🧾 **Sistem raporu** — donanım, Windows, uyarılar, başlangıç uygulamaları ve eksik bileşenler tek HTML dosyasında.
-9. 🚀 **Oyun hızlandırıcı** — oynamadan önce seçtiğiniz arka plan programlarını kapatır ve Yüksek Performans planına geçer; "Bitir" ile güç planı geri yüklenir.
+**Yeni: oyun odaklı özellikler, çökme geçmişi ve güvenilirlik**
+1. 💥 **Çökmeler sayfası**: mavi ekranları (durdurma kodu, anlamı, olası neden) ve beklenmedik kapanmaları tarihleriyle listeler. **Genel kontrol** butonu disk sağlığını, dosya sistemini, DISM ve sfc durumunu, GPU sıcaklığını ve sürücü yaşını kontrol eder (yalnızca okur). Bellek testi kısayolu da bu sayfada.
+2. 🌡️ **Canlı GPU sensörleri**: NVIDIA, AMD ve Intel kartlarda sıcaklık, kullanım, VRAM ve fan. Değerler FPS oturumlarına da kaydedilir.
+3. 🖥️ **HDR anahtarı** (monitör başına) ve **VRR / pencereli oyun iyileştirmesi** (geri alınabilir).
+4. 🎮 **Kurulu oyunları bulma**: Steam, Epic, GOG, Riot ve Battle.net kütüphaneleri taranır. Bulunan oyuna tek tıkla performans profili eklenir.
+5. 🚀 **Oyun açılınca otomatik hızlandırma**: oyun algılanınca seçili programlar kapatılır, oyun bitince güç planı geri gelir.
+6. 🧠 **Bekleme belleği temizleyici**: elle veya oyun sırasında boş RAM 1 GB'ın altına düştüğünde otomatik çalışır.
+7. 📂 **Uygulama başına kurulum konumu**: indirme başlamadan her uygulamanın klasörü sorulur (ör. Discord C:, Steam D:) ve seçim hatırlanır.
+8. 💾 **Kişisel dosya yedeği**: Masaüstü, Belgeler, Resimler ve oyun kayıtları kopyalanır. Yedekleme artımlıdır ve her dosya SHA-256 ile doğrulanır.
+9. 🔧 **Sürücü yedekleri listesi** ve tek tıkla geri yükleme.
+10. ⏰ **Windows Update etkin saatleri** ve ☕ **JAVA_HOME seçimi**. İkisi de geri alınabilir.
+11. 🧭 **Tepsi menüsü**: tüm sayfalara, GitHub deposuna ve kapatma seçeneğine sağ tıkla ulaşılır.
+12. 🛡️ **Güvenilirlik**: arka planda oluşan hatalar günlüğe yazılıyor ve İngilizce arayüz tutarlı hale getirildi. Dil anahtarları her derlemede otomatik denetleniyor.
 
-**New:** Tools page — disk cleanup with real sizes, DNS benchmark (apply fastest, revertible), ping/jitter/loss test, internet speed test, large file finder, battery health, weekly automatic maintenance, HTML system report — and a Game Booster on the Games page.
+**New:** crash history page (blue screens explained + unexpected shutdowns) with a read-only general check, live GPU temperature/load/VRAM/fan for every vendor, per-monitor HDR switch and VRR, installed game detection (Steam/Epic/GOG/Riot/Battle.net), auto boost when a game starts, standby memory cleaner, per-app install locations, personal file backup, driver backup restore, Windows Update active hours, JAVA_HOME picker, full tray menu, reliability fixes.
 
-Bu sürüm de yayınlanmadan önce temiz bir Windows sanal makinesinde yönetici olarak uçtan uca test edildi. SetupPack 2.75.0 kullanıyorsanız güncelleme otomatik olarak teklif edilir.
+Bu sürüm yayınlanmadan önce temiz bir Windows sanal makinesinde yönetici olarak uçtan uca test edildi. 2.76.0 kullananlara güncelleme otomatik olarak teklif edilir.

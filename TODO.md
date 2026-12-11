@@ -19,7 +19,7 @@ v2.76.0 yayında (Latest). Hedef: v2.77.0 (her şey test edilmiş, tag → CI E2
 - [x] D15 standby RAM temizleyici
 - [x] E16 Mavi ekran (BSOD) geçmişi sayfası: Minidump + Olay Günlüğü (BugCheck 1001, Kernel-Power 41), hata kodu + TR/EN açıklama + olası neden (sürücü adı), tarih listesi, "Genel kontrol" butonu (sfc/DISM/chkdsk taraması, sürücü yaşı, RAM teşhisi önerisi)
 - [x] T1 tepsi menüsü (sayfalar, GitHub, kapat)
-- [ ] B4 koyu tema + sistem + vurgu
+- [ ] B4 koyu tema (ertelendi: XAML fırçaları donmuş; StaticResource→DynamicResource gerekli) — v2.78
 - [ ] B5 erişilebilirlik
 - [ ] B6 sihirbaz 5 adım
 - [ ] doküman/ekran görüntüleri, sürüm 2.77.0, tag, CI, Real_update doğrulama

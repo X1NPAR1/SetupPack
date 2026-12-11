@@ -1,7 +1,7 @@
 ; SetupPack installer (Inno Setup 6). Build: build.ps1 → artifacts\SetupPack-Setup-<ver>.exe
 #define AppName "SetupPack"
 #ifndef AppVersion
-  #define AppVersion "2.76.0"
+  #define AppVersion "2.77.0"
 #endif
 #define AppPublisher "X1NPAR1"
 #define AppUrl "https://github.com/X1NPAR1/SetupPack"

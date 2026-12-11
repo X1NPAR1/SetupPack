@@ -124,7 +124,7 @@ public class RealSystemTweakTests
         const string Env = @"HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment";
         var before = new[] { (Ux, "ActiveHoursStart"), (Ux, "ActiveHoursEnd"), (Ux, "SmartActiveHoursState"), (Env, "JAVA_HOME"), (Env, "Path") }
             .Select(x => (x, reg.Read(x.Item1, x.Item2))).ToList();
-        var db = Path.Combine(Path.GetTempPath(), $"sp-real-{Guid.NewGuid():N}.db");
+        var db = Path.Combine(Path.GetTempPath(), $"sp-sys-{Guid.NewGuid():N}.db");
         using (var j = new ChangeJournal(db))
         {
             var engine = new TweakEngine(j, reg, new SetupPack.Core.Platform.WindowsServiceController(), new SetupPack.Core.Platform.ProcessRunner());
@@ -239,7 +239,7 @@ public class RealVrrTests
         }
 
         var before = SystemTweaks.CurrentDxSettings();
-        var db = Path.Combine(Path.GetTempPath(), $"sp-real-{Guid.NewGuid():N}.db");
+        var db = Path.Combine(Path.GetTempPath(), $"sp-sys-{Guid.NewGuid():N}.db");
         using (var j = new ChangeJournal(db))
         {
             var engine = new TweakEngine(j, new SetupPack.Core.Platform.WindowsRegistry(), new FakeServices(), new FakePowercfg());

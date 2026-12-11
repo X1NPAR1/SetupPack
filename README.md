@@ -88,7 +88,7 @@ SetupPack, DriverPack tarzı bir "her şeyi tek seferde kur" aracı. Ondan fark�
 
 ## 📥 Kurulum
 
-1. [Releases](https://github.com/X1NPAR1/SetupPack/releases/latest) sayfasından **`SetupPack-Setup-2.76.0.exe`** dosyasını indirin.
+1. [Releases](https://github.com/X1NPAR1/SetupPack/releases/latest) sayfasından **`SetupPack-Setup-2.77.0.exe`** dosyasını indirin.
 2. Kurulumu çalıştırın. Program yalnızca kurulum ile çalışır, taşınabilir (portable) sürüm yoktur.
 3. SetupPack'i başlatın. Sistem değişiklikleri için yönetici izni (UAC) ister.
 
