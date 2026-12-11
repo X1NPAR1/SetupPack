@@ -1120,6 +1120,36 @@
                         <Button Content="{Binding L[Bak.RevertAll]}" Command="{Binding RevertAllCommand}" Style="{StaticResource Danger}" Margin="0,0,10,8"/>
                     </WrapPanel>
                     <TextBlock Text="{Binding BackupMessage}" Foreground="{StaticResource Ok}" Margin="0,0,0,10"/>
+                    <!-- personal files backup -->
+                    <Border Style="{StaticResource CardBorder}" AutomationProperties.Name="{Binding L[Ub.Title]}">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Command="{Binding RunUserBackupCommand}" Content="{Binding L[Ub.Run]}" Visibility="{Binding UserBackupBusy, Converter={StaticResource NotVis}}" VerticalAlignment="Top"/>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Danger}" Command="{Binding CancelUserBackupCommand}" Content="{Binding L[Dl.CancelOne]}" Visibility="{Binding UserBackupBusy, Converter={StaticResource Vis}}" VerticalAlignment="Top"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding L[Ub.Title]}" Style="{StaticResource H2}" Margin="0"/>
+                                    <TextBlock Text="{Binding L[Ub.Desc]}" Style="{StaticResource Mut}" TextWrapping="Wrap" Margin="0,4,12,10"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding UserBackupSources}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected}" Margin="0,4,22,4">
+                                            <TextBlock><Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="  "/><Run Text="{Binding SizeText, Mode=OneWay}" Foreground="{StaticResource Muted}"/></TextBlock>
+                                        </CheckBox>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <DockPanel Margin="0,10,0,0">
+                                <Button DockPanel.Dock="Right" Content="{Binding L[Loc.Browse]}" Command="{Binding BrowseUserBackupCommand}" Padding="12,5" Margin="8,0,0,0"/>
+                                <TextBlock Text="{Binding L[Ub.Dest]}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBox Text="{Binding UserBackupDest, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" Padding="6,4"/>
+                            </DockPanel>
+                            <ProgressBar Height="6" Margin="0,12,0,0" Maximum="100" Value="{Binding UserBackupPercent}" Visibility="{Binding UserBackupBusy, Converter={StaticResource Vis}}"/>
+                            <TextBlock Text="{Binding UserBackupStatus}" Style="{StaticResource Mut}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="2*"/>
