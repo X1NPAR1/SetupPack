@@ -82,16 +82,24 @@ public sealed class InstallQueue(IPackageInstaller installer, Func<IReadOnlyList
         && !(item.WingetId.Length == 12 && item.WingetId.All(char.IsLetterOrDigit))
         && item.ExtraArgs?.Contains("--location", StringComparison.OrdinalIgnoreCase) != true;
 
-    public static string? ArgsFor(AppItem item, string? installRoot)
+    /// <summary>Per-app install folders chosen before starting (item id → exact folder); they win over <see cref="InstallRoot"/>.</summary>
+    public IReadOnlyDictionary<string, string>? Locations { get; init; }
+
+    /// <summary>The folder an app goes to under a root: root\App Name.</summary>
+    public static string DefaultFolder(AppItem item, string installRoot) =>
+        Path.Combine(installRoot, string.Concat(item.Name.Split(Path.GetInvalidFileNameChars())).Trim());
+
+    public static string? ArgsFor(AppItem item, string? installRoot, string? exactLocation = null)
     {
-        if (string.IsNullOrWhiteSpace(installRoot) || !SupportsCustomLocation(item))
+        if (!SupportsCustomLocation(item))
         {
             return item.ExtraArgs;
         }
 
-        var folder = string.Concat(item.Name.Split(Path.GetInvalidFileNameChars())).Trim();
-        var location = Path.Combine(installRoot, folder);
-        return $"{item.ExtraArgs} --location \"{location}\"".Trim();
+        var location = !string.IsNullOrWhiteSpace(exactLocation) ? exactLocation
+            : !string.IsNullOrWhiteSpace(installRoot) ? DefaultFolder(item, installRoot)
+            : null;
+        return location is null ? item.ExtraArgs : $"{item.ExtraArgs} --location \"{location}\"".Trim();
     }
 
     public List<InstallJob> Jobs { get; } = [];
@@ -344,7 +352,7 @@ public sealed class InstallQueue(IPackageInstaller installer, Func<IReadOnlyList
             {
                 JobKind.Upgrade => await installer.UpgradeAsync(job.Item.WingetId, onProgress, ct).ConfigureAwait(false),
                 JobKind.Uninstall => await installer.UninstallAsync(job.Item.WingetId, ct).ConfigureAwait(false),
-                _ => await installer.InstallAsync(job.Item.WingetId, ArgsFor(job.Item, InstallRoot), onProgress, ct).ConfigureAwait(false),
+                _ => await installer.InstallAsync(job.Item.WingetId, ArgsFor(job.Item, InstallRoot, Locations?.GetValueOrDefault(job.Item.Id)), onProgress, ct).ConfigureAwait(false),
             };
 
             switch (result.Outcome)

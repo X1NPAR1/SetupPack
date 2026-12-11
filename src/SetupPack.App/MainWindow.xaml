@@ -1457,6 +1457,11 @@
                                 </CheckBox>
                             </Border>
                             <Border Padding="18,14" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AskLocation}">
+                                    <StackPanel><TextBlock Text="{Binding L[Set.AskLocation]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Set.AskLocationDesc]}" Style="{StaticResource Mut}"/></StackPanel>
+                                </CheckBox>
+                            </Border>
+                            <Border Padding="18,14" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
                                 <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AutoScanDrivers}">
                                     <StackPanel><TextBlock Text="{Binding L[Set.Drivers]}" FontWeight="SemiBold"/><TextBlock Text="{Binding L[Set.DriversDesc]}" Style="{StaticResource Mut}"/></StackPanel>
                                 </CheckBox>

@@ -79,6 +79,20 @@ public partial class MainViewModel
 
         var session = DateTime.Now.ToString("yyyyMMdd-HHmmss");
         var apps = install ? Apps.Where(a => a.IsSelected && !a.IsInstalled).ToList() : [];
+
+        // where each app goes: asked every time unless turned off in Settings
+        Dictionary<string, string>? locations = null;
+        if (apps.Count > 0 && AskLocation && !AppHost.ScreenshotMode)
+        {
+            var dlg = new LocationDialog(apps.Select(a => a.Item), InstallRoot) { Owner = System.Windows.Application.Current.MainWindow };
+            if (dlg.ShowDialog() != true)
+            {
+                return;
+            }
+
+            locations = dlg.Locations;
+            AskLocation = dlg.AskNextTime;
+        }
         var selectedTweaks = tweaks ? Tweaks.Where(t => t.IsSelected && t.IsCompatible).ToList() : [];
         var tracker = new ProgressTracker();
         var changesSystem = selectedTweaks.Count > 0;
@@ -92,6 +106,7 @@ public partial class MainViewModel
         {
             Tracker = tracker,
             InstallRoot = string.IsNullOrWhiteSpace(InstallRoot) ? null : InstallRoot,
+            Locations = locations,
         };
         queue.Plan(apps.Select(a => a.Item), AppHost.Apps);
         foreach (var t in selectedTweaks)

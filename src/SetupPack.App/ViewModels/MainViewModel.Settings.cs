@@ -61,6 +61,9 @@ public partial class MainViewModel
     private bool _confirmRun = Settings.Get("confirmRun") != "false";
 
     [ObservableProperty]
+    private bool _askLocation = Settings.Get("askLocation") != "false";
+
+    [ObservableProperty]
     private string _defaultProfile = Settings.Get("defaultProfile") is { Length: > 0 } p ? p : "balanced";
 
     [ObservableProperty]
@@ -88,6 +91,8 @@ public partial class MainViewModel
     partial void OnNotificationsChanged(bool value) => Settings.Save("notifications", value ? "true" : "false");
 
     partial void OnConfirmRunChanged(bool value) => Settings.Save("confirmRun", value ? "true" : "false");
+
+    partial void OnAskLocationChanged(bool value) => Settings.Save("askLocation", value ? "true" : "false");
 
     partial void OnDefaultProfileChanged(string value) => Settings.Save("defaultProfile", value);
 

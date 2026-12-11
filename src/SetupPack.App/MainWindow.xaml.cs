@@ -136,6 +136,13 @@ public partial class MainWindow : Window
             a.IsSelected = true;
         }
 
+        // per-app install locations dialog, with sample folders so no personal paths show
+        var picked = _vm.Apps.Where(x => x.IsSelected && !x.IsInstalled).Select(x => x.Item).Take(6).ToList();
+        var locDlg = new LocationDialog(picked, @"D:\Oyunlar") { Owner = this, ShowActivated = false };
+        locDlg.Show();
+        await SaveAsync(Path.Combine(dir, $"{lang}-locations.png"), locDlg);
+        locDlg.Close();
+
         var run = _vm.RunAsync(install: true, tweaks: true);
         await Task.Delay(1900);
         await SaveAsync(Path.Combine(dir, $"{lang}-progress.png"));
@@ -146,13 +153,14 @@ public partial class MainWindow : Window
         await SaveAsync(Path.Combine(dir, $"{lang}-results.png"));
     }
 
-    private async Task SaveAsync(string path)
+    private async Task SaveAsync(string path, Window? window = null)
     {
+        window ??= this;
         await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
         await Task.Delay(350);
-        UpdateLayout();
-        var dpi = VisualTreeHelper.GetDpi(this);
-        var root = (FrameworkElement)Content;
+        window.UpdateLayout();
+        var dpi = VisualTreeHelper.GetDpi(window);
+        var root = (FrameworkElement)window.Content;
         var bmp = new RenderTargetBitmap(
             (int)(root.ActualWidth * dpi.DpiScaleX), (int)(root.ActualHeight * dpi.DpiScaleY), 96 * dpi.DpiScaleX, 96 * dpi.DpiScaleY, PixelFormats.Pbgra32);
         var bg = new DrawingVisual();

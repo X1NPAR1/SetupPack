@@ -1,0 +1,61 @@
+<Window x:Class="SetupPack.App.LocationDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SetupPack" Width="820" Height="600" MinWidth="640" MinHeight="420"
+        WindowStartupLocation="CenterOwner" Background="{StaticResource Bg}" FontFamily="Segoe UI" ShowInTaskbar="False">
+    <Border Background="{StaticResource Bg}" Padding="24,20,24,20">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <TextBlock x:Name="TitleText" Style="{StaticResource H2}" FontSize="20" Margin="0"/>
+            <TextBlock x:Name="DescText" Style="{StaticResource Mut}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+        </StackPanel>
+
+        <!-- bottom bar -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0" LastChildFill="False">
+            <CheckBox x:Name="AskAgain" DockPanel.Dock="Left" VerticalAlignment="Center" IsChecked="True"/>
+            <Button x:Name="StartButton" DockPanel.Dock="Right" Style="{StaticResource Primary}" Padding="22,8" Click="Start_Click" IsDefault="True"/>
+            <Button x:Name="CancelButton" DockPanel.Dock="Right" Padding="18,8" Margin="0,0,10,0" IsCancel="True"/>
+        </DockPanel>
+
+        <!-- per-drive space summary -->
+        <TextBlock x:Name="SpaceText" DockPanel.Dock="Bottom" Style="{StaticResource Mut}" TextWrapping="Wrap" Margin="2,10,0,0"/>
+
+        <!-- apply to all -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource CardBorder}" Margin="0,0,0,10" Padding="14,10">
+            <DockPanel>
+                <Button x:Name="AllButton" DockPanel.Dock="Right" Padding="14,6" Click="All_Click"/>
+                <Button x:Name="DefaultAllButton" DockPanel.Dock="Right" Padding="14,6" Margin="0,0,8,0" Click="DefaultAll_Click"/>
+                <TextBlock x:Name="AllText" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+            </DockPanel>
+        </Border>
+
+        <Border Style="{StaticResource CardBorder}" Padding="6" Margin="0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="Rows">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Padding="10,8" CornerRadius="8" Margin="0,0,0,2" Background="{StaticResource Bg}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="190"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding SizeText}" Style="{StaticResource Mut}" FontSize="11"/>
+                                    </StackPanel>
+                                    <TextBox Grid.Column="1" Text="{Binding Path, UpdateSourceTrigger=PropertyChanged}" Visibility="{Binding Movable, Converter={StaticResource Vis}}" VerticalContentAlignment="Center" Padding="6,4"
+                                             AutomationProperties.Name="{Binding Name}" ToolTip="{Binding Hint}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Hint}" Visibility="{Binding Movable, Converter={StaticResource NotVis}}" Style="{StaticResource Mut}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" Margin="6,0,0,0"/>
+                                    <Button Grid.Column="2" Padding="12,5" Margin="8,0,0,0" Visibility="{Binding Movable, Converter={StaticResource Vis}}" Click="Browse_Click" ToolTip="{Binding Hint}" Content="{Binding BrowseText}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+    </DockPanel>
+    </Border>
+</Window>

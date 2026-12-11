@@ -179,6 +179,9 @@ public class InstallerTests
         InstallQueue.ArgsFor(c.Find("xbox")!, @"D:\Oyunlar").Should().BeNull("Store packages cannot be relocated");
         InstallQueue.ArgsFor(c.Find("battlenet")!, @"D:\Oyunlar").Should().Contain("Battle.net").And.NotContain("D:\\Oyunlar");
         InstallQueue.ArgsFor(c.Find("java21")!, @"D:\X").Should().StartWith("--custom");
+        InstallQueue.ArgsFor(c.Find("discord")!, @"D:\Oyunlar", @"C:\Apps\Discord").Should().Be(@"--location ""C:\Apps\Discord""", "a per-app folder wins over the root");
+        InstallQueue.ArgsFor(c.Find("steam")!, null, @"E:\Steam").Should().Be(@"--location ""E:\Steam""");
+        InstallQueue.ArgsFor(c.Find("vcredist2015x64")!, null, @"E:\X").Should().BeNull("runtimes ignore per-app folders too");
     }
 
     [Fact]

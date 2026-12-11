@@ -9,7 +9,7 @@ v2.76.0 yayında (Latest). Hedef: v2.77.0 (her şey test edilmiş, tag → CI E2
 - [x] A3 kullanılmayan Loc anahtarları + risk rozetleri, Loc denetim testi
 - [x] D14 oyun kütüphanesi tespiti (Steam/Epic/GOG/Riot/Battle.net)
 - [x] D11 GPU sıcaklık/kullanım (nvidia-smi / sayaç)
-- [ ] L1 uygulama başına kurulum konumu: indirme başlarken her seferinde sor (Discord C:, Steam D: gibi), winget --location uygulama bazında, desteklemeyenleri belirt
+- [x] L1 uygulama başına kurulum konumu: indirme başlarken her seferinde sor (Discord C:, Steam D: gibi), winget --location uygulama bazında, desteklemeyenleri belirt
 - [ ] C7 kişisel dosya yedekleme
 - [ ] C8 sürücü yedeği listesi + geri yükleme
 - [ ] C9 Windows Update etkin saatler
