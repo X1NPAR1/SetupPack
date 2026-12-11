@@ -619,6 +619,39 @@
                 <StackPanel Margin="32,28,32,24">
                     <TextBlock Text="{Binding L[Nav.Tools]}" Style="{StaticResource H1}" Margin="0,0,0,18"/>
 
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <!-- Windows Update active hours -->
+                        <Border Style="{StaticResource CardBorder}" AutomationProperties.Name="{Binding L[Ah.Title]}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding L[Ah.Title]}" Style="{StaticResource H2}"/>
+                                <TextBlock Text="{Binding L[Ah.Desc]}" Style="{StaticResource Mut}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <ComboBox ItemsSource="{Binding Hours}" SelectedItem="{Binding ActiveStart}" Width="80" AutomationProperties.Name="{Binding L[Ah.Start]}"/>
+                                    <TextBlock Text="–" VerticalAlignment="Center" Margin="8,0"/>
+                                    <ComboBox ItemsSource="{Binding Hours}" SelectedItem="{Binding ActiveEnd}" Width="80" AutomationProperties.Name="{Binding L[Ah.End]}"/>
+                                    <Button Style="{StaticResource Primary}" Content="{Binding L[Ah.Apply]}" Command="{Binding ApplyActiveHoursCommand}" Margin="12,0,8,0"/>
+                                    <Button Content="{Binding L[Gm.Revert]}" Command="{Binding RevertActiveHoursCommand}"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding ActiveHoursStatus}" Style="{StaticResource Mut}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <!-- JAVA_HOME -->
+                        <Border Grid.Column="2" Style="{StaticResource CardBorder}" AutomationProperties.Name="{Binding L[Jv.Title]}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding L[Jv.Title]}" Style="{StaticResource H2}"/>
+                                <TextBlock Text="{Binding L[Jv.Desc]}" Style="{StaticResource Mut}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                <TextBlock Text="{Binding L[Jv.None]}" Style="{StaticResource Mut}" Visibility="{Binding JavaInstalls.Count, Converter={StaticResource NotVis}}"/>
+                                <DockPanel Visibility="{Binding JavaInstalls.Count, Converter={StaticResource Vis}}">
+                                    <Button DockPanel.Dock="Right" Content="{Binding L[Gm.Revert]}" Command="{Binding RevertJavaHomeCommand}" Margin="8,0,0,0"/>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{Binding L[Jv.Apply]}" Command="{Binding ApplyJavaHomeCommand}" Margin="12,0,0,0"/>
+                                    <ComboBox ItemsSource="{Binding JavaInstalls}" SelectedItem="{Binding SelectedJava}" DisplayMemberPath="Label"/>
+                                </DockPanel>
+                                <TextBlock Text="{Binding JavaStatus}" Style="{StaticResource Mut}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
                     <!-- 1 cleanup -->
                     <Border Style="{StaticResource CardBorder}">
                         <StackPanel>
