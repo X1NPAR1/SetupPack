@@ -367,8 +367,11 @@ public partial class MainViewModel : ObservableObject
         }
 
         BackupMessage = "…";
+        DriverRestoreStatus = Loc.T("Db.Exporting");
         var r = await AppHost.Backup.ExportDriversAsync(DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         BackupMessage = (r.Success ? "✓ " : "✗ ") + r.Path;
+        DriverRestoreStatus = string.Empty;
+        LoadDriverBackups();
     }
 
     [RelayCommand]
@@ -389,6 +392,7 @@ public partial class MainViewModel : ObservableObject
             Journal.Add(new JournalRow(e.Id, e.AppliedAt.ToString("dd.MM HH:mm"), t?.Name.Text ?? e.TweakId, e.Target, Short(e.PreviousState), e.NewState, e.Reverted, e.TweakId));
         }
 
+        LoadDriverBackups();
         RestorePoints.Clear();
         foreach (var (seq, desc, created) in BackupService.ListRestorePoints())
         {

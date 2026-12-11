@@ -5,6 +5,8 @@ namespace SetupPack.Backup;
 
 public sealed record BackupResult(bool Success, string Message, string? Path = null);
 
+public sealed record DriverBackup(string Path, DateTime Created, int Packages, long Bytes);
+
 /// <summary>System restore points, .reg exports, driver export and installed-app export.</summary>
 public sealed class BackupService(IProcessRunner runner, IRegistry registry)
 {
@@ -81,6 +83,52 @@ public sealed class BackupService(IProcessRunner runner, IRegistry registry)
         Directory.CreateDirectory(dir);
         var r = await runner.RunAsync("pnputil.exe", $"/export-driver * \"{dir}\"", null, ct).ConfigureAwait(false);
         return new BackupResult(r.Success, r.Success ? "OK" : r.StdOut, dir);
+    }
+
+    /// <summary>Driver exports made by SetupPack (newest first): folder, date, driver package count and size.</summary>
+    public static List<DriverBackup> ListDriverBackups(string? root = null)
+    {
+        root ??= BackupRoot;
+        if (!Directory.Exists(root))
+        {
+            return [];
+        }
+
+        var list = new List<DriverBackup>();
+        foreach (var session in Directory.EnumerateDirectories(root))
+        {
+            var dir = System.IO.Path.Combine(session, "drivers");
+            if (!Directory.Exists(dir))
+            {
+                continue;
+            }
+
+            var infs = Directory.EnumerateFiles(dir, "*.inf", SearchOption.AllDirectories).Count();
+            if (infs == 0)
+            {
+                continue;
+            }
+
+            var bytes = Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories).Sum(f => new FileInfo(f).Length);
+            list.Add(new DriverBackup(dir, Directory.GetCreationTime(dir), infs, bytes));
+        }
+
+        return list.OrderByDescending(b => b.Created).ToList();
+    }
+
+    /// <summary>Installs every driver package in a backup folder (pnputil, needs admin). Already newer drivers are kept by Windows.</summary>
+    public async Task<BackupResult> RestoreDriversAsync(string dir, CancellationToken ct = default)
+    {
+        if (!Directory.Exists(dir))
+        {
+            return new BackupResult(false, "Folder not found", dir);
+        }
+
+        var r = await runner.RunAsync("pnputil.exe", $"/add-driver \"{System.IO.Path.Combine(dir, "*.inf")}\" /subdirs /install", null, ct).ConfigureAwait(false);
+
+        // 3010 = success, reboot required; 259 = nothing newer to install
+        var ok = r.Success || r.ExitCode is 3010 or 259;
+        return new BackupResult(ok, r.StdOut, dir);
     }
 
     public async Task<BackupResult> ExportAppListAsync(string sessionId, CancellationToken ct = default)

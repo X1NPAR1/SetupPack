@@ -1120,6 +1120,36 @@
                         <Button Content="{Binding L[Bak.RevertAll]}" Command="{Binding RevertAllCommand}" Style="{StaticResource Danger}" Margin="0,0,10,8"/>
                     </WrapPanel>
                     <TextBlock Text="{Binding BackupMessage}" Foreground="{StaticResource Ok}" Margin="0,0,0,10"/>
+                    <!-- driver backups -->
+                    <Border Style="{StaticResource CardBorder}" AutomationProperties.Name="{Binding L[Db.Title]}">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="{Binding L[Bak.Drivers]}" Command="{Binding ExportDriversCommand}" VerticalAlignment="Top"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding L[Db.Title]}" Style="{StaticResource H2}" Margin="0"/>
+                                    <TextBlock Text="{Binding L[Db.Desc]}" Style="{StaticResource Mut}" TextWrapping="Wrap" Margin="0,4,12,10"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <TextBlock Text="{Binding L[Db.Empty]}" Style="{StaticResource Mut}" Visibility="{Binding DriverBackups.Count, Converter={StaticResource NotVis}}"/>
+                            <ItemsControl ItemsSource="{Binding DriverBackups}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="10,8" CornerRadius="8" Margin="0,0,0,2" Background="{StaticResource Bg}">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Padding="12,4" Content="{Binding DataContext.L[Db.Restore], RelativeSource={RelativeSource AncestorType=Window}}" Command="{Binding DataContext.RestoreDriversCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
+                                                <Button DockPanel.Dock="Right" Padding="12,4" Margin="0,0,8,0" Content="{Binding DataContext.L[Db.Open], RelativeSource={RelativeSource AncestorType=Window}}" Command="{Binding DataContext.OpenDriverBackupCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding Info}" Style="{StaticResource Mut}" FontSize="11.5"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{Binding DriverRestoreStatus}" Style="{StaticResource Mut}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
                     <!-- personal files backup -->
                     <Border Style="{StaticResource CardBorder}" AutomationProperties.Name="{Binding L[Ub.Title]}">
                         <StackPanel>
