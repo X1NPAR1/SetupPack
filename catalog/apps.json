@@ -51,6 +51,7 @@
     {"id": "nanazip", "name": "NanaZip", "category": "Tools", "wingetId": "M2Team.NanaZip", "detect": "NanaZip", "sizeMb": 10},
     {"id": "notepadpp", "name": "Notepad++", "category": "Tools", "wingetId": "Notepad++.Notepad++", "detect": "^Notepad\\+\\+", "sizeMb": 5},
     {"id": "everything", "name": "Everything", "category": "Tools", "wingetId": "voidtools.Everything", "detect": "^Everything", "sizeMb": 2},
+    {"id": "klakk", "name": "Klakk (3-day trial)", "category": "Tools", "wingetId": "Klakk.Klakk", "detect": "^Klakk(?:\\s|$)", "sizeMb": 112},
     {"id": "sharex", "name": "ShareX", "category": "Tools", "wingetId": "ShareX.ShareX", "detect": "^ShareX", "sizeMb": 25},
     {"id": "hwinfo", "name": "HWiNFO", "category": "Tools", "wingetId": "REALiX.HWiNFO", "detect": "^HWiNFO", "sizeMb": 10},
     {"id": "cpuz", "name": "CPU-Z", "category": "Tools", "wingetId": "CPUID.CPU-Z", "detect": "^CPUID CPU-Z", "sizeMb": 3},
